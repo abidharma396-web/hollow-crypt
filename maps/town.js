@@ -828,7 +828,7 @@ const BSPEC={
  forge:{w:6,wallH:3,roofH:2,roof:"shingle",wall:"stone",door:"wood",win:"small",wins:1,sign:"forge",chimney:true,ext:"forge"},
  pet:{w:6,wallH:3,roofH:2,roof:"thatch",wall:"wood",door:"wood",win:"shutter",wins:2,awning:"red",sign:"pet",planter:true,ext:"pet"},
  tavern:{w:7,wallH:3,roofH:2,roof:"thatch",wall:"plaster",door:"double",win:"lit",wins:4,chimney:true,sign:"tavern",planter:true,ext:"tavern"}};
-const BNAME={hall:"Balai Kota (Town Hall)",portal:"Gerbang Portal Dungeon",hero:"Rumah Pahlawan (Hero)",shop:"Toko",forge:"Pandai Besi (Forge)",pet:"Toko Peliharaan (Pet)",tavern:"Penginapan & Kedai (Tavern)",house:"Rumah Warga"};
+const BNAME={hall:"Balai Kota (Town Hall)",portal:"Gerbang Portal Dungeon",hero:"Rumah Pahlawan (Hero)",shop:"Toko",forge:"Pandai Besi (Forge)",pet:"Toko Peliharaan (Pet)",tavern:"Penginapan & Kedai (Tavern)",house:"Rumah Warga",cave:"Goa Tambang (Underground)"};
 const HROOF=["red","thatch","slate","shingle"],HWALL=["plaster","plaster","wood","stone"],HWIN=["shutter","small","small","shutter"];
 
 /* ---------- footprint collision properti [lebar, tinggi] px, berpusat di dasar (tanpa entri = tidak memblokir) ---------- */
@@ -1067,7 +1067,7 @@ function buildLayout(){
  const bc={},bcv=(o)=>{const k=JSON.stringify(o);return bc[k]||(bc[k]=A.building(o))};
  const B=[];
  const bld=(type,bx,by,spec,id,zone,yard)=>{
-  const cv=bcv(spec),W=cv.width,H=cv.height,x0=bx*TS-W/2,px=bx*TS,py=by*TS;
+  const cv=spec.cv||bcv(spec),W=cv.width,H=cv.height,x0=bx*TS-W/2,px=bx*TS,py=by*TS;
   const ob={n:null,cv,x:px,y:py,w:W,h:H,anim:false};O.push(ob);blockPx(x0+4,py-H,x0+W-4,py);
   const dw={wood:16,double:32,big:32,portal:32}[spec.door]||16;
   /* tanah di depan pintu */
@@ -1092,6 +1092,9 @@ function buildLayout(){
  for(const by of[28,38,50,64])for(let i=0;i<hx.length;i++){const hv=hash(hx[i],by,SEED);const big=(hv&1)===1;
   const spec={w:big?5:4,wallH:big?3:2,roofH:2,roof:HROOF[(hv>>2)&3],wall:HWALL[(hv>>4)&3],door:"wood",win:HWIN[(hv>>6)&3],wins:2,planter:(hv>>8&1)===1,chimney:(hv>>9&3)>0,ext:"house",num:hn+1};
   bld("house",hx[i]+(big?0:0),by,spec,"house_"+(++hn),2,DIRT)}
+ /* UNDERGROUND: goa tambang di timur laut, menempel pada lahan kosong Jalur Hutan Timur (interior: maps/underground.js) */
+ {const UGm=window.__undergroundMine,cvC=UGm&&UGm.exterior&&UGm.exterior();
+  if(cvC){road("mine_path","Jalur Tambang",92,13,8,2,DIRT);bld("cave",100,12,{cv:cvC,door:"double"},"cave",3,DIRT)}}
  /* ---- 4b) PHASE 4: sungai, jembatan, rapikan jalan (layout bangunan/jalan/zona tidak berubah) ---- */
  if(!RIV)RIV=makeRiver();
  const RB=RIV.bridges;
@@ -1480,7 +1483,7 @@ function buildMini(){
  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){c.fillStyle=col[L.D[y*MW+x]];c.fillRect(x*2,y*2,2,2)}
  c.fillStyle="#3f8fd8";for(let y=0;y<MH*2;y++)for(let x=F(RX0/TS)*2;x<(RX0+RW)/TS*2;x++){if(RIV.m[(y*8+4)*RW+x*8+4-RX0])c.fillRect(x,y,1,1)}
  c.fillStyle="#8a5a2b";for(const b of L.bridges)c.fillRect(b.x0*2,b.y0*2,(b.x1-b.x0)*2,(b.y1-b.y0)*2)
- for(const b of L.buildings){c.fillStyle=b.type==="house"?"#8f2f2d":b.type==="hall"?"#f2c14e":b.type==="portal"?"#8a5ad0":"#3f8fd8";c.fillRect(F(b.tile.x*2),F(b.tile.y*2),b.tile.w*2,b.tile.h*2)}
+ for(const b of L.buildings){c.fillStyle=b.type==="house"?"#8f2f2d":b.type==="hall"?"#f2c14e":b.type==="portal"?"#8a5ad0":b.type==="cave"?"#b98a5a":"#3f8fd8";c.fillRect(F(b.tile.x*2),F(b.tile.y*2),b.tile.w*2,b.tile.h*2)}
  c.strokeStyle="#25131a";c.lineWidth=2;c.strokeRect(1,1,MW*2-2,MH*2-2);return m}
 
 /* ---------- UI ---------- */
@@ -1906,7 +1909,7 @@ HC.add(45,"town-navigation-module",function(){
 const TI=window.__townInterior,TN=window.__town,A=window.__townAssets;
 if(!TI||!TN||!A){console.warn("[TownNav] modul kota/interior tidak ditemukan; navigasi dilewati");return}
 const TS=16,F=Math.floor,R=Math.round,TAU=Math.PI*2,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
-const MAP={hall:"town_hall",shop:"general_shop",forge:"blacksmith",tavern:"tavern",pet:"pet_house",hero:"hero_hall"},HOUSES=["house_a","house_b","house_c"];
+const MAP={hall:"town_hall",shop:"general_shop",forge:"blacksmith",tavern:"tavern",pet:"pet_house",hero:"hero_hall",cave:"underground_mine"},HOUSES=["house_a","house_b","house_c"];
 const roomOf=b=>{if(MAP[b.type])return MAP[b.type];if(b.type==="house"){const n=parseInt(String(b.id).replace(/\D/g,""),10)||1;return HOUSES[(n-1)%3]}return null};
 const HB={hw:5,h:6},SPEED=76;
 const HELP_OUT="WASD/panah: jalan · Space: interaksi · ↑ di depan pintu: masuk · Tab: ganti hero · M: minimap · F3: debug";
