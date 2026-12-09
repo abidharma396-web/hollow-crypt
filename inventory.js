@@ -1390,7 +1390,7 @@ const NV=window.__townNav,NP=window.__townNpc;
 if(!NV||!NP||window.__townFishing){console.warn("[Fishing] prasyarat tidak lengkap");return}
 const EV=()=>window.__townEnv,RD=()=>window.__townRaid,WX=()=>window.__townWeather;
 const F=Math.floor,R=Math.round,hyp=Math.hypot,rd=Math.random,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+rd()*(b-a);
-const CFG={castT:.5,waitMin:.8,waitMax:2.2,biteWin:5,prematureHold:99,timeout:90,range:78,runPre:.5};   /* MODE GAMPANG: tunggu singkat, jendela gigit 5 dtk, menahan lebih awal tidak dihukum */
+const CFG={castT:.5,waitMin:.8,waitMax:2.2,biteWin:60,prematureHold:99,timeout:600,range:78,runPre:.5};   /* MODE GAMPANG: tunggu singkat, jendela gigit 5 dtk, menahan lebih awal tidak dihukum */
 /* kesulitan menurut kelangkaan r (0..4); monster = 4 + sedikit lebih berat */
 const DIFF=(r,mon)=>({reel:.5-.03*r-(mon?.03:0),slack:.01,tUp:.06,tDown:1,every:[999,999],len:[.5,.5],mul:1,rr:1});   /* MODE GAMPANG: tidak ada ikan lari, tegangan hampir tak bisa putus, tahan = tarik terus */
 const HINT=["ringan","sedang","berat","sangat berat","RAKSASA"];
