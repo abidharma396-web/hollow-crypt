@@ -1390,9 +1390,9 @@ const NV=window.__townNav,NP=window.__townNpc;
 if(!NV||!NP||window.__townFishing){console.warn("[Fishing] prasyarat tidak lengkap");return}
 const EV=()=>window.__townEnv,RD=()=>window.__townRaid,WX=()=>window.__townWeather;
 const F=Math.floor,R=Math.round,hyp=Math.hypot,rd=Math.random,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+rd()*(b-a);
-const CFG={castT:.7,waitMin:1.6,waitMax:5.2,biteWin:1.5,prematureHold:.6,timeout:45,range:78,runPre:.5};
+const CFG={castT:.5,waitMin:.8,waitMax:2.2,biteWin:5,prematureHold:99,timeout:90,range:78,runPre:.5};   /* MODE GAMPANG: tunggu singkat, jendela gigit 5 dtk, menahan lebih awal tidak dihukum */
 /* kesulitan menurut kelangkaan r (0..4); monster = 4 + sedikit lebih berat */
-const DIFF=(r,mon)=>({reel:.22-.016*r-(mon?.012:0),slack:.06+.014*r+(mon?.01:0),tUp:.155+.004*r,tDown:.7,every:[2.6-.25*r,3.8-.35*r],len:[.9,1.4+.1*r],mul:2.6+.15*r,rr:.3});
+const DIFF=(r,mon)=>({reel:.5-.03*r-(mon?.03:0),slack:.01,tUp:.06,tDown:1,every:[999,999],len:[.5,.5],mul:1,rr:1});   /* MODE GAMPANG: tidak ada ikan lari, tegangan hampir tak bisa putus, tahan = tarik terus */
 const HINT=["ringan","sedang","berat","sangat berat","RAKSASA"];
 let S={ph:"idle"},held={ptr:false,key:false},ui=null,AC=null,resT=0,resTxt="";
 const isHeld=()=>held.ptr||held.key;
@@ -1421,9 +1421,9 @@ function paint(){if(!ui)return;const on=S.ph!=="idle"||resT>0;ui.box.style.displ
  ui.pr.classList.toggle("off",!fight);ui.tr.classList.toggle("off",!fight);
  let t="",h="";
  if(ph==="cast"){t="\uD83C\uDFA3 Melempar kail...";h="Siap-siap!"}
- else if(ph==="wait"){t="\uD83C\uDFA3 Menunggu ikan menyambar"+".".repeat(1+F(S.t0*2)%3);h="Jangan menarik dulu! Saat umpan tenggelam (\u2757) TAHAN tombol."}
+ else if(ph==="wait"){t="\uD83C\uDFA3 Menunggu ikan menyambar"+".".repeat(1+F(S.t0*2)%3);h="Santai, tunggu sebentar. Saat muncul (\u2757) tahan tombol (atau G)."}
  else if(ph==="bite"){t="\u2757 IKAN MENYAMBAR! TAHAN SEKARANG!";h="Tahan tombol (atau tahan G) \u00b7 sisa "+Math.max(0,S.bt).toFixed(1)+" dtk"}
- else if(fight){t=f.run?"\uD83D\uDC1F IKAN MENARIK! LEPAS TOMBOL!":f.pre>0?"\u26A0 Ikan bersiap lari...":"\uD83D\uDC1F Tahan untuk menarik";h="Tarikan: "+HINT[S.hint]+" \u00b7 lepas saat ikan lari agar tali tidak putus";
+ else if(fight){t=f.run?"\uD83D\uDC1F IKAN MENARIK! LEPAS TOMBOL!":f.pre>0?"\u26A0 Ikan bersiap lari...":"\uD83D\uDC1F Tahan untuk menarik";h="Tahan terus sampai bar Tangkapan penuh.";
   ui.p.style.width=(cl(f.p,0,1)*100)+"%";ui.tn.style.width=(cl(f.T,0,1)*100)+"%";ui.tn.style.backgroundSize=(ui.tn.parentElement.clientWidth||100)+"px 100%"}
  else{t=resTxt;h=""}
  ui.t.textContent=t;ui.h.textContent=h;
