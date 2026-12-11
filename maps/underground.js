@@ -3,6 +3,8 @@
    (berjalan ke mulut goa lalu tekan ↑ / W — sama seperti masuk bangunan lain). Di dalam: jaringan terowongan + 9 ruang
    (Aula Masuk, Aula Utama, Galeri Barat/Timur, Ruang Dalam Utara, kantong NW/NE/SW/SE) penuh urat batu, batu bara,
    bijih besi, bijih tembaga, bijih emas, kristal, dan mineral langka, ditambah peti harta & perlengkapan tambang.
+   LABIRIN ACAK: layout dibuat ulang (Randomized Maze Generation, Recursive Backtracker + ruang besar + loop + tier kedalaman) tiap kali pemain
+   masuk; API: __undergroundMine.regen(seed) / .maze.
    Menambang: dekati urat bijih → tombol "⛏ TAMBANG" (atau tekan G) → tunggu bar selesai → item masuk tas (__townItems.add).
    Urat yang sudah ditambang menjadi puing dan tumbuh lagi setelah beberapa menit.
    Dipasang lewat dua blok:  #41.9 [underground-exterior]  (kanvas mulut goa, dipakai buildLayout kota)
@@ -79,32 +81,23 @@ const fbm=(x,y,s)=>vn(x,y,s)*.6+vn(x*2.1,y*2.1,s+1)*.3+vn(x*4.3,y*4.3,s+2)*.1;
 const EV=()=>window.__townEnv,IT=()=>window.__townItems;
 
 /* =====================================================================================================
-   1) GENERASI GOA (deterministik): 0 = lantai, 1 = dinding batu, 2 = padat (urat bijih / properti)
+   1) GENERATOR LABIRIN ACAK (Randomized Maze Generation)
+   Tiap kali pemain masuk tambang, labirin dibuat ulang dengan seed acak baru (UG.regen(seed) = seed tertentu).
+   Algoritma: Recursive Backtracker (DFS acak, bias lurus .55 → lorong panjang berkelok) pada grid 15x10 sel (sel = lorong 3 tile, dinding 1 tile),
+   lalu: (a) 3-5 RUANG BESAR 2x2 sel dibuka, (b) jalan buntu dibuka acak (braid) → ada putaran/loop, (c) Aula Masuk tetap di bawah,
+   (d) kedalaman tiap sel dihitung BFS dari pintu → 4 TIER: urat makin langka & peti harta makin banyak di jalan buntu yang jauh.
+   0 = lantai, 1 = dinding batu, 2 = padat (urat bijih / properti)
    ===================================================================================================== */
 const g=Array.from({length:H},()=>Array(W).fill(1));
-const protect=new Uint8Array(W*H);                       /* jalur terowongan: tidak boleh ditutup urat/properti */
+const BASE=Array.from({length:H},()=>Array(W).fill(1));   /* dinding statis (untuk render) */
+const protect=new Uint8Array(W*H);                       /* garis tengah lorong: tidak boleh ditutup urat/properti */
+const TIER=new Uint8Array(W*H);                          /* 0..3 = jauh dari pintu */
 const inb=(x,y)=>x>=1&&y>=1&&x<=W-2&&y<=H-2;
 const carve=(x,y)=>{if(inb(x,y))g[y][x]=0};
-function blob(cx,cy,rx,ry,s){for(let y=F(cy-ry-3);y<=cy+ry+3;y++)for(let x=F(cx-rx-3);x<=cx+rx+3;x++){const dx=(x+.5-cx)/rx,dy=(y+.5-cy)/ry,d=dx*dx+dy*dy,th=1+(fbm(x*.23,y*.23,s)-.5)*.95;if(d<th)carve(x,y)}}
-function tunnel(pts,hw,s){for(let k=0;k+1<pts.length;k++){const[x0,y0]=pts[k],[x1,y1]=pts[k+1],n=Math.ceil(Math.hypot(x1-x0,y1-y0)*2);
- for(let i=0;i<=n;i++){const t=i/n,x=x0+(x1-x0)*t,y=y0+(y1-y0)*t,w=hw+(fbm(x*.35,y*.35,s)-.5)*.9;
-  for(let yy=F(y-w-1);yy<=y+w+1;yy++)for(let xx=F(x-w-1);xx<=x+w+1;xx++){const d2=(xx+.5-x)**2+(yy+.5-y)**2;if(d2<=w*w){carve(xx,yy);if(d2<=(hw+.6)**2&&inb(xx,yy))protect[yy*W+xx]=1}}}}}
-/* ruang-ruang */
-blob(C,41,10,4.6,11);                                   /* Aula Masuk */
-blob(C,28,12,6.2,21);                                   /* Aula Utama */
-blob(10,28,7.5,10.5,31);                                /* Galeri Barat (batu bara) */
-blob(52,28,7.5,10.5,41);                                /* Galeri Timur (besi & tembaga) */
-blob(C,9,13,5,51);                                      /* Ruang Dalam Utara (emas, kristal) */
-blob(11,9,6.5,4.2,61);blob(52,9,6.5,4.2,71);            /* kantong NW / NE */
-blob(10,41,6.5,4,81);blob(52,41,6.5,4,91);              /* kantong SW / SE (batu) */
-/* terowongan */
-tunnel([[C,38],[C,30]],1.8,101);tunnel([[22,28],[14,28]],1.6,102);tunnel([[40,28],[48,28]],1.6,103);tunnel([[C,24],[C,13]],1.8,104);
-tunnel([[10,19],[11,12]],1.6,105);tunnel([[52,19],[52,12]],1.6,106);tunnel([[19,9],[16,9]],1.5,107);tunnel([[44,9],[47,9]],1.5,108);
-tunnel([[10,37],[10,41]],1.6,109);tunnel([[52,37],[52,41]],1.6,110);tunnel([[21,41],[15,41]],1.5,111);tunnel([[41,41],[47,41]],1.5,112);
-/* vestibula pintu keluar */
-for(let y=H-5;y<=H-2;y++)for(let x=C-2;x<=C+2;x++)g[y][x]=0;
-for(let y=H-8;y<=H-2;y++)for(let x=C-1;x<=C+1;x++)protect[y*W+x]=1;
-g[H-1][C]=0;
+const NCX=15,NCY=10,PT=4,EI=7,EJ=NCY-1,NC=NCX*NCY;       /* grid sel, pitch 4 tile, sel pintu masuk */
+const cx0=i=>2+PT*i,cy0=j=>2+PT*j;                        /* pojok kiri-atas lorong 3x3 sel (i,j) */
+const MZ={seed:0,depth:null,max:0,deadEnds:0,chambers:[],loops:0,far:null,solution:0};
+let SEED=0;
 
 /* tes lokal: apakah sel bebas (x,y) boleh ditutup tanpa memutus jalur? */
 const RING=[[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1]];
@@ -117,18 +110,8 @@ const freeOrth=(x,y)=>[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>g[y+dy]&&g[y+d
 function flood(){const seen=Array.from({length:H},()=>Array(W).fill(false)),q=[[C,H-2]];seen[H-2][C]=true;let n=0;
  while(q.length){const[x,y]=q.pop();n++;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H||seen[ny][nx]||g[ny][nx]!==0)continue;seen[ny][nx]=true;q.push([nx,ny])}}
  return{seen,n}}
-/* pulau batu dekoratif di aula-aula besar */
-for(const[ix,iy,iw,ih]of[[24,26,2,2],[38,31,2,2],[26,32,2,1],[37,24,2,2],[20,12,2,2],[41,6,2,2],[27,5,2,2],[7,24,2,2],[56,32,1,2],[8,33,2,1],[54,23,2,1]]){
- for(let y=iy;y<iy+ih;y++)for(let x=ix;x<ix+iw;x++){if(!inb(x,y)||g[y][x]!==0||protect[y*W+x])continue;if(canBlock(x,y))g[y][x]=1}}
-/* buang kantong lantai yang terisolasi */
-{const{seen}=flood();for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(g[y][x]===0&&!seen[y][x])g[y][x]=1}
-const BASE=g.map(r=>r.slice());                          /* dinding statis (untuk render) */
 const isWall=(x,y)=>x<0||y<0||x>=W||y>=H||BASE[y][x]===1;
 const SPAWN_BAN=(x,y)=>x>=C-4&&x<=C+4&&y>=H-8;
-
-/* =====================================================================================================
-   2) PROPERTI (item ruangan) — peti harta, tong, peti kayu, karung, gerobak, obor
-   ===================================================================================================== */
 const items=[];
 function mkItem(n,tx,ty,o){o=o||{};const info=A.has(n)?A.info(n):null,w=info?info.w:16,h=info?info.h:16,left=tx*TS,cx=left+w/2,by=(ty+1)*TS-(o.ra||0);
  let box=null;if(!o.nobox){const x0=F(left/TS+1e-6),x1=Math.max(x0,Math.ceil((left+w)/TS-1e-6)-1);box={x0,x1,y0:ty,y1:ty}}
@@ -144,32 +127,6 @@ function placeProp(n,tx,ty,o){o=o||{};const w=(A.has(n)?A.info(n).w:16),span=Mat
   if(fine&&(!o.access||span>1||freeOrth(x,y))){const it=mkItem(n,x,y,o);items.push(it);return it}
   for(const xx of done)g[y][xx]=0}
  return null}
-const PROPS=[["barrel",C-7,H-6],["crate",C+7,H-6],["sacks",C+8,H-7],["barrel",C-8,H-7],["cart",C+4,36],
- ["chest",C-7,6,1],["chest",C+7,6,1],["chest",7,19,1],["chest",55,19,1],["chest",7,7,1],["chest",56,43,1],
- ["barrel",6,35],["crate",7,36],["crate",56,35],["sacks",55,36],["barrel",24,33],["crate",39,23],["barrel",14,6],["crate",48,7],["sacks",30,6]];
-for(const[n,x,y,ch]of PROPS)placeProp(n,x,y,{access:!!ch});
-/* obor dinding: dipasang pada sel dinding yang menghadap lantai di selatannya */
-{const r=rng(88),cand=[];for(let y=1;y<H-2;y++)for(let x=1;x<W-1;x++)if(BASE[y][x]===1&&BASE[y+1][x]===0&&!(Math.abs(x-C)<=1&&y>=H-3))cand.push([x,y]);
- for(let i=cand.length-1;i>0;i--){const j=F(r()*(i+1));[cand[i],cand[j]]=[cand[j],cand[i]]}
- const chosen=[],near=(x,y,d)=>chosen.some(c=>Math.hypot(c[0]-x,c[1]-y)<d);
- for(const[tx,ty]of[[C-3,H-6],[C+3,H-6],[C-3,31],[C+3,31]]){let best=null,bd=1e9;for(const c of cand){const d=Math.hypot(c[0]-tx,c[1]-ty);if(d<bd){bd=d;best=c}}if(best&&!near(best[0],best[1],4))chosen.push(best)}
- for(const c of cand){if(chosen.length>=34)break;if(!near(c[0],c[1],8.5))chosen.push(c)}
- for(const[x,y]of chosen)items.push(mkItem("torch",x,y,{nobox:true}))}
-
-/* =====================================================================================================
-   3) URAT BIJIH (node tambang)
-   ===================================================================================================== */
-const ZONE={W:[2,16,17,38],E:[45,16,60,38],N:[18,3,44,15],NW:[2,3,17,15],NE:[45,3,60,15],HUB:[18,18,44,35],ENTR:[18,36,44,46],SW:[2,37,17,46],SE:[45,37,60,46]};
-const VEINS=[
- ["coal","W",6,[4,6]],["stone","W",2,[2,3]],["iron","W",1,[3,4]],
- ["iron","E",4,[3,4]],["copper","E",3,[3,4]],["stone","E",1,[2,3]],["coal","E",1,[4,5]],
- ["gold","N",3,[2,3]],["crystal","N",2,[2,3]],["mineral","N",1,[2,2]],["coal","N",1,[3,4]],["stone","N",2,[2,3]],
- ["coal","NW",3,[4,5]],["copper","NW",1,[3,3]],["stone","NW",1,[2,3]],
- ["copper","NE",2,[3,4]],["crystal","NE",1,[2,3]],["iron","NE",1,[3,3]],["gold","NE",1,[2,2]],["mineral","NE",1,[2,2]],
- ["stone","HUB",4,[2,3]],["coal","HUB",1,[3,4]],["iron","HUB",1,[3,3]],
- ["stone","ENTR",3,[2,3]],["coal","ENTR",1,[3,3]],
- ["stone","SW",3,[2,3]],["coal","SW",2,[3,5]],
- ["stone","SE",2,[2,3]],["iron","SE",1,[3,3]],["copper","SE",1,[3,3]]];
 const KIND={
  stone:{n:"BATU",t:1.5,rs:70,rw:[["stone",1,3,1],["coal",1,1,.08]],glow:null},
  coal:{n:"BATU BARA",t:1.8,rs:80,rw:[["coal",1,3,1],["stone",1,1,.06]],glow:null},
@@ -186,17 +143,83 @@ function tryNode(kind,x,y){
  if(ok)for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(NM[ny*W+nx]&&!freeOrth(nx,ny)){ok=false;break}}
  if(!ok){g[y][x]=0;NM[y*W+x]=0;return null}
  const nd={kind,tx:x,ty:y,x:x*TS+8,y:y*TS+8,cd:0,v:F(hs(x,y,5)*4),ph:hs(x,y,6)};NODES.push(nd);return nd}
-{const r=rng(777),wallAdj=(x,y)=>[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>isWall(x+dx,y+dy));
- const D8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]];
- for(const[kind,zk,count,[mn,mx]]of VEINS){const Z=ZONE[zk];
-  for(let v=0;v<count;v++){
-   const cand=[];for(let y=Z[1];y<=Z[3];y++)for(let x=Z[0];x<=Z[2];x++)if(g[y][x]===0&&!protect[y*W+x]&&wallAdj(x,y))cand.push([x,y]);
-   let seed=null;for(let k=0;k<40&&cand.length&&!seed;k++){const[x,y]=cand[F(r()*cand.length)];seed=tryNode(kind,x,y)}
-   if(!seed)continue;
-   const size=mn+F(r()*(mx-mn+1)),vein=[seed];
-   for(let k=0;k<size*14&&vein.length<size;k++){const b=vein[F(r()*vein.length)],d=D8[F(r()*8)],nd=tryNode(kind,b.tx+d[0],b.ty+d[1]);if(nd)vein.push(nd)}}}}
-/* pengaman: semua lantai harus tetap terjangkau dari titik masuk */
-{const{seen}=flood();let fixed=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(g[y][x]===0&&!seen[y][x]){g[y][x]=1;fixed++}if(fixed)console.warn("[Underground] kantong terisolasi ditutup:",fixed)}
+let BK=null;
+/* ---------- bangun satu labirin ---------- */
+function build(seed){
+ SEED=seed>>>0;const r=rng(SEED^0x9e3779b9);
+ for(let y=0;y<H;y++)g[y].fill(1);protect.fill(0);TIER.fill(0);items.length=0;NODES.length=0;NM.fill(0);
+ const id=(i,j)=>j*NCX+i,lk=Array.from({length:NC},()=>[]),link=(a,b)=>{if(a!==b&&!lk[a].includes(b)){lk[a].push(b);lk[b].push(a)}};
+ const DIR=[[1,0],[-1,0],[0,1],[0,-1]],E0=id(EI,EJ);
+ /* (1) recursive backtracker dari sel pintu */
+ {const seen=new Uint8Array(NC),st=[E0];seen[E0]=1;let last=-1;
+  while(st.length){const a=st[st.length-1],ai=a%NCX,aj=(a/NCX)|0,opts=[];
+   DIR.forEach(([dx,dy],d)=>{const bi=ai+dx,bj=aj+dy;if(bi>=0&&bj>=0&&bi<NCX&&bj<NCY&&!seen[id(bi,bj)])opts.push(d)});
+   if(!opts.length){st.pop();last=-1;continue}
+   let d=opts[F(r()*opts.length)];if(opts.includes(last)&&r()<.55)d=last;
+   const b=id(ai+DIR[d][0],aj+DIR[d][1]);seen[b]=1;link(a,b);st.push(b);last=d}}
+ /* (2) ruang besar 2x2 sel (tidak di dekat pintu) */
+ MZ.chambers=[];{const used=new Uint8Array(NC);
+  for(let k=0;k<80&&MZ.chambers.length<5;k++){const i=F(r()*(NCX-1)),j=F(r()*(NCY-3)),c4=[id(i,j),id(i+1,j),id(i,j+1),id(i+1,j+1)];
+   if(c4.some(c=>used[c]))continue;c4.forEach(c=>used[c]=1);link(c4[0],c4[1]);link(c4[0],c4[2]);link(c4[1],c4[3]);link(c4[2],c4[3]);
+   MZ.chambers.push({i,j,x:cx0(i)+3.5,y:cy0(j)+3.5,c:c4[0]})}}
+ /* (3) braid: sebagian jalan buntu dibuka → loop */
+ let loops=0;for(let c=0;c<NC;c++){if(lk[c].length!==1||c===E0||r()>=.2)continue;
+  const ci=c%NCX,cj=(c/NCX)|0,cand=DIR.map(([dx,dy])=>[ci+dx,cj+dy]).filter(([x,y])=>x>=0&&y>=0&&x<NCX&&y<NCY&&!lk[c].includes(id(x,y)));
+  if(cand.length){const[x,y]=cand[F(r()*cand.length)];link(c,id(x,y));loops++}}
+ /* (4) gali ke tile */
+ const pr=(x,y)=>{if(inb(x,y))protect[y*W+x]=1};
+ for(let c=0;c<NC;c++){const i=c%NCX,j=(c/NCX)|0;
+  for(let y=0;y<3;y++)for(let x=0;x<3;x++)carve(cx0(i)+x,cy0(j)+y);pr(cx0(i)+1,cy0(j)+1);
+  for(const b of lk[c]){if(b<c)continue;
+   if(((b/NCX)|0)===j){for(let y=0;y<3;y++)carve(cx0(i)+3,cy0(j)+y);for(let x=1;x<=3;x++)pr(cx0(i)+x,cy0(j)+1)}
+   else{for(let x=0;x<3;x++)carve(cx0(i)+x,cy0(j)+3);for(let y=1;y<=3;y++)pr(cx0(i)+1,cy0(j)+y)}}}
+ for(const ch of MZ.chambers){for(let y=0;y<7;y++)for(let x=0;x<7;x++)carve(cx0(ch.i)+x,cy0(ch.j)+y);for(let k=0;k<7;k++){pr(cx0(ch.i)+k,cy0(ch.j)+3);pr(cx0(ch.i)+3,cy0(ch.j)+k)}}
+ /* Aula Masuk + celah ke sel pintu + pintu keluar */
+ for(let y=H-6;y<=H-2;y++)for(let x=C-8;x<=C+8;x++)carve(x,y);
+ for(let y=cy0(EJ)+3;y<=H-6;y++)for(let x=C-1;x<=C+1;x++)carve(x,y);
+ for(let y=H-8;y<=H-2;y++)for(let x=C-1;x<=C+1;x++)pr(x,y);
+ g[H-1][C]=0;
+ /* kedalaman (BFS) → tier */
+ const dep=new Int16Array(NC).fill(-1);dep[E0]=0;const q=[E0];for(let h=0;h<q.length;h++){const a=q[h];for(const b of lk[a])if(dep[b]<0){dep[b]=dep[a]+1;q.push(b)}}
+ let mx=0,far=E0;for(let c=0;c<NC;c++)if(dep[c]>mx){mx=dep[c];far=c}
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=cl(F((x-1)/PT),0,NCX-1),j=cl(F((y-1)/PT),0,NCY-1);TIER[y*W+x]=y>=H-6?0:Math.min(3,F(4*dep[id(i,j)]/(mx+1)))}
+ const deads=[];for(let c=0;c<NC;c++)if(lk[c].length===1&&c!==E0)deads.push(c);deads.sort((a,b)=>dep[b]-dep[a]);
+ Object.assign(MZ,{seed:SEED,depth:dep,max:mx,deadEnds:deads.length,loops,far:{i:far%NCX,j:(far/NCX)|0},solution:mx});
+ /* buang kantong terisolasi, lalu bekukan dinding statis */
+ {const{seen}=flood();for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(g[y][x]===0&&!seen[y][x])g[y][x]=1}
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++)BASE[y][x]=g[y][x];
+ /* ---- 2) PROPERTI ---- */
+ for(const[n,x,y]of[["barrel",C-7,H-6],["crate",C+7,H-6],["sacks",C+8,H-7],["barrel",C-8,H-7],["cart",C+6,H-4]])placeProp(n,x,y,{});
+ {let ch=0;for(const c of deads){if(ch>=6)break;if(placeProp("chest",cx0(c%NCX)+1,cy0((c/NCX)|0),{access:true}))ch++}
+  const chs=MZ.chambers.slice().sort((a,b)=>dep[b.c]-dep[a.c]);for(let k=0;k<Math.min(2,chs.length);k++)placeProp("chest",cx0(chs[k].i)+3,cy0(chs[k].j)+1,{access:true});
+  for(let k=0;k<18;k++){const c=F(r()*NC);if(dep[c]<2)continue;const x=cx0(c%NCX)+F(r()*3),y=cy0((c/NCX)|0)+F(r()*3);placeProp(["barrel","crate","sacks"][F(r()*3)],x,y,{})}}
+ /* obor dinding */
+ {const rr=rng(SEED^88),cand=[];for(let y=1;y<H-2;y++)for(let x=1;x<W-1;x++)if(BASE[y][x]===1&&BASE[y+1][x]===0&&!(Math.abs(x-C)<=1&&y>=H-3))cand.push([x,y]);
+  for(let i=cand.length-1;i>0;i--){const j=F(rr()*(i+1));[cand[i],cand[j]]=[cand[j],cand[i]]}
+  const chosen=[],near=(x,y,d)=>chosen.some(c=>Math.hypot(c[0]-x,c[1]-y)<d);
+  for(const[tx,ty]of[[C-3,H-6],[C+3,H-6]]){let best=null,bd=1e9;for(const c of cand){const d=Math.hypot(c[0]-tx,c[1]-ty);if(d<bd){bd=d;best=c}}if(best&&!near(best[0],best[1],4))chosen.push(best)}
+  for(const c of cand){if(chosen.length>=40)break;if(!near(c[0],c[1],7.5))chosen.push(c)}
+  for(const[x,y]of chosen)items.push(mkItem("torch",x,y,{nobox:true}))}
+ /* ---- 3) URAT BIJIH per tier ---- */
+ {const rv=rng(SEED^777),wallAdj=(x,y)=>[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>isWall(x+dx,y+dy));
+  const D8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]];
+  for(const[kind,tier,count,[mn,mx2]]of VEINS){
+   for(let v=0;v<count;v++){
+    const cand=[];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)if(TIER[y*W+x]===tier&&g[y][x]===0&&!protect[y*W+x]&&wallAdj(x,y))cand.push([x,y]);
+    let seed2=null;for(let k=0;k<40&&cand.length&&!seed2;k++){const[x,y]=cand[F(rv()*cand.length)];seed2=tryNode(kind,x,y)}
+    if(!seed2)continue;
+    const size=mn+F(rv()*(mx2-mn+1)),vein=[seed2];
+    for(let k=0;k<size*14&&vein.length<size;k++){const b=vein[F(rv()*vein.length)],d=D8[F(rv()*8)],nd=tryNode(kind,b.tx+d[0],b.ty+d[1]);if(nd)vein.push(nd)}}}}
+ /* pengaman: semua lantai harus tetap terjangkau dari titik masuk */
+ {const{seen}=flood();for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(g[y][x]===0&&!seen[y][x]){g[y][x]=1}}
+ BK=null}
+const VEINS=[   /* [jenis, tier, jumlah gumpalan, [min,maks] ukuran] */
+ ["stone",0,7,[2,3]],["coal",0,4,[3,4]],["iron",0,1,[2,3]],
+ ["coal",1,5,[3,5]],["iron",1,5,[3,4]],["copper",1,3,[3,4]],["stone",1,3,[2,3]],
+ ["copper",2,4,[3,4]],["iron",2,3,[3,3]],["gold",2,3,[2,3]],["crystal",2,2,[2,3]],["coal",2,2,[3,4]],
+ ["gold",3,4,[2,3]],["crystal",3,4,[2,3]],["mineral",3,3,[2,2]],["copper",3,2,[3,3]]];
+
+build((Math.random()*4294967296)>>>0);
 
 /* =====================================================================================================
    4) RUANGAN (didaftarkan ke __townInterior.ROOMS → navigasi kota memakainya untuk masuk/keluar)
@@ -234,9 +257,8 @@ function nodeSprite(kind,v,dead){const key=kind+v+(dead?"d":"");if(SPR[key])retu
 const SPARK={gold:1,crystal:1,mineral:1};
 
 /* ---------- bake lapisan statis (lantai, dinding, rel, pintu, dekor) ---------- */
-let BK=null;
 function bake(){
- const cv=document.createElement("canvas");cv.width=W*TS;cv.height=H*TS;const c=cv.getContext("2d");c.imageSmoothingEnabled=false;const rn=rng(2026);
+ const cv=document.createElement("canvas");cv.width=W*TS;cv.height=H*TS;const c=cv.getContext("2d");c.imageSmoothingEnabled=false;const rn=rng(2026+SEED);
  const P=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
  const FLC=["#3b3442","#383140","#3f3747","#352e3c"];
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const X=x*TS,Y=y*TS;
@@ -267,15 +289,15 @@ function bake(){
   if(isWall(x,y+1))P(X,Y+14,16,2,"rgba(8,4,14,.28)")}
  /* kilau bijih tertanam di dinding (kosmetik, per zona) */
  const FL={W:[["#0b090e","#8a86a0"]],E:[["#b5683f","#d89a76"],["#e0883a","#3fae93"]],N:[["#ffd34a","#fff2a8"],["#6fe0ff","#c8f8ff"]],NW:[["#0b090e","#8a86a0"],["#e0883a","#f3b36a"]],NE:[["#e0883a","#3fae93"],["#d27bff","#f6d0ff"],["#ffd34a","#fff2a8"]],HUB:[["#0b090e","#8a86a0"],["#b5683f","#d89a76"]],ENTR:[["#0b090e","#8a86a0"]],SW:[["#0b090e","#8a86a0"]],SE:[["#b5683f","#d89a76"]]};
- const zoneAt=(x,y)=>{for(const k in ZONE){const z=ZONE[k];if(x>=z[0]&&x<=z[2]&&y>=z[1]&&y<=z[3])return k}return"HUB"};
+ const ZN=["HUB","W","E","N"],zoneAt=(x,y)=>ZN[TIER[y*W+x]||0];
  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){if(!isWall(x,y))continue;const near=[[1,0],[-1,0],[0,1],[0,-1],[0,2],[2,0]].some(([dx,dy])=>!isWall(x+dx,y+dy));if(!near||hs(x,y,12)>.34)continue;
   const pal=FL[zoneAt(x,y)][F(hs(x,y,13)*FL[zoneAt(x,y)].length)],X=x*TS,Y=y*TS;const faceS=!isWall(x,y+1);
   for(let k=0;k<2+F(hs(x,y,14)*3);k++){const px=2+((hs(x,y,20+k)*11)|0),py=(faceS?3:2)+((hs(x,y,30+k)*(faceS?8:11))|0);P(X+px,Y+py,2,2,pal[0]);P(X+px,Y+py,1,1,pal[1])}}
  /* warna zona */
  const tint=(cx,cy,rx,ry,col)=>{c.save();c.translate(cx*TS,cy*TS);c.scale(rx*TS,ry*TS);const gr=c.createRadialGradient(0,0,0,0,0,1);gr.addColorStop(0,col);gr.addColorStop(1,col.replace(/[\d.]+\)$/,"0)"));c.fillStyle=gr;c.fillRect(-1,-1,2,2);c.restore()};
- tint(10,28,9,12,"rgba(0,0,16,.28)");tint(C,9,15,6,"rgba(40,120,210,.14)");tint(52,28,9,12,"rgba(210,110,40,.09)");tint(C,28,12,7,"rgba(255,190,110,.06)");tint(C,41,11,5,"rgba(255,200,130,.07)");
+ {const TC=["rgba(255,200,130,.06)","rgba(0,0,16,.20)","rgba(210,110,40,.07)","rgba(40,120,210,.13)"];for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(isWall(x,y))continue;c.fillStyle=TC[TIER[y*W+x]];c.fillRect(x*TS,y*TS,TS,TS)}}
  /* rel tambang: dari pintu ke aula utama */
- for(let y=H-1;y>=30;y--){if(isWall(C,y)&&y<H-1)continue;const X=C*TS,Y=y*TS;
+ for(let y=H-1;y>=H-14;y--){if(isWall(C,y)&&y<H-1)continue;const X=C*TS,Y=y*TS;
   P(X+1,Y+3,14,2,"#5a3b21");P(X+1,Y+3,14,1,"#7a5230");P(X+1,Y+11,14,2,"#5a3b21");P(X+1,Y+11,14,1,"#7a5230");
   P(X+3,Y,1,16,"#3a3342");P(X+4,Y,1,16,"#a8a0b6");P(X+11,Y,1,16,"#a8a0b6");P(X+12,Y,1,16,"#3a3342")}
  /* dekor: kerikil, stalagmit kecil, jamur bercahaya, genangan */
@@ -284,9 +306,9 @@ function bake(){
   const nearW=isWall(x-1,y)||isWall(x+1,y)||isWall(x,y-1);
   if(h<.11){const px=2+((rn()*10)|0),py=6+((rn()*8)|0);P(X+px,Y+py,2,1,"#5a5264");P(X+px+3,Y+py+1,2,1,"#6a6272");P(X+px+1,Y+py+1,1,1,"#2a2430")}
   else if(nearW&&h<.2){const px=3+((rn()*9)|0),py=8+((rn()*5)|0);for(let k=0;k<5;k++)P(X+px+(k>>1)-(k===0?0:0),Y+py-k+(k>2?1:0),Math.max(1,3-(k>>1)),1,k===0?"#2a2430":"#4a4254");P(X+px,Y+py-2,1,2,"#6a6272")}
-  else if(h<.235&&y<17&&x>18&&x<44){const px=3+((rn()*9)|0),py=8+((rn()*5)|0);P(X+px,Y+py,2,3,"#d8f6ff");P(X+px+1,Y+py-1,1,2,"#6fe0ff");P(X+px-1,Y+py+1,1,1,"#2a8fb0");
+  else if(h<.235&&TIER[y*W+x]===3){const px=3+((rn()*9)|0),py=8+((rn()*5)|0);P(X+px,Y+py,2,3,"#d8f6ff");P(X+px+1,Y+py-1,1,2,"#6fe0ff");P(X+px-1,Y+py+1,1,1,"#2a8fb0");
    const gr=c.createRadialGradient(X+px+1,Y+py,0,X+px+1,Y+py,12);gr.addColorStop(0,"rgba(100,220,255,.22)");gr.addColorStop(1,"rgba(100,220,255,0)");c.fillStyle=gr;c.fillRect(X+px-11,Y+py-12,24,24)}}
- for(const[px,py,rx,ry]of[[24,30,2.4,1],[39,27,3,1.1],[C+7,37,2,.8],[8,22,1.8,.7],[54,30,2,.8]]){if(!free(F(px),F(py)))continue;
+ for(const[px,py,rx,ry]of MZ.chambers.map(h=>[h.x,h.y,2.2,.9]).concat([[C+7,H-4,2,.8]])){if(!free(F(px),F(py)))continue;
   c.fillStyle="rgba(40,80,120,.55)";c.beginPath();c.ellipse(px*TS,py*TS,rx*TS,ry*TS,0,0,TAU);c.fill();
   c.fillStyle="rgba(150,200,240,.25)";c.beginPath();c.ellipse(px*TS-4,py*TS-2,rx*TS*.55,ry*TS*.4,0,0,TAU);c.fill()}
  /* pintu keluar: bingkai kayu + cahaya siang dari luar */
@@ -345,7 +367,7 @@ function css(){if(cssDone)return;cssDone=true;const s=document.createElement("st
  "#ug-toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(14px,env(safe-area-inset-top)) + 118px);z-index:100061;pointer-events:none;font:700 11px ui-monospace,Menlo,monospace;color:#ffb4a8;background:rgba(20,12,34,.9);border:1px solid #a8503a;border-radius:4px;padding:2px 8px;opacity:0;transition:opacity .3s}";
  document.head.appendChild(s)}
 function toast(t){css();if(!tbx||!tbx.isConnected){tbx=document.createElement("div");tbx.id="ug-toast";document.body.appendChild(tbx)}tbx.textContent=t;tbx.style.opacity="1";clearTimeout(tbx.__t);tbx.__t=setTimeout(()=>{tbx.style.opacity="0"},2400)}
-function banner(show){css();if(!bnr||!bnr.isConnected){bnr=document.createElement("div");bnr.id="ug-banner";bnr.innerHTML="\u26CF TAMBANG BAWAH TANAH<small>batu · batu bara · bijih besi · tembaga · emas · kristal</small>";document.body.appendChild(bnr)}bnr.style.opacity=show?"1":"0"}
+function banner(show){css();if(!bnr||!bnr.isConnected){bnr=document.createElement("div");bnr.id="ug-banner";bnr.innerHTML="";document.body.appendChild(bnr)}if(show)bnr.innerHTML="\u26CF TAMBANG BAWAH TANAH<small>LABIRIN #"+(SEED>>>0).toString(36).toUpperCase()+" · makin dalam makin langka</small>";bnr.style.opacity=show?"1":"0"}
 function ensureBtn(){css();if(btn&&btn.isConnected)return;btn=document.createElement("button");btn.id="ug-act";btn.type="button";btn.innerHTML="<span></span><i></i>";document.body.appendChild(btn);
  btn.addEventListener("click",startMine);for(const ev of["pointerdown","pointerup","touchstart"])btn.addEventListener(ev,e=>e.stopPropagation())}
 
@@ -363,7 +385,7 @@ function finish(){const n=MS.act.node,K=KIND[n.kind];MS.act.on=false;MS.act.node
 /* ---------- loop (hook NV.frame: saat di dalam bangunan loop kota hanya memanggil NV.frame) ---------- */
 function tick(dt){
  const E=EV(),inside=inMine()&&E&&E.running;
- if(!inside){if(MS.wasIn){MS.wasIn=false;MS.act.on=false;MS.act.node=null;banner(false);if(btn)btn.style.display="none"}return}
+ if(!inside){if(MS.wasIn){MS.wasIn=false;MS.act.on=false;MS.act.node=null;banner(false);if(btn)btn.style.display="none";regen()}return}
  const S=E.ST;
  if(!MS.wasIn){MS.wasIn=true;MS.banner=3.4;banner(true);MS.parts.length=0}
  if(MS.banner>0){MS.banner-=dt;if(MS.banner<=0)banner(false)}
@@ -386,12 +408,13 @@ function validate(){const out={ok:true,issues:[]},{seen,n}=flood();
  out.floor=floor;out.reach=n;if(n!==floor){out.ok=false;out.issues.push("lantai tidak terjangkau: "+(floor-n))}
  const by={};for(const nd of NODES){by[nd.kind]=(by[nd.kind]||0)+1;
   const ok=[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>g[nd.ty+dy]&&g[nd.ty+dy][nd.tx+dx]===0&&seen[nd.ty+dy][nd.tx+dx]);if(!ok){out.ok=false;out.issues.push("urat tidak bisa dijangkau @"+nd.tx+","+nd.ty)}}
- out.nodes=by;out.nodeTotal=NODES.length;
+ out.maze={seed:MZ.seed,deadEnds:MZ.deadEnds,loops:MZ.loops,chambers:MZ.chambers.length,solution:MZ.max};out.nodes=by;out.nodeTotal=NODES.length;
  const ch=items.filter(i=>i.n==="chest");out.chests=ch.length;for(const i of ch){const ok=[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>g[i.ty+dy]&&g[i.ty+dy][i.tx+dx]===0&&seen[i.ty+dy][i.tx+dx]);if(!ok){out.ok=false;out.issues.push("peti tidak terjangkau @"+i.tx+","+i.ty)}}
  out.props=items.length;out.door=g[H-1][C]===0&&g[H-2][C]===0;if(!out.door){out.ok=false;out.issues.push("pintu keluar terblokir")}
  for(const k in KIND)if(!by[k]){out.ok=false;out.issues.push("tidak ada urat "+k)}
  const IA=IT();if(IA)for(const k in KIND)for(const[id]of KIND[k].rw)if(!IA.ITEMS[id]){out.ok=false;out.issues.push("item tidak dikenal: "+id)}
  return out}
-UG.room=room;UG.nodes=NODES;UG.validate=validate;UG.enter=()=>NV.enter("cave");UG.state=MS;UG.KIND=KIND;UG.bake=bake;
+function regen(seed){let s=seed===undefined?(Math.random()*4294967296)>>>0:seed>>>0,v=null;for(let k=0;k<8;k++){build(s+k*7919);v=validate();if(v.ok)break}MS.act={on:false,node:null,t:0,d:0};MS.parts.length=0;return v}
+UG.regen=regen;UG.maze=MZ;UG.room=room;UG.nodes=NODES;UG.validate=validate;UG.enter=()=>NV.enter("cave");UG.state=MS;UG.KIND=KIND;UG.bake=bake;
 })();
 });
