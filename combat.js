@@ -942,8 +942,9 @@ const WINDUP={assassin:.06,mage:.12,healer:.15,gilgamesh:.12},MSLOW={assassin:.4
 const C={on:false,hero:null,st:null,hp:1,maxHp:1,atkT:0,cmb:0,cmbT:0,pend:null,keys:{},touch:false,targets:[],projs:[],fx:[],nums:[],t:0,rs:0,mem:{},inited:false,sum:{hits:0,dmg:0},hooks:{}};
 const DMG=(a,d,m)=>Math.max(1,R(a*m*(100/(100+d*4))*(.92+Math.random()*.16)));
 const raidOn=()=>{const s=window.__townRaid&&window.__townRaid._S;return !!(s&&s.w&&(s.mode==="active"||s.mode==="warning")&&!(window.__raidCombat&&window.__raidCombat.active()))};   /* Phase 22: raid memakai combat ini lewat adapter (__raidCombat) */
-const busy=()=>{const e=ENV();return !e||!e.running||NV.inside||NV.locked||raidOn()||(C.hooks.blocked&&C.hooks.blocked())||(window.__townDialogue&&window.__townDialogue.active)||(window.__townServices&&window.__townServices.active)};
-const alive=()=>C.targets.filter(t=>!t.dead);
+const mineZone=()=>{const u=window.__undergroundMine;return !!(u&&u.combatOn&&u.combatOn())};   /* Tambang Bawah Tanah: combat Town aktif di dalam tambang (maps/underground.js blok #87) */
+const busy=()=>{const e=ENV();return !e||!e.running||(NV.inside&&!mineZone())||NV.locked||raidOn()||(C.hooks.blocked&&C.hooks.blocked())||(window.__townDialogue&&window.__townDialogue.active)||(window.__townServices&&window.__townServices.active)};
+const alive=()=>{const m=mineZone();return C.targets.filter(t=>!t.dead&&!!t.mine===m)};
 function refresh(h){const e=ENV();h=h||e.ST.hero;if(C.hero&&C.mem[C.hero])C.mem[C.hero]=C.hp/C.maxHp;
  const st=RB.resolve(h,{hpMul:1});const same=C.hero===h;C.st=st;C.maxHp=st.hp;
  C.hp=same?Math.min(C.hp,st.hp):Math.max(1,R((C.mem[h]==null?1:C.mem[h])*st.hp));C.hero=h;C.cmb=0;C.cmbT=0;C.pend=null;C.atkT=0;hud(true)}
@@ -1004,7 +1005,7 @@ function drawFx(c,ox,oy){c.save();c.translate(-ox,-oy);
  c.globalAlpha=1;for(const q of C.projs){c.fillStyle=q.col;c.beginPath();c.arc(q.x,q.y,2.2,0,TAU);c.fill();c.fillStyle="rgba(255,255,255,.7)";c.fillRect(q.x-1,q.y-1,2,2)}
  c.font="bold 7px monospace";c.textAlign="center";for(const n of C.nums){c.globalAlpha=Math.max(0,1-n.a/.8);c.fillStyle="#000";c.fillText(n.t,n.x+.5,n.y+.5);c.fillStyle=n.c;c.fillText(n.t,n.x,n.y)}if(C.hooks.draw)try{C.hooks.draw(c,ox,oy)}catch(er){console.error("[TownSkill]",er)}c.restore()}
 const ovVis=NP.visible;NP.visible=function(ox,oy,vw,vh){const L=ovVis.apply(this,arguments);if(!L||busy())return L;
- let any=false;for(const u of C.targets){if(u.__raid||u.x<ox-20||u.x>ox+vw+20||u.y<oy-30||u.y>oy+vh+20)continue;u.__cmb=true;L.push(u);any=true}
+ let any=false;for(const u of C.targets){if(u.__raid||u.mine||u.x<ox-20||u.x>ox+vw+20||u.y<oy-30||u.y>oy+vh+20)continue;u.__cmb=true;L.push(u);any=true}
  if(any||C.fx.length||C.projs.length||C.nums.length||(C.hooks.active&&C.hooks.active())){(C.fxEnt||(C.fxEnt={x:0,y:1e9,__cmbfx:true,type:"cmb"}));L.push(C.fxEnt)}
  if(any||C.fxEnt)L.sort((a,b)=>a.y-b.y);return L};
 const ovDraw=NP.draw;NP.draw=function(c,n,t,ox,oy){if(n.__cmbfx){drawFx(c,ox,oy);return}if(n.__cmb){drawT(c,n,ox,oy);return}return ovDraw.apply(this,arguments)};
@@ -1020,7 +1021,7 @@ function hud(force){const show=!busy()&&C.st;if(!H){if(!show)return;const s=docu
 addEventListener("keydown",e=>{if(e.code==="KeyJ"&&!busy()){C.keys.KeyJ=true;e.preventDefault()}},true);
 addEventListener("keyup",e=>{if(e.code==="KeyJ")C.keys.KeyJ=false},true);
 addEventListener("blur",()=>{C.keys={};C.touch=false});
-window.__townCombat={state:C,hit,busy,alive,hooks:C.hooks,stats:()=>C.st,addTarget(t){t.def=t.def||0;t.r=t.r||6;t.kx=t.ky=t.flash=0;t.dead=false;C.targets.push(t);return t},
+window.__townCombat={state:C,hit,busy,alive,tick,zone:mineZone,hooks:C.hooks,stats:()=>C.st,addTarget(t){t.def=t.def||0;t.r=t.r||6;t.kx=t.ky=t.flash=0;t.dead=false;C.targets.push(t);return t},
  validate(){const o={ok:true,errs:[]};try{const s=RB.resolve("assassin",{hpMul:1});if(!(s.hp>0&&s.atk>0))throw 0}catch(e){o.ok=false;o.errs.push("resolve")}
   const d=DMG(18,0,1);if(d<16||d>20){o.ok=false;o.errs.push("dmg "+d)}return o}};
 })();
@@ -1107,7 +1108,7 @@ function build(){
   projectiles:{list:[],spawn(){return{}},clear(){}},enemyProjectiles:{list:[]},
   camera:{shake(m,d){if(!shakeOn)return;if(m>=shakeM*(shakeT/shakeD)){shakeM=m;shakeT=d;shakeD=d}}},
   map:{isSolid:()=>false,isSolidAtPixel:(x,y)=>!ENV().freeAt(x,y)},
-  get enemies(){for(const t of C.targets)prep(t);return C.targets},
+  get enemies(){const m=TC.zone();const L=C.targets.filter(t=>!!t.mine===m);for(const t of L)prep(t);return L},
   get heroes(){return HL},get player(){return cur()},
   party:{get heroes(){return HL},get active(){return cur()},get activeIndex(){return HL.indexOf(cur())},aliveCount:()=>HL.filter(h=>!h.dead).length,
    healTargetFor(t){const r=t.data.heal.range;let s=null,i=.9999;for(const a of HL){if(a.dead||hyp(a.x-t.x,a.y-t.y)>r)continue;if(a.hpRatio<i){i=a.hpRatio;s=a}}return s}},

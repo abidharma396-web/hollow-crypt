@@ -224,7 +224,7 @@ build((Math.random()*4294967296)>>>0);
 /* =====================================================================================================
    4) RUANGAN (didaftarkan ke __townInterior.ROOMS → navigasi kota memakainya untuk masuk/keluar)
    ===================================================================================================== */
-const room={id:ID,name:"Tambang Bawah Tanah",W,H,floor:"floor_stone",wall:"wall_int_plaster",ambient:[8,6,24,.36],c:C,
+const room={id:ID,name:"Tambang Bawah Tanah",W,H,floor:"floor_stone",wall:"wall_int_plaster",ambient:[8,6,24,.36],c:C,camPadB:72,
  objs:[],items,grid:g,door:{tx:C,ty:H-1},spawn:{tx:C,ty:H-2},conflicts:[],underground:true};
 TI.ROOMS[ID]=room;
 
@@ -391,7 +391,7 @@ function tick(dt){
  if(MS.banner>0){MS.banner-=dt;if(MS.banner<=0)banner(false)}
  for(const n of NODES)if(n.cd>0)n.cd=Math.max(0,n.cd-dt);
  /* bantuan kontrol */
- {const h=E.ov&&E.ov.querySelector(".tm-help");if(h){const tx="WASD/panah: jalan · G / tombol: tambang · Space: interaksi (peti) · ↓ di pintu atau Esc: keluar · Tab: ganti hero";if(h.textContent!==tx)h.textContent=tx}}
+ {const h=E.ov&&E.ov.querySelector(".tm-help");if(h){const tx="WASD/panah: jalan · J: serang · U: skill · K: dash · L: ult · R: senjata · F: chain · G: tambang · Space: peti · Esc: keluar · Tab: ganti hero";if(h.textContent!==tx)h.textContent=tx}}
  /* aksi tambang */
  const near=NV.locked?null:cand();
  if(MS.act.on){const n=MS.act.node;if(NV.locked||!n||Math.hypot(n.x-S.x,n.y-(S.y-4))>44){MS.act.on=false;MS.act.node=null;toast("\u26CF Dibatalkan (terlalu jauh).")}
@@ -416,5 +416,83 @@ function validate(){const out={ok:true,issues:[]},{seen,n}=flood();
  return out}
 function regen(seed){let s=seed===undefined?(Math.random()*4294967296)>>>0:seed>>>0,v=null;for(let k=0;k<8;k++){build(s+k*7919);v=validate();if(v.ok)break}MS.act={on:false,node:null,t:0,d:0};MS.parts.length=0;return v}
 UG.regen=regen;UG.maze=MZ;UG.room=room;UG.nodes=NODES;UG.validate=validate;UG.enter=()=>NV.enter("cave");UG.state=MS;UG.KIND=KIND;UG.bake=bake;
+})();
+});
+
+
+/* ===== Tambang Bawah Tanah — COMBAT (serang dasar · skill · dash · ultimate · senjata · chain) =====
+   Di dalam tambang pemain memakai SISTEM COMBAT YANG SAMA dengan Town Hub & Dungeon (tidak ada logika combat baru):
+     J (tahan) / ATK = serang dasar · U = skill hero · K = dash/dodge · L = ultimate · R = skill senjata · F = chain · Tab/E = ganti hero.
+   Modul ini hanya "menyambungkan" combat Town ke ruang tambang:
+     1) UG.combatOn()        -> combat.js (busy / alive / adapter DG) menganggap tambang sebagai zona combat (bangunan lain tetap terkunci).
+     2) env.freeAt           -> saat di tambang memakai grid labirin (dash, lunge, knockback, proyektil, party tidak tembus dinding / urat bijih).
+     3) NP.inside            -> target, pengikut party & lapisan FX digambar bersama pemain (urutan Y benar) lewat jalur gambar interior.
+     4) NV.frame             -> menjalankan TC.tick (combat Town) tiap frame, karena loop kota luar tidak berjalan saat di dalam bangunan.
+     5) 3 Training Dummy     -> target latihan di Aula Masuk (khusus tambang; hilang saat keluar). HP 400, hidup lagi 3 dtk setelah hancur.
+   Target kota & target tambang dipisah per zona (u.mine) agar skill area tidak mengenai target di luar. Tidak menulis localStorage.
+   API: __undergroundMine.combatOn(), .combat = { targets, validate() } */
+/* >>> blok #87 [underground-combat] */
+HC.add(87,"underground-combat",function(){
+(()=>{"use strict";
+const UG=window.__undergroundMine,NV=window.__townNav,TC=window.__townCombat,NP=window.__townNpc,EV=()=>window.__townEnv;
+if(!UG||!UG.room||!NV||!TC||!NP||!EV()||UG.combat){console.warn("[UndergroundCombat] prasyarat tidak lengkap / sudah terpasang");return}
+const TS=16,F=Math.floor,HB={hw:5,h:6},RID=UG.room.id;
+const inMine=()=>!!(NV.inside&&NV.roomId===RID);
+const mineT=[];let was=false,px=0,py=0;
+UG.combatOn=inMine;
+
+/* 2) collision: grid labirin tambang saat di dalam; kota luar tidak berubah */
+{const env=EV(),free0=env.freeAt;
+ env.freeAt=function(x,y){if(!inMine())return free0.apply(this,arguments);
+  const r=UG.room,a=F((x-HB.hw)/TS),b=F((y-HB.h)/TS),c=F((x+HB.hw-.001)/TS),d=F((y-.001)/TS);
+  if(a<0||b<0||c>=r.W||d>=r.H)return false;
+  for(let j=b;j<=d;j++)for(let i=a;i<=c;i++)if(r.grid[j][i])return false;return true}}
+
+/* 3) gambar: target + pengikut party + FX combat ikut daftar entitas interior (diurutkan menurut Y bersama pemain) */
+{const inside0=NP.inside;
+ NP.inside=function(){const L=inside0.apply(this,arguments);if(!inMine())return L;
+  const C=TC.state;let any=false;
+  for(const u of C.targets){if(!u.mine)continue;u.__cmb=true;L.push(u);any=true}
+  const P=window.__townParty,TSk=window.__townSkill;
+  if(P&&TSk&&TSk.ready&&!TC.busy())for(const id of P.followers()){const A=TSk.hero(id);if(A)L.push({x:A.x,y:A.y,__fol:id})}
+  if(any||C.fx.length||C.projs.length||C.nums.length||(C.hooks.active&&C.hooks.active()))L.push(C.fxEnt||(C.fxEnt={x:0,y:1e9,__cmbfx:true,type:"cmb"}));
+  L.sort((a,b)=>a.y-b.y);return L}}
+
+/* 5) Training Dummy di Aula Masuk (tile dipilih dari lantai bebas; urutan kandidat tetap) */
+function placeDummies(){
+ const C=TC.state,g=UG.room.grid,H=UG.room.H,cc=UG.room.c;
+ for(let i=C.targets.length-1;i>=0;i--)if(C.targets[i].mine)C.targets.splice(i,1);
+ mineT.length=0;
+ const cand=[[-5,-5],[5,-5],[-4,-3],[4,-3],[-3,-5],[3,-5],[-6,-4],[6,-4]];let n=0;
+ for(const[dx,dy]of cand){if(n>=3)break;const tx=cc+dx,ty=H+dy;
+  if(!g[ty]||g[ty][tx]!==0||g[ty][tx-1]!==0||g[ty][tx+1]!==0)continue;
+  const x=(tx+.5)*TS,y=(ty+1)*TS-3;
+  mineT.push(TC.addTarget({x,y,hx:x,hy:y,r:6,def:0,maxHp:400,hp:400,rt:0,dummy:true,mine:true}));n++}}
+function dropDummies(){const C=TC.state;for(let i=C.targets.length-1;i>=0;i--)if(C.targets[i].mine)C.targets.splice(i,1);mineT.length=0}
+
+/* UI: kotak raid tidak relevan di dalam tambang (raid tidak bisa dimulai di dalam bangunan) */
+{const st=document.createElement("style");st.id="ug-combat-css";st.textContent="body.ug-in #raid-startbox,body.ug-in #raid-btns{display:none!important}";document.head.appendChild(st)}
+
+/* 4) loop: dibungkus di atas NV.frame (blok #45.5 sudah membungkus lebih dulu) */
+const fr1=NV.frame;
+NV.frame=function(dt,t){
+ const on=inMine(),E=EV();
+ if(on&&E){px=E.ST.x;py=E.ST.y}
+ const r=fr1.apply(this,arguments);
+ try{
+  if(on&&!was){was=true;document.body.classList.add("ug-in");placeDummies()}
+  else if(!on&&was){was=false;document.body.classList.remove("ug-in");dropDummies()}
+  if(on&&E&&E.running&&dt>0){
+   const S=E.ST;S.vx=(S.x-px)/dt;S.vy=(S.y-py)/dt;     /* kecepatan nyata hasil input (dipakai arah serang & perlambatan saat menyerang) */
+   TC.tick(dt)}
+ }catch(e){console.error("[UndergroundCombat]",e)}
+ return r};
+
+UG.combat={targets:mineT,place:placeDummies,
+ validate(){const o={ok:true,errs:[]};
+  if(typeof TC.tick!=="function")o.errs.push("TC.tick");if(typeof TC.zone!=="function")o.errs.push("TC.zone");
+  if(!(mineT.length>=1)&&inMine())o.errs.push("dummy tidak ada");
+  for(const u of mineT)if(!EV().freeAt(u.x,u.y))o.errs.push("dummy di dalam dinding @"+u.x+","+u.y);
+  o.ok=!o.errs.length;return o}};
 })();
 });

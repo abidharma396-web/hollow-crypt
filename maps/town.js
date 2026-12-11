@@ -1977,7 +1977,7 @@ function freeI(r,x,y){const a=F((x-HB.hw)/TS),b=F((y-HB.h)/TS),c=F((x+HB.hw-.001
  if(a<0||b<0||c>=r.W||d>=r.H)return false;for(let j=b;j<=d;j++)for(let i=a;i<=c;i++)if(r.grid[j][i])return false;return true}
 function camTo(dt,snap){const env=E(),ST=env.ST,r=S.room,vw=env.ctx.canvas.width,vh=env.ctx.canvas.height,k=snap?1:1-Math.exp(-dt*9);
  const tx=ST.x-vw/2,ty=ST.y-8-vh/2;S.cam.x+=(tx-S.cam.x)*k;S.cam.y+=(ty-S.cam.y)*k;
- const mx=r.W*TS-vw,my=r.H*TS-vh;S.cam.x=mx<=0?mx/2:cl(S.cam.x,0,mx);S.cam.y=my<=0?my/2:cl(S.cam.y,0,my)}
+ const mx=r.W*TS-vw,my=r.H*TS-vh+(r.camPadB||0);S.cam.x=mx<=0?mx/2:cl(S.cam.x,0,mx);S.cam.y=my<=0?my/2:cl(S.cam.y,0,my)}   /* camPadB: ruang kamera ekstra di bawah ruangan (Tambang: pemain di pintu tidak tertutup tombol aksi combat) */
 function stepInside(dt){
  const env=E(),ST=env.ST,K=env.keys,r=S.room,doorX=(r.c+.5)*TS;
  let dx=(K.ArrowRight||K.KeyD?1:0)-(K.ArrowLeft||K.KeyA?1:0),dy=(K.ArrowDown||K.KeyS?1:0)-(K.ArrowUp||K.KeyW?1:0);
