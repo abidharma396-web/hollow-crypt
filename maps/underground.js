@@ -461,14 +461,14 @@ UG.combatOn=inMine;
 /* 5) Training Dummy di Aula Masuk (tile dipilih dari lantai bebas; urutan kandidat tetap) */
 function placeDummies(){
  const C=TC.state,g=UG.room.grid,H=UG.room.H,cc=UG.room.c;
- for(let i=C.targets.length-1;i>=0;i--)if(C.targets[i].mine)C.targets.splice(i,1);
+ for(let i=C.targets.length-1;i>=0;i--)if(C.targets[i].mine&&!C.targets[i].golem)C.targets.splice(i,1);
  mineT.length=0;
  const cand=[[-5,-5],[5,-5],[-4,-3],[4,-3],[-3,-5],[3,-5],[-6,-4],[6,-4]];let n=0;
  for(const[dx,dy]of cand){if(n>=3)break;const tx=cc+dx,ty=H+dy;
   if(!g[ty]||g[ty][tx]!==0||g[ty][tx-1]!==0||g[ty][tx+1]!==0)continue;
   const x=(tx+.5)*TS,y=(ty+1)*TS-3;
   mineT.push(TC.addTarget({x,y,hx:x,hy:y,r:6,def:0,maxHp:400,hp:400,rt:0,dummy:true,mine:true}));n++}}
-function dropDummies(){const C=TC.state;for(let i=C.targets.length-1;i>=0;i--)if(C.targets[i].mine)C.targets.splice(i,1);mineT.length=0}
+function dropDummies(){const C=TC.state;for(let i=C.targets.length-1;i>=0;i--)if(C.targets[i].mine&&!C.targets[i].golem)C.targets.splice(i,1);mineT.length=0}
 
 /* UI: kotak raid tidak relevan di dalam tambang (raid tidak bisa dimulai di dalam bangunan) */
 {const st=document.createElement("style");st.id="ug-combat-css";st.textContent="body.ug-in #raid-startbox,body.ug-in #raid-btns{display:none!important}";document.head.appendChild(st)}
