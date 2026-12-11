@@ -2202,7 +2202,8 @@ function drawPud(c,p,s,ox,oy,t){const x=p.x-ox,y=p.y-oy,rx=p.rx*(.55+.45*s),ry=p
  c.globalAlpha=.3*s;c.fillStyle="#a9c8e6";c.beginPath();c.ellipse(x-rx*.15,y-ry*.2,rx*.7,ry*.6,0,0,TAU);c.fill();
  c.globalAlpha=.4*s;c.strokeStyle="#d8ecff";c.lineWidth=1;c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);c.stroke();
  const gl=(Math.sin(t*1.7+p.ph)*.5+.5);c.globalAlpha=.35*s*gl;c.fillStyle="#fff";c.fillRect(R(x-rx*.35),R(y-ry*.3),R(rx*.5),1)}
-function drawRip(c,r,ox,oy){const k=r.t/r.d;c.globalAlpha=(1-k)*.8;c.strokeStyle="#e4f2ff";c.lineWidth=1;c.beginPath();c.ellipse(r.x-ox,r.y-oy,r.mx*k+1,(r.mx*k+1)*.42,0,0,TAU);c.stroke()}
+function drawRip(c,r,ox,oy){const k=r.t/r.d;{const m=r.mx+2,sx=r.x-ox,sy=r.y-oy,cv=c.canvas;if(sx<-m||sy<-m||sx>cv.width+m||sy>cv.height+m)return}   /* viewport culling */
+ c.globalAlpha=(1-k)*.8;c.strokeStyle="#e4f2ff";c.lineWidth=1;c.beginPath();c.ellipse(r.x-ox,r.y-oy,r.mx*k+1,(r.mx*k+1)*.42,0,0,TAU);c.stroke()}
 /* ---------- frame ---------- */
 function frame(){const E=EV();if(!E||!E.running||!E.ctx)return;const now=performance.now();let dt=cl((now-last)/1000,0,.1);last=now;seen=now;T+=dt;
  const tgt=LV[level].I;I+=(tgt-I)*Math.min(1,dt*.8);if(Math.abs(tgt-I)<.003)I=tgt;
@@ -2328,7 +2329,8 @@ function updL(l,dt,gust){
  const wind=(10+30*gust)*(l.pine?.5:1);l.vx+=((wind+Math.sin(T*2.2+l.ph)*16)-l.vx)*Math.min(1,dt*1.6);
  l.x+=l.vx*dt;l.z-=(11+Math.sin(T*1.7+l.ph)*5+(l.pine?5:0))*dt;l.rot+=l.vr*dt;l.y+=Math.sin(T*1.3+l.ph)*3*dt;
  if(l.z<=0){l.z=0;l.st="rest";l.t=0;l.rot=l.rot%TAU}return true}
-function drawL(c,l,ox,oy){const x=R(l.x-ox),y=R(l.y-oy-l.z);let a=1;if(l.st==="rest")a=cl(1-(l.t-3.2)/1.8,0,1);if(a<=.02)return;
+function drawL(c,l,ox,oy){const x=R(l.x-ox),y=R(l.y-oy-l.z);{const cv=c.canvas;if(x<-8||y<-8||x>cv.width+8||y>cv.height+8)return}   /* viewport culling */
+ let a=1;if(l.st==="rest")a=cl(1-(l.t-3.2)/1.8,0,1);if(a<=.02)return;
  c.globalAlpha=a*fade;c.save();c.translate(x,y);c.rotate(l.st==="rest"?l.rot*.3:l.rot);c.fillStyle=l.c;
  if(l.pine){c.fillRect(-2,0,4,1)}else{c.fillRect(-1,-1,3,2);c.fillStyle="rgba(255,235,170,.4)";c.fillRect(-1,-1,2,1)}
  c.restore();if(l.st==="fall"&&l.z>3){c.globalAlpha=.12*a;c.fillStyle="#000";c.fillRect(R(l.x-ox),R(l.y-oy),2,1)}}

@@ -304,11 +304,15 @@ function spr(c,it,t){
    5) RENDER + MINING
    ===================================================================================================== */
 const MS={act:{on:false,node:null,t:0,d:0},cd:0,parts:[],motes:[],hint:"",banner:0,last:0,wasIn:false,mined:0,got:{}};
-function renderMine(ctx,o){const t=o.t||0;if(!BK)bake();ctx.imageSmoothingEnabled=false;ctx.drawImage(BK,0,0);
- const deco=[],body=[];for(const i of items)(i.n==="torch"?deco:body).push(i);
- for(const i of deco)spr(ctx,i,t);
+function renderMine(ctx,o){const t=o.t||0;if(!BK)bake();ctx.imageSmoothingEnabled=false;
+ /* VIEWPORT CULLING: hanya area kamera (+margin 32px) yang digambar; urat/obor/cahaya di luar layar dilewati */
+ const cm=NV.state&&NV.state.cam,cc=EV()&&EV().ctx.canvas;let vx=0,vy=0,vx1=W*TS,vy1=H*TS;
+ if(cm&&cc){vx=Math.max(0,F(cm.x-32));vy=Math.max(0,F(cm.y-32));vx1=Math.min(W*TS,Math.ceil(cm.x+cc.width+32));vy1=Math.min(H*TS,Math.ceil(cm.y+cc.height+32))}
+ const vis=(x,y,m)=>x>vx-m&&x<vx1+m&&y>vy-m&&y<vy1+m;
+ ctx.drawImage(BK,vx,vy,vx1-vx,vy1-vy,vx,vy,vx1-vx,vy1-vy);
+ for(const i of items)if(i.n==="torch"&&vis(i.cx,i.by,24))spr(ctx,i,t);
  /* urat bijih + properti diurutkan menurut Y agar tumpang tindih benar */
- const q=[];for(const n of NODES)q.push({y:n.ty*TS+16,n});for(const i of body)q.push({y:i.by,i});q.sort((a,b)=>a.y-b.y);
+ const q=[];for(const n of NODES)if(vis(n.x,n.y,16))q.push({y:n.ty*TS+16,n});for(const i of items)if(i.n!=="torch"&&vis(i.cx,i.by,40))q.push({y:i.by,i});q.sort((a,b)=>a.y-b.y);
  for(const e of q){if(e.i){const sh=e.i.box&&e.i.h>=16;if(sh){ctx.fillStyle="rgba(10,5,20,.25)";ctx.beginPath();ctx.ellipse(e.i.cx,e.i.by-1,Math.min(e.i.w/2+1,14),2.2,0,0,TAU);ctx.fill()}spr(ctx,e.i,t);continue}
   const n=e.n,dead=n.cd>0,mining=MS.act.on&&MS.act.node===n;let dx=0,dy=0;
   if(mining){dx=Math.round(Math.sin(t*55)*.9);dy=Math.round(Math.cos(t*47)*.5)}
@@ -322,11 +326,11 @@ function renderMine(ctx,o){const t=o.t||0;if(!BK)bake();ctx.imageSmoothingEnable
  const glow=(x,y,rad,rgb,a)=>{const gr=ctx.createRadialGradient(x,y,1,x,y,rad);gr.addColorStop(0,"rgba("+rgb+","+a+")");gr.addColorStop(1,"rgba("+rgb+",0)");ctx.fillStyle=gr;ctx.fillRect(x-rad,y-rad,rad*2,rad*2)};
  const E=EV(),P=E&&E.ST;
  if(P)glow(P.x,P.y-10,92,"255,196,120",.26+.03*Math.sin(t*7));
- for(const n of NODES){if(n.cd>0)continue;const K=KIND[n.kind];if(K.glow)glow(n.x,n.y,28+3*Math.sin(t*2+n.ph*TAU),K.glow,.34+.08*Math.sin(t*2.6+n.ph*9))}
- for(const i of items)if(i.n==="torch")glow(i.cx,i.by-8,66,"255,150,60",.16+.03*Math.sin(t*9+i.cx*.37));
- glow((C+.5)*TS,(H-1)*TS+4,76,"190,220,255",.2);
+ for(const n of NODES){if(n.cd>0||!vis(n.x,n.y,34))continue;const K=KIND[n.kind];if(K.glow)glow(n.x,n.y,28+3*Math.sin(t*2+n.ph*TAU),K.glow,.34+.08*Math.sin(t*2.6+n.ph*9))}
+ for(const i of items)if(i.n==="torch"&&vis(i.cx,i.by,70))glow(i.cx,i.by-8,66,"255,150,60",.16+.03*Math.sin(t*9+i.cx*.37));
+ if(vis((C+.5)*TS,(H-1)*TS,76))glow((C+.5)*TS,(H-1)*TS+4,76,"190,220,255",.2);
  if(!MS.motes.length)for(let i=0;i<60;i++)MS.motes.push({x:Math.random()*W*TS,y:Math.random()*H*TS,ph:Math.random()*9,sp:.3+Math.random()*.6});
- for(const m of MS.motes){m.x+=Math.sin(t*m.sp+m.ph)*.08;m.y+=Math.cos(t*m.sp*.8+m.ph)*.05;ctx.fillStyle="rgba(255,235,200,"+(.12+.18*(.5+.5*Math.sin(t*1.3+m.ph*3)))+")";ctx.fillRect(R(m.x),R(m.y),1,1)}
+ for(const m of MS.motes){m.x+=Math.sin(t*m.sp+m.ph)*.08;m.y+=Math.cos(t*m.sp*.8+m.ph)*.05;if(!vis(m.x,m.y,0))continue;ctx.fillStyle="rgba(255,235,200,"+(.12+.18*(.5+.5*Math.sin(t*1.3+m.ph*3)))+")";ctx.fillRect(R(m.x),R(m.y),1,1)}
  ctx.restore();
  return true}
 /* bungkus TI.render: ruangan tambang digambar oleh modul ini, ruangan lain tetap oleh modul interior */
