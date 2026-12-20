@@ -1128,8 +1128,9 @@ function mfDraw(c,u,t,ox,oy){const x=R(u.x-ox),y=R(u.y-oy+Math.sin(t*6)*1.5),f=u
  const B=f?"#fff":"#2f8aa8",D2=f?"#fff":"#1d5a78";px(c,x-8,y-8,14,8,B);px(c,x-10,y-6,3,5,D2);px(c,x+6,y-7,4,6,D2);px(c,x-3,y-11,6,3,D2);px(c,x-7,y-4,12,3,f?"#fff":"#7fd0e8");
  px(c,x-6,y-6,2,2,"#ff3a3a");px(c,x-8,y-2,2,2,"#fff");px(c,x-5,y-2,1,2,"#fff");px(c,x-3,y-2,1,2,"#fff");
  const pr=Math.max(0,u.hp/u.maxHp);px(c,x-10,y-16,20,3,"#000");px(c,x-9,y-15,R(18*pr),1,"#e8503a");c.font="bold 6px monospace";c.textAlign="center";c.fillStyle="#ffe08a";c.fillText("IKAN MONSTER "+Math.ceil(u.life)+"s",x,y-19)}
-const ovV=NP.visible;NP.visible=function(ox,oy,vw,vh){const L=ovV.apply(this,arguments);if(!L||NV.inside)return L;let ad=0;for(const n of nodes()){if(n.k==="rockM"||n.k==="rockL"||n.k==="wood"||n.k==="tree"){if(!(act.on||cand()))continue}
-  if(n.x+40<ox||n.x-40>ox+vw||n.y+40<oy||n.y-70>oy+vh)continue;L.push({__ent:"tiN",x:n.x,y:n.y+(n.k==="rockM"||n.k==="rockL"||n.k==="wood"||n.k==="tree"?6:2),node:n});ad++}if(ad)L.sort((a,b)=>a.y-b.y);return L};
+const ovV=NP.visible;NP.visible=function(ox,oy,vw,vh){const L=ovV.apply(this,arguments);if(!L||NV.inside)return L;let ad=0,gOK=-1;   /* OPTIMASI: cand() dihitung SEKALI per frame (dulu per node -> O(N^2)) */
+ for(const n of nodes()){if(n.x+40<ox||n.x-40>ox+vw||n.y+40<oy||n.y-70>oy+vh)continue;
+  if(n.k==="rockM"||n.k==="rockL"||n.k==="wood"||n.k==="tree"){if(gOK<0)gOK=(act.on||cand())?1:0;if(!gOK)continue}L.push({__ent:"tiN",x:n.x,y:n.y+(n.k==="rockM"||n.k==="rockL"||n.k==="wood"||n.k==="tree"?6:2),node:n});ad++}if(ad)L.sort((a,b)=>a.y-b.y);return L};
 const ovD=NP.draw;NP.draw=function(c,n,t,ox,oy){if(n&&n.__ent==="tiN"&&n.node){nodeDraw(c,n.node,t,ox,oy);return}if(n&&n.mfish&&n.__cmb){mfDraw(c,n,t,ox,oy);return}return ovD.apply(this,arguments)};
 /* ---------- loop ---------- */
 setInterval(()=>{try{hookDungeon();petTick();if(open_&&tab==="pet"&&D.pet){const e=document.getElementById("ti-pl");if(e)e.textContent=Math.ceil(Math.max(0,D.pet.dur-(Date.now()-D.pet.t0))/1000)}

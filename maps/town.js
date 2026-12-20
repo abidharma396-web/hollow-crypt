@@ -69,9 +69,18 @@ function build(name){
 /* ================= TERRAIN TILES (16x16, tanpa outline) ================= */
 const speck=(m,r,base,cols,n)=>{rc(m.c,0,0,16,16,base);for(let i=0;i<n;i++)px(m.c,Math.floor(r()*16),Math.floor(r()*16),cols[Math.floor(r()*cols.length)])};
 for(const[n,s]of[["a",11],["b",23],["c",37]])def("tile","grass_"+n,16,16,(m,k,r)=>{speck(m,r,PAL.g2,[PAL.g1,PAL.g1,PAL.g3,PAL.g3,PAL.g4],26)},{seed:s,desc:"rumput dasar (3 variasi untuk menghindari pola berulang)"});
-def("tile","grass_tuft",16,16,(m,k,r)=>{for(let i=0;i<4;i++){const x=2+Math.floor(r()*11),y=4+Math.floor(r()*10);rc(m.c,x,y-3,1,3,PAL.g1);rc(m.c,x+1,y-2,1,2,PAL.g3);rc(m.c,x-1,y-2,1,2,PAL.g3)}},{seed:5,desc:"overlay rumput tinggi (transparan)"});
+def("tile","grass_tuft",16,16,(m,k,r)=>{const c=m.c,pts=[];
+ for(let i=0;i<4;i++){let x,y,t=0;do{x=2+Math.floor(r()*11);y=5+Math.floor(r()*9);t++}while(t<9&&pts.some(p=>Math.abs(p[0]-x)<4&&Math.abs(p[1]-y)<3));pts.push([x,y])}
+ for(const[x,y]of pts){const h=4+Math.floor(r()*2);
+  for(const[dx,hh,lean]of[[0,h,0],[-1,h-1,-1],[1,h-2,1]])for(let i=0;i<hh;i++){const col=i===hh-1?PAL.g4:i>=hh-2?PAL.g3:dx<0?PAL.g1:PAL.g2;px(c,x+dx+(i>=hh-2?lean:0),y-1-i,col)}
+  px(c,x-1,y,PAL.g0);px(c,x,y,PAL.g0);px(c,x+1,y,PAL.g0)}},{seed:5,desc:"overlay rumput tinggi v2 (3 bilah per rumpun, ujung terang, pangkal gelap; transparan)"});
 for(const[n,cols]of[["white",[PAL.wht,PAL.yel]],["pink",[PAL.pk,PAL.wht]],["blue",[PAL.b3,PAL.wht]]])def("tile","flowers_"+n,16,16,(m,k,r)=>{for(let i=0;i<5;i++){const x=1+Math.floor(r()*13),y=2+Math.floor(r()*12);px(m.c,x,y+1,PAL.g1);px(m.c,x,y,cols[0]);if(i%2)px(m.c,x+1,y,cols[1])}},{seed:n.length*13,desc:"overlay bunga (transparan)"});
-def("tile","dirt",16,16,(m,k,r)=>{speck(m,r,PAL.d2,[PAL.d1,PAL.d1,PAL.d3,PAL.d3,PAL.d4],22);for(let i=0;i<2;i++){const x=2+Math.floor(r()*11),y=2+Math.floor(r()*11);rc(m.c,x,y,2,1,PAL.d0);px(m.c,x,y-1,PAL.d3)}},{seed:41,desc:"jalan tanah"});
+def("tile","dirt",16,16,(m,k,r)=>{const c=m.c,Dc=[PAL.d0,PAL.d1,PAL.d2,PAL.d3,PAL.d4],G=[];
+ for(let j=0;j<4;j++)for(let i=0;i<4;i++)G.push(hs(i,j,41));
+ const vn=(x,y)=>{const fx=x/4,fy=y/4,i=Math.floor(fx),j=Math.floor(fy),tx=fx-i,ty=fy-j,a=G[(j&3)*4+(i&3)],b=G[(j&3)*4+((i+1)&3)],e=G[((j+1)&3)*4+(i&3)],f=G[((j+1)&3)*4+((i+1)&3)],u=tx*tx*(3-2*tx),w=ty*ty*(3-2*ty);return a+(b-a)*u+(e-a)*w+(a-b-e+f)*u*w};
+ for(let y=0;y<16;y++)for(let x=0;x<16;x++){let v=.5+(vn(x,y)-.5)*.3+(hs(x,y,3)-.5)*.3;c.fillStyle=ramp(Dc,v,x,y);c.fillRect(x,y,1,1)}
+ for(let i=0;i<2;i++){const x=2+Math.floor(r()*10),y=2+Math.floor(r()*10);rc(c,x,y,2,1,PAL.d3);rc(c,x,y+1,2,1,PAL.d1)}
+ {const x=2+Math.floor(r()*10),y=2+Math.floor(r()*11);rc(c,x,y,2,1,PAL.d1);px(c,x,y-1,PAL.d3)}},{seed:41,desc:"jalan tanah v2 (bercak tanah halus yang menyambung, kerikil berbayang, retakan; tileable + flip)"});
 /* tepi rumput di atas jalan tanah: overlay transparan, n/e/s/w + sudut */
 const fringe=(m,side,r)=>{const c=m.c;for(let i=0;i<16;i++){const t=2+((i*7+3)%3)+(r()<.35?1:0);for(let j=0;j<t;j++){const[x,y]=side==="n"?[i,j]:side==="s"?[i,15-j]:side==="w"?[j,i]:[15-j,i];px(c,x,y,j===t-1?PAL.g1:PAL.g2)}}};
 for(const s of["n","e","s","w"])def("tile","dirt_edge_"+s,16,16,(m,k,r)=>fringe(m,s,r),{seed:60+s.charCodeAt(0),desc:"transisi rumput→tanah, sisi "+s});
@@ -79,16 +88,18 @@ for(const[s,fx,fy]of[["nw",0,0],["ne",1,0],["sw",0,1],["se",1,1]])def("tile","di
 /* batu jalan */
 for(const[n,s]of[["a",81],["b",97]])def("tile","cobble_"+n,16,16,(m,k,r)=>{const c=m.c;rc(c,0,0,16,16,PAL.c1);const rows=[[0,5],[5,11],[11,16]];rows.forEach(([y0,y1],ri)=>{let x=ri%2?-3:0;while(x<16){const w=5+Math.floor(r()*3);const x0=Math.max(0,x+1),x1=Math.min(16,x+w);if(x1>x0){rc(c,x0,y0+1,x1-x0,y1-y0-1,PAL.c2);rc(c,x0,y0+1,x1-x0,1,PAL.c3);if(r()<.5)px(c,x0+1,y0+2,PAL.c4);rc(c,x0,y1-1,x1-x0,1,PAL.c1)}x+=w}});for(let i=0;i<4;i++)px(c,Math.floor(r()*16),Math.floor(r()*16),PAL.c0)},{seed:s,desc:"jalan batu "+n});
 for(const[n,s]of[["a",111],["b",127]])def("tile","plaza_"+n,16,16,(m,k,r)=>{const c=m.c;rc(c,0,0,16,16,PAL.p1);for(const[x,y]of[[0,0],[8,0],[0,8],[8,8]]){rc(c,x+(n==="b"&&y?4:0)%16,y,7,7,PAL.p2);rc(c,x+(n==="b"&&y?4:0)%16,y,7,1,PAL.p3);rc(c,x+(n==="b"&&y?4:0)%16,y,1,7,PAL.p3);if(r()<.4)px(c,x+3,y+3,PAL.p1)}},{seed:s,desc:"lantai plaza batu terang "+n});
-def("tile","water",16,16,(m,k,r)=>{const c=m.c;rc(c,0,0,16,16,PAL.w1);const rr=rng(7);for(let i=0;i<7;i++){const x=Math.floor(rr()*14),y=Math.floor(rr()*14);const xs=(x+k*3)%14;rc(c,xs,y,3,1,PAL.w2);px(c,xs+1,y+1,PAL.w0)}for(let i=0;i<3;i++)px(c,(i*5+k*4)%16,(i*7+3)%16,PAL.w3)},{frames:2,fps:2,seed:7,desc:"air sungai/kolam (2 frame animasi)"});
+def("tile","water",16,16,(m,k)=>{const c=m.c;rc(c,0,0,16,16,PAL.w1);
+ for(let x=0;x<16;x++){const sh=Math.round(1.2*Math.sin(TAU*x/8+k*Math.PI));for(const[yy,col]of[[4,PAL.w2],[5,PAL.w0],[12,PAL.w2],[13,PAL.w0]])px(c,x,((yy+sh)%16+16)%16,col)}
+ for(let i=0;i<4;i++){const x=Math.floor(hs(i,0,7)*16),y=Math.floor(hs(i,1,7)*16),xs=(x+k*3)%16;for(let t=0;t<3;t++)px(c,(xs+t)%16,y,t===1?PAL.w3:PAL.w2)}
+ for(let i=0;i<2;i++)px(c,(i*7+k*4)%16,(i*9+8)%16,PAL.w3)},{frames:2,fps:2,seed:7,desc:"air sungai/kolam v2 (pita gelombang bergeser, riak, kilau; 2 frame, tileable)"});
 for(const s of["n","e","s","w"])def("tile","water_edge_"+s,16,16,(m,k,r)=>{const c=m.c;for(let i=0;i<16;i++){const wob=(i+k*2)%4<2?0:1;for(let j=0;j<3+wob;j++){const[x,y]=s==="n"?[i,j]:s==="s"?[i,15-j]:s==="w"?[j,i]:[15-j,i];px(c,x,y,j===0?PAL.d3:(j===1?PAL.d4:PAL.w3))}}},{frames:2,fps:2,seed:80,desc:"tepi pasir + buih untuk air, sisi "+s});
-def("tile","soil",16,16,(m,k,r)=>{const c=m.c;rc(c,0,0,16,16,PAL.k1);for(let y=1;y<16;y+=4){rc(c,0,y,16,2,PAL.k0);rc(c,0,y+2,16,1,PAL.k2)}for(let i=0;i<5;i++)px(c,Math.floor(r()*16),Math.floor(r()*16),PAL.k3)},{seed:91,desc:"tanah ladang"});
+def("tile","soil",16,16,(m,k,r)=>{const c=m.c;
+ for(let y=0;y<16;y++)for(let x=0;x<16;x++){const off=Math.round(Math.sin(TAU*x/8)*.7),ph=(((y+off)%4)+4)%4;let col=ph===0?PAL.k2:ph===2?PAL.k0:PAL.k1;
+  if(ph===0&&hs(x,y,9)<.16)col=PAL.k3;if(ph===1&&hs(x,y,9)<.1)col=PAL.k2;if(ph===2&&hs(x,y,11)<.1)col=PAL.k1;if(ph===3&&hs(x,y,13)<.08)col=PAL.k0;c.fillStyle=col;c.fillRect(x,y,1,1)}
+ for(let i=0;i<3;i++){const x=1+Math.floor(r()*13),y=1+Math.floor(r()*13);rc(c,x,y,2,1,PAL.k3);px(c,x,y+1,PAL.k0)}},{seed:91,desc:"tanah ladang v2 (alur bergelombang, punggungan terang, bongkahan tanah; tileable)"});
 
 /* ================= PROPS (anchor = tengah-bawah; outline otomatis) ================= */
 /* pagar */
-def("prop","fence_h",16,16,(m)=>{const c=m.c;rc(c,0,6,16,3,PAL.k2);rc(c,0,6,16,1,PAL.k3);rc(c,0,11,16,3,PAL.k2);rc(c,0,11,16,1,PAL.k3);rc(c,6,3,4,12,PAL.k1);rc(c,6,3,4,1,PAL.k3);rc(c,7,4,1,10,PAL.k2)},{desc:"pagar kayu horizontal (menyambung antar tile)"});
-def("prop","fence_v",16,16,(m)=>{const c=m.c;rc(c,7,0,2,16,PAL.k2);rc(c,7,0,1,16,PAL.k3);rc(c,6,1,4,5,PAL.k1);rc(c,6,1,4,1,PAL.k3);rc(c,6,10,4,5,PAL.k1);rc(c,6,10,4,1,PAL.k3)},{desc:"pagar kayu vertikal (menyambung antar tile)"});
-def("prop","fence_post",16,16,(m)=>{const c=m.c;rc(c,6,4,4,11,PAL.k1);rc(c,6,4,4,2,PAL.k3);rc(c,7,6,1,8,PAL.k2)},{desc:"tiang pagar tunggal / sudut"});
-def("prop","fence_gate",32,16,(m)=>{const c=m.c;rc(c,0,3,3,12,PAL.k1);rc(c,29,3,3,12,PAL.k1);rc(c,0,3,3,1,PAL.k3);rc(c,29,3,3,1,PAL.k3);for(const x of[4,17]){rc(c,x,5,11,2,PAL.k2);rc(c,x,11,11,2,PAL.k2);rc(c,x,5,11,1,PAL.k3);ln(c,x,12,x+10,6,PAL.k3)}rc(c,15,7,2,4,PAL.e2)},{desc:"gerbang pagar ganda"});
 /* pohon */
 /* ---------- ART PASS v2: helper bayangan & tekstur (pohon, kayu, api unggun). Ukuran/anchor/footprint aset TIDAK berubah ---------- */
 const hs=(x,y,s)=>{let h=Math.imul(x+101,374761393)^Math.imul(y+211,668265263)^Math.imul((s||0)+7,2147483647);h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
@@ -101,6 +112,23 @@ const mixc=(a,b,t)=>{const A=hex(a),B=hex(b);return "#"+A.map((v,i)=>Math.round(
 /* ================= POHON EK ================= */
 const OAK=["#0f2f1a","#174524","#215c2b","#2d7633","#3f9040","#5aaa4a","#82c45e"];
 const BARK=["#27130a","#432618","#62401f","#80552d","#a07038"];
+/* ================= ALAM v2: massa daun & batu berfaset (semak, batu, tanaman pot, bedeng bunga). Ukuran/anchor/footprint TIDAK berubah ================= */
+function foliage(c,lobes,seed,rag){
+ for(const[cx,cy,rx,ry,lift]of lobes)for(let y=Math.floor(cy-ry);y<=Math.ceil(cy+ry);y++)for(let x=Math.floor(cx-rx);x<=Math.ceil(cx+rx);x++){
+  if(x<0||y<0)continue;const dx=(x+.5-cx)/rx,dy=(y+.5-cy)/ry,d=dx*dx+dy*dy;if(d>1)continue;
+  if(d>.74&&hs(x,y,seed+5)<rag)continue;
+  let v=.54+(lift||0)-dx*.34-dy*.52-.22*sm(.5,1,d)+(hs(x,y,seed)-.5)*.2;
+  if(hs(x>>1,y>>1,seed+9)<.1)v+=.22;
+  c.fillStyle=ramp(OAK,v,x,y);c.fillRect(x,y,1,1)}}
+const STN=["#25222e","#403e4e","#5e5c70","#82809a","#a6a4bb","#cfcde0"];
+function stoneMass(c,lobes,seed,rag){
+ for(const[cx,cy,rx,ry,lift]of lobes)for(let y=Math.floor(cy-ry);y<=Math.ceil(cy+ry);y++)for(let x=Math.floor(cx-rx);x<=Math.ceil(cx+rx);x++){
+  if(x<0||y<0)continue;const dx=(x+.5-cx)/rx,dy=(y+.5-cy)/ry,d=dx*dx+dy*dy;if(d>1)continue;
+  if(d>.8&&hs(x,y,seed+5)<rag)continue;
+  const pl=Math.floor((Math.atan2(dy,dx)+Math.PI)/(Math.PI/3));
+  let v=.58+(lift||0)-dx*.3-dy*.5+(hs(pl,Math.round(cx),seed)-.5)*.1-.18*sm(.6,1,d);
+  if(dy<-.45&&dx<.35)v+=.14;if(hs(x,y,seed+2)<.04)v-=.1;
+  c.fillStyle=ramp(STN,v,x,y);c.fillRect(x,y,1,1)}}
 def("prop","tree_oak",32,40,(m)=>{const c=m.c,W=32;
  /* batang: akar melebar, teduh kanopi di atas, alur kulit kayu */
  const tx=y=>y<=33?[13,18]:y===34?[12,19]:y<=36?[11,20]:y===37?[10,21]:[9,22];
@@ -158,8 +186,12 @@ def("prop","tree_pine",24,40,(m)=>{const c=m.c,W=24,V=new Float32Array(W*42).fil
  });
  for(let y=0;y<40;y++)for(let x=0;x<W;x++){const v=V[y*W+x];if(v<-8)continue;c.fillStyle=ramp(PINE,v,x,y);c.fillRect(x,y,1,1)}
 },{desc:"pohon pinus 24x40 (4 tingkat cabang, cahaya kiri-atas)"});
-def("prop","bush",16,16,(m)=>{const c=m.c;el(c,8,10,7,5,PAL.l1);el(c,5,8,5,4,PAL.l2);el(c,11,8,5,4,PAL.l2);el(c,8,6,5,4,PAL.l2);px(c,5,6,PAL.l3);px(c,6,5,PAL.l3);px(c,9,4,PAL.l3);px(c,11,6,PAL.l3);px(c,4,9,PAL.l3)},{desc:"semak"});
-def("prop","bush_berry",16,16,(m)=>{const c=m.c;el(c,8,10,7,5,PAL.l1);el(c,5,8,5,4,PAL.l2);el(c,11,8,5,4,PAL.l2);el(c,8,6,5,4,PAL.l2);for(const[x,y]of[[4,8],[9,6],[11,9],[7,10],[13,7]]){px(c,x,y,PAL.red);px(c,x,y+1,PAL.r1)}},{desc:"semak beri"});
+def("prop","bush",16,16,(m)=>{const c=m.c;
+ foliage(c,[[8,10.2,7.3,4.6,-.12],[4.6,8.4,4.2,3.5,-.04],[11.4,8.4,4.2,3.5,-.08],[8,6.4,4.8,3.8,.06],[6.4,9.6,3.4,2.3,.1]],3,.14);
+ px(c,6,14,"#0f2f1a");px(c,9,14,"#0f2f1a");px(c,10,14,"#174524")},{desc:"semak v2 (5 gumpalan daun, cahaya kiri-atas, tepi bergerigi)"});
+def("prop","bush_berry",16,16,(m)=>{const c=m.c;
+ foliage(c,[[8,10.2,7.3,4.6,-.12],[4.6,8.4,4.2,3.5,-.04],[11.4,8.4,4.2,3.5,-.08],[8,6.4,4.8,3.8,.06],[9.4,9.6,3.4,2.3,.1]],17,.14);
+ for(const[x,y]of[[4,8],[9,5],[11,9],[6,11],[12,6]]){rc(c,x,y,2,2,"#c8283a");px(c,x,y,"#ff8f86");rc(c,x,y+1,2,1,"#7a1626");px(c,x+1,y,"#e04a4a")}},{desc:"semak beri v2 (daun berlapis, 5 beri merah 2×2 berbayang)"});
 /* ================= TUNGGUL: cincin tahun, kulit beralur, kaki melebar, lumut ================= */
 def("prop","stump",16,16,(m)=>{const c=m.c,cx=8,rx=5.6,ty=5.4,ry=2.5,by=11.6;
  const B=["#2a160b","#46281a","#654020","#84592f","#a37439"];
@@ -192,40 +224,209 @@ def("prop","woodpile",16,16,(m)=>{const c=m.c;
  for(const[x,y]of[[1,15],[15,15]])px(c,x,y,"#c79257");
 },{desc:"tumpukan kayu gelondong (6 gelondong, ujung ber-cincin, kulit kayu)"});
 /* penerangan */
-def("prop","lamp_post",16,32,(m,k)=>{const c=m.c;rc(c,7,10,2,21,PAL.e1);rc(c,5,29,6,2,PAL.e1);rc(c,6,27,4,2,PAL.e2);rc(c,5,4,6,7,PAL.e1);rc(c,6,5,4,5,k?PAL.t3:PAL.t2);rc(c,7,6,2,3,k?PAL.m3:PAL.t3);rc(c,4,2,8,2,PAL.e1);rc(c,6,0,4,2,PAL.e2);rc(c,7,10,1,16,PAL.e2)},{frames:2,fps:3,desc:"tiang lampu besi + lentera (2 frame kedip)"});
-def("prop","lamp_glow",48,48,(m,k)=>{const c=m.c,cx=24,cy=24;for(let rr=22;rr>=4;rr-=3){c.fillStyle="rgba(255,208,110,"+(0.05+0.035*(22-rr)/3*(k?0.9:1)).toFixed(3)+")";c.beginPath();c.arc(cx,cy,rr,0,TAU);c.fill()}},{frames:2,fps:3,anchor:"c",fx:true,outline:false,desc:"cahaya hangat lampu (efek aditif, di atas tanah)"});
-def("prop","stone_lantern",16,24,(m)=>{const c=m.c;rc(c,4,21,8,3,PAL.s2);rc(c,6,14,4,8,PAL.s3);rc(c,3,9,10,5,PAL.s2);rc(c,5,10,6,3,PAL.t3);rc(c,5,10,6,1,PAL.m3);tri(c,8,2,1,9,15,9,PAL.s1);tri(c,8,2,3,9,13,9,PAL.s3);rc(c,6,1,4,2,PAL.s2);rc(c,3,9,10,1,PAL.s3)},{desc:"lentera batu (seperti di referensi)"});
 /* batu */
-def("prop","rock_s",16,16,(m)=>{const c=m.c;el(c,8,11,5,3.5,PAL.s2);el(c,7,10,4,3,PAL.s3);px(c,5,9,PAL.m2);px(c,6,8,PAL.m2);rc(c,9,12,4,2,PAL.s1)},{desc:"batu kecil"});
-def("prop","rock_m",16,16,(m)=>{const c=m.c;el(c,8,9,7,6,PAL.s2);el(c,6,7,5,4,PAL.s3);el(c,5,6,2,1.5,PAL.m2);rc(c,9,10,5,4,PAL.s1);px(c,10,6,PAL.s1);px(c,11,7,PAL.s1)},{desc:"batu sedang"});
-def("prop","rock_l",24,24,(m)=>{const c=m.c;el(c,12,14,11,9,PAL.s2);el(c,9,11,8,6,PAL.s3);el(c,16,13,5,6,PAL.s1);el(c,7,9,3,2,PAL.m2);rc(c,13,6,3,1,PAL.s3);px(c,14,7,PAL.s1);rc(c,5,17,7,1,PAL.s1);px(c,8,20,PAL.l2);px(c,9,20,PAL.l3);px(c,19,19,PAL.l2)},{desc:"batu besar berlumut"});
+def("prop","rock_s",16,16,(m)=>{const c=m.c;
+ stoneMass(c,[[8,10.8,5.4,3.8,0],[6.6,10,3,2.4,.12]],5,.12);
+ ln(c,9,10,10,12,STN[1]);px(c,5,9,STN[5]);px(c,6,8,STN[4])},{desc:"batu kecil v2 (berfaset, retakan, kilau)"});
+def("prop","rock_m",16,16,(m)=>{const c=m.c;
+ stoneMass(c,[[8,9.8,6.9,5.5,0],[6.2,7.8,4.4,3.3,.1]],11,.03);
+ ln(c,10,8,10,11,STN[1]);px(c,4,6,STN[5]);px(c,5,6,STN[4]);px(c,4,7,STN[4]);
+ px(c,3,12,"#3f9040");px(c,4,12,"#5aaa4a");px(c,3,11,"#2d7633")},{desc:"batu sedang v2 (berfaset, retakan, lumut kecil)"});
+def("prop","rock_l",24,24,(m)=>{const c=m.c;
+ stoneMass(c,[[12,14.4,11,8.4,0],[8.4,11.4,7,5.4,.1],[16.6,15.6,5.6,5,-.1],[6,17.6,4,3.2,-.05]],23,.1);
+ for(let y=6;y<=12;y++)for(let x=3;x<=14;x++){const dx=(x+.5-8.4)/7,dy=(y+.5-11.4)/5.4;if(dx*dx+dy*dy<.7&&dy<-.3&&hs(x,y,17)<.36){m.c.fillStyle=hs(x,y,19)<.5?"#2d7633":"#5aaa4a";m.c.fillRect(x,y,1,1)}}
+ ln(c,14,9,14,12,STN[1]);ln(c,19,14,19,17,STN[1]);px(c,6,9,STN[5]);px(c,7,8,STN[5]);
+ for(const[x,y]of[[5,21],[18,22]]){rc(c,x,y-2,1,2,"#2d7633");px(c,x+1,y-1,"#5aaa4a")}},{desc:"batu besar v2 (3 massa berfaset, lumut di puncak, retakan, rumput di dasar)"});
 /* struktur kecil */
-def("prop","well",32,32,(m)=>{const c=m.c;el(c,16,24,13,6,PAL.s1);rc(c,3,17,26,8,PAL.s2);el(c,16,17,13,5,PAL.s3);el(c,16,17,10,3.6,PAL.w1);el(c,15,17,6,2,PAL.w2);
- for(let x=3;x<29;x+=5){rc(c,x,19,1,5,PAL.s1)}rc(c,3,23,26,2,PAL.s1);
- rc(c,5,6,3,14,PAL.k1);rc(c,24,6,3,14,PAL.k1);rc(c,5,6,1,14,PAL.k2);rc(c,24,6,1,14,PAL.k2);tri(c,16,0,2,8,30,8,PAL.r2);tri(c,16,0,2,8,16,8,PAL.r3);tri(c,16,0,16,8,30,8,PAL.r1);rc(c,2,8,28,1,PAL.r1);rc(c,15,9,1,6,PAL.m1);rc(c,13,14,5,4,PAL.k2);rc(c,13,14,5,1,PAL.k3)},{desc:"sumur berpelana atap merah"});
-def("prop","barrel",16,16,(m)=>{const c=m.c;el(c,8,8,6,7,PAL.k2);rc(c,2,5,12,6,PAL.k2);rc(c,3,3,10,2,PAL.k3);rc(c,2,4,12,1,PAL.e1);rc(c,2,10,12,1,PAL.e1);rc(c,5,2,1,12,PAL.k1);rc(c,10,2,1,12,PAL.k1);rc(c,4,3,8,1,PAL.k4)},{desc:"tong kayu"});
-def("prop","crate",16,16,(m)=>{const c=m.c;rc(c,1,3,14,12,PAL.k3);rc(c,1,3,14,2,PAL.k4);rc(c,1,3,2,12,PAL.k2);rc(c,13,3,2,12,PAL.k2);rc(c,1,13,14,2,PAL.k2);ln(c,3,5,12,12,PAL.k2);ln(c,12,5,3,12,PAL.k2)},{desc:"peti kayu"});
-def("prop","sacks",16,16,(m)=>{const c=m.c;el(c,5,10,4.5,5,PAL.m1);el(c,11,11,4.5,4,PAL.m2);el(c,8,6,4,4,PAL.m2);rc(c,3,5,3,1,PAL.k2);rc(c,9,2,4,1,PAL.k2);px(c,4,9,PAL.m3);px(c,9,5,PAL.m3);px(c,10,10,PAL.m3)},{desc:"karung barang"});
-def("prop","cart",32,24,(m)=>{const c=m.c;rc(c,3,8,26,8,PAL.k2);rc(c,3,8,26,2,PAL.k3);rc(c,3,15,26,1,PAL.k1);for(let x=6;x<28;x+=5)rc(c,x,10,1,5,PAL.k1);
- el(c,10,8,6,2.6,PAL.t2);el(c,18,8,6,2.6,PAL.t3);rc(c,28,12,4,2,PAL.k1);el(c,10,17,5,5,PAL.k1);el(c,10,17,3.4,3.4,PAL.k3);el(c,10,17,1,1,PAL.k0);el(c,22,17,5,5,PAL.k1);el(c,22,17,3.4,3.4,PAL.k3);el(c,22,17,1,1,PAL.k0)},{desc:"gerobak dagang berisi jerami"});
-def("prop","signpost",16,24,(m)=>{const c=m.c;rc(c,7,3,2,20,PAL.k1);rc(c,7,3,1,20,PAL.k2);rc(c,1,5,12,5,PAL.k3);tri(c,13,5,16,7,13,10,PAL.k3);rc(c,1,5,12,1,PAL.k4);rc(c,3,15,12,5,PAL.k2);tri(c,3,15,0,17,3,20,PAL.k2);rc(c,3,15,12,1,PAL.k3);rc(c,3,7,7,1,PAL.k1);rc(c,5,17,7,1,PAL.k1)},{desc:"papan penunjuk arah"});
-def("prop","bench",24,16,(m)=>{const c=m.c;rc(c,2,7,20,3,PAL.k3);rc(c,2,7,20,1,PAL.k4);rc(c,2,3,20,3,PAL.k2);rc(c,3,10,3,5,PAL.k1);rc(c,18,10,3,5,PAL.k1);rc(c,3,6,2,2,PAL.k1);rc(c,19,6,2,2,PAL.k1)},{desc:"bangku taman"});
-def("prop","table_out",32,16,(m)=>{const c=m.c;rc(c,2,4,28,6,PAL.k3);rc(c,2,4,28,2,PAL.k4);rc(c,2,9,28,1,PAL.k1);rc(c,4,10,3,5,PAL.k1);rc(c,25,10,3,5,PAL.k1);el(c,10,4,2.5,1.5,PAL.t3);rc(c,9,3,2,1,PAL.t2);el(c,20,4,2,1.4,PAL.m2);px(c,20,3,PAL.red)},{desc:"meja makan luar ruangan"});
-def("prop","scarecrow",16,32,(m)=>{const c=m.c;rc(c,7,10,2,20,PAL.k1);rc(c,1,14,14,2,PAL.k2);el(c,8,9,3.5,3.5,PAL.m2);px(c,7,8,PAL.dk);px(c,10,8,PAL.dk);rc(c,7,11,3,1,PAL.k1);rc(c,5,16,6,8,PAL.red);rc(c,5,16,6,1,PAL.r3);rc(c,3,5,10,2,PAL.t1);tri(c,8,0,5,5,11,5,PAL.t2);for(const x of[0,2,13,15])rc(c,x,16,1,3,PAL.t3)},{desc:"orang-orangan sawah"});
-def("prop","haystack",16,16,(m)=>{const c=m.c;el(c,8,10,7,5,PAL.t2);el(c,8,6,5,5,PAL.t2);el(c,7,5,3,3,PAL.t3);rc(c,2,10,12,1,PAL.t1);rc(c,3,13,10,1,PAL.t1);for(const[x,y]of[[5,7],[10,8],[8,3]])px(c,x,y,PAL.t3)},{desc:"tumpukan jerami"});
-def("prop","flowerbed",16,16,(m)=>{const c=m.c;rc(c,1,8,14,7,PAL.k2);rc(c,1,8,14,1,PAL.k4);rc(c,2,9,12,5,PAL.k0);for(const[x,y,col]of[[3,6,PAL.red],[6,4,PAL.yel],[9,6,PAL.pk],[12,4,PAL.b3],[5,8,PAL.wht],[11,8,PAL.red]]){px(c,x,y,col);px(c,x,y+1,PAL.l2);px(c,x,y+2,PAL.l1)}rc(c,2,9,12,1,PAL.l2)},{desc:"bedeng bunga"});
-def("prop","fountain",48,40,(m,k)=>{const c=m.c;el(c,24,31,22,8,PAL.s1);rc(c,2,24,44,9,PAL.s2);el(c,24,24,22,8,PAL.s3);el(c,24,24,19,6.2,PAL.w1);el(c,22,24,12,3.4,PAL.w2);
- for(let i=0;i<5;i++)px(c,8+i*8+(k*3)%5,22+(i%3),PAL.w3);rc(c,2,31,44,2,PAL.s1);
- rc(c,21,12,6,13,PAL.s2);rc(c,21,12,2,13,PAL.s3);el(c,24,13,6,2.4,PAL.s3);el(c,24,10,3,2,PAL.s2);
- rc(c,23,2,2,9,PAL.w2);px(c,24,1,PAL.w3);for(const[dx,dy]of[[-3,5],[3,5],[-5,8],[5,8]]){px(c,24+dx,8+dy-k,PAL.w2)}px(c,24+(k?2:-2),0,PAL.w3)},{frames:2,fps:3,desc:"air mancur pusat kota (2 frame)"});
-def("prop","market_stall",32,32,(m)=>{const c=m.c;rc(c,3,12,2,19,PAL.k1);rc(c,27,12,2,19,PAL.k1);rc(c,4,20,24,10,PAL.k3);rc(c,4,20,24,2,PAL.k4);rc(c,4,28,24,2,PAL.k2);
- for(let i=0;i<8;i++){rc(c,2+i*3.5|0,4,4,9,i%2?PAL.wht:PAL.red)}rc(c,2,4,28,1,PAL.r3);for(let i=0;i<8;i++)px(c,3+i*3.5|0,13,i%2?PAL.wht:PAL.r1);
- for(const[x,col]of[[7,PAL.red],[12,PAL.grn],[17,PAL.yel],[22,PAL.or]]){el(c,x+1,19,2.4,2,col);px(c,x,18,PAL.wht)}},{desc:"kios pasar beratap kain merah-putih"});
-def("prop","banner_pole",16,32,(m)=>{const c=m.c;rc(c,7,2,2,29,PAL.k1);rc(c,7,2,1,29,PAL.k2);rc(c,3,3,10,2,PAL.k3);rc(c,4,5,8,14,PAL.red);tri(c,4,19,12,19,8,24,PAL.red);rc(c,4,5,8,1,PAL.r3);rc(c,5,7,6,1,PAL.gold);el(c,8,12,2.4,2.4,PAL.gold);px(c,8,12,PAL.gold2);el(c,8,3,1.5,1.5,PAL.gold)},{desc:"tiang bendera kota (lambang emas)"});
-def("prop","mailbox",16,16,(m)=>{const c=m.c;rc(c,7,8,2,7,PAL.k1);rc(c,3,3,10,6,PAL.red);el(c,8,3,5,2.5,PAL.red);rc(c,3,3,10,1,PAL.r3);rc(c,5,6,6,1,PAL.dk);rc(c,12,2,2,4,PAL.yel)},{desc:"kotak surat"});
-def("prop","anvil",16,16,(m)=>{const c=m.c;rc(c,6,9,4,4,PAL.e1);rc(c,4,13,8,2,PAL.e1);rc(c,2,5,12,4,PAL.e2);rc(c,2,5,12,1,PAL.e3);tri(c,14,5,15,7,14,9,PAL.e2);rc(c,0,6,3,2,PAL.e2);rc(c,3,8,10,1,PAL.e1)},{desc:"landasan pandai besi"});
-def("prop","forge",24,24,(m,k)=>{const c=m.c;rc(c,2,8,20,15,PAL.s2);rc(c,2,8,20,2,PAL.s3);for(let y=11;y<22;y+=4)rc(c,2,y,20,1,PAL.s1);rc(c,8,0,8,9,PAL.s1);rc(c,9,0,2,9,PAL.s2);rc(c,5,13,14,9,PAL.dk);
- el(c,12,19,5.5,3.4,PAL.or);el(c,12,19,3.5,2.2,k?PAL.t3:PAL.yel);px(c,9,16+k,PAL.t3);px(c,15,15,PAL.or);px(c,12,13-k,PAL.t2)},{frames:2,fps:4,desc:"tungku pandai besi menyala (2 frame)"});
+def("prop","flowerbed",16,16,(m)=>{const c=m.c,K=["#2a160b","#46281a","#654020","#84592f","#a37439"];
+ rc(c,2,8,12,3,K[0]);for(let x=2;x<14;x++)if(hs(x,8,4)<.4)px(c,x,8+Math.floor(hs(x,9,4)*3),K[1]);
+ rc(c,1,11,14,4,K[3]);rc(c,1,11,14,1,K[4]);rc(c,1,14,14,1,K[1]);rc(c,5,12,1,2,K[2]);rc(c,10,12,1,2,K[2]);
+ rc(c,1,8,2,7,K[2]);rc(c,13,8,2,7,K[2]);rc(c,1,8,2,1,K[4]);rc(c,13,8,2,1,K[4]);rc(c,1,8,1,7,K[3]);px(c,2,12,K[0]);px(c,13,12,K[0]);
+ outline(m);
+ /* tanaman dilukis SETELAH outline supaya warna kelopak tidak tertelan garis tepi */
+ for(let x=3;x<13;x++)if(hs(x,3,6)<.7)px(c,x,7,ramp(OAK,.3+hs(x,5,6)*.45,x,7));
+ for(const[x,y,mid,hi,lo,ct]of[[4,4,"#d4453b","#f08a72","#8f2f2d","#f2c14e"],[8,2,"#f2c14e","#fff0a0","#c78a12","#c78a12"],[12,4,"#e58aa8","#f7c0d0","#b55a7a","#f2c14e"],[6,6,"#f4efe6","#ffffff","#b8b8c4","#f2c14e"],[10,6,"#5a8fe0","#a8c4f4","#3a5fb0","#f2c14e"]]){
+  for(let yy=y+2;yy<=7;yy++)px(c,x,yy,yy%2?"#2d7633":"#215c2b");
+  px(c,x,y-1,hi);px(c,x-1,y,mid);px(c,x+1,y,lo);px(c,x,y+1,mid);px(c,x,y,ct);
+  px(c,x-1,y+3,"#5aaa4a");px(c,x+1,y+4,"#3f9040")}
+ },{outline:false,desc:"bedeng bunga v2 (bingkai papan berbayang, tanah, 5 bunga berkelopak 3×3 dilukis setelah outline)"});
+/* ================= PROPS KOTA v2 (revisi 23 aset: pagar, lampu, sumur, air mancur, kios, papan, bangku, meja, bendera, kotak surat,
+   gerobak, tong, peti, karung, jerami, orang-orangan, landasan, tungku) =================
+   Ukuran, anchor (tengah-bawah), jumlah frame, dan nama TIDAK berubah → penempatan/collision di peta kota tetap sama.
+   Gaya: cahaya dari kiri-atas (kiri terang / kanan gelap), 3 nada + highlight, serat kayu & paku, tekstur bata/jerami/kain; outline #25131a otomatis. */
+const hv=(x,y,s)=>hs(x,y,s||0);
+/* papan kayu horizontal: sorot atas, bayangan bawah, serat & paku */
+const plank=(c,x,y,w,h,s)=>{rc(c,x,y,w,h,PAL.k2);rc(c,x,y,w,1,PAL.k4);if(h>2)rc(c,x,y+h-1,w,1,PAL.k1);
+ for(let i=0;i<w;i++){if(hv(x+i,y,s)<.16)px(c,x+i,y+1+((hv(x+i,y,s+1)*Math.max(1,h-2))|0),PAL.k3);if(h>2&&hv(x+i,y,s+2)<.09)px(c,x+i,y+(h>>1),PAL.k1)}};
+/* papan kayu vertikal: sorot kiri, bayangan kanan */
+const vplank=(c,x,y,w,h,s)=>{rc(c,x,y,w,h,PAL.k2);rc(c,x,y,1,h,PAL.k4);if(w>2)rc(c,x+w-1,y,1,h,PAL.k1);
+ for(let j=0;j<h;j++){if(hv(x,y+j,s)<.16)px(c,x+1+((hv(x,y+j,s+1)*Math.max(1,w-2))|0),y+j,PAL.k3);if(w>2&&hv(x,y+j,s+2)<.09)px(c,x+(w>>1),y+j,PAL.k1)}};
+const nail=(c,x,y)=>{px(c,x,y,PAL.e3)};
+
+/* ---------- pagar ---------- */
+def("prop","fence_h",16,16,(m)=>{const c=m.c;
+ plank(c,0,5,16,3,1);plank(c,0,10,16,3,4);
+ vplank(c,6,2,4,13,7);rc(c,6,2,4,1,PAL.k4);c.clearRect(6,2,1,1);c.clearRect(9,2,1,1);   /* tutup tiang bersudut */
+ nail(c,7,6);nail(c,7,11);px(c,8,14,PAL.k0);px(c,7,14,PAL.k0)},{desc:"pagar kayu horizontal v2 (2 palang, tiang bertutup, paku; menyambung antar tile)"});
+def("prop","fence_v",16,16,(m)=>{const c=m.c;
+ vplank(c,6,0,4,16,2);
+ for(const y0 of[1,10]){rc(c,5,y0,6,5,PAL.k2);rc(c,5,y0,6,1,PAL.k4);rc(c,5,y0,1,5,PAL.k3);rc(c,10,y0,1,5,PAL.k1);rc(c,5,y0+4,6,1,PAL.k1);nail(c,8,y0+2)}
+ for(let y=6;y<10;y++)if(hv(7,y,5)<.5)px(c,7,y,PAL.k3)},{desc:"pagar kayu vertikal v2 (palang tegak + 2 tiang berpaku; menyambung antar tile)"});
+def("prop","fence_post",16,16,(m)=>{const c=m.c;
+ vplank(c,6,4,4,11,3);rc(c,5,2,6,2,PAL.k3);rc(c,5,2,6,1,PAL.k4);rc(c,5,3,6,1,PAL.k2);rc(c,10,2,1,2,PAL.k1);   /* tutup tiang menjorok */
+ nail(c,7,7);px(c,8,10,PAL.k0);
+ px(c,4,14,PAL.s2);px(c,5,14,PAL.s3);px(c,11,14,PAL.s2);px(c,11,13,PAL.s3);px(c,10,14,PAL.s1)},{desc:"tiang pagar tunggal / sudut v2 (tutup menjorok, batu pengganjal)"});
+def("prop","fence_gate",32,16,(m)=>{const c=m.c;
+ for(const x0 of[0,29]){vplank(c,x0,2,3,13,x0+3);rc(c,x0-(x0?1:0),1,4,2,PAL.k3);rc(c,x0-(x0?1:0),1,4,1,PAL.k4)}
+ for(const x of[4,17]){plank(c,x,4,11,3,x);plank(c,x,10,11,3,x+1);vplank(c,x,4,2,9,x+2);vplank(c,x+9,4,2,9,x+3);
+  ln(c,x+2,11,x+8,6,PAL.k3);ln(c,x+2,12,x+8,7,PAL.k1)}
+ rc(c,14,7,4,4,PAL.e1);rc(c,14,7,4,1,PAL.e3);rc(c,15,8,2,2,PAL.e2);px(c,15,9,PAL.dk);nail(c,3,5);nail(c,3,11);nail(c,28,5);nail(c,28,11)},{desc:"gerbang pagar ganda v2 (diagonal penguat, palang gerbang besi)"});
+
+/* ---------- lampu & lentera ---------- */
+def("prop","lamp_post",16,32,(m,k)=>{const c=m.c;
+ rc(c,4,30,8,2,PAL.e1);rc(c,5,29,6,1,PAL.e2);rc(c,6,26,4,3,PAL.e1);rc(c,6,26,1,3,PAL.e2);                /* kaki bertingkat */
+ rc(c,7,12,2,15,PAL.e1);rc(c,7,12,1,15,PAL.e3);rc(c,6,20,4,1,PAL.e2);rc(c,6,14,4,1,PAL.e2);                /* tiang + cincin */
+ ln(c,8,22,12,18,PAL.e1);ln(c,8,23,12,19,PAL.e1);px(c,12,17,PAL.e2);                                         /* lengan hias */
+ rc(c,4,11,8,1,PAL.e2);rc(c,5,12,6,1,PAL.e1);                                                              /* dudukan lentera */
+ rc(c,4,4,8,7,PAL.e1);rc(c,5,5,6,5,k?PAL.t3:PAL.t2);rc(c,6,6,4,3,k?PAL.m3:PAL.t3);rc(c,7,7,2,1,PAL.m3);   /* kaca menyala */
+ rc(c,7,5,2,5,PAL.e1);px(c,7,5,k?PAL.t3:PAL.t2);                                                           /* sirip tengah */
+ tri(c,8,0,3,4,13,4,PAL.e2);tri(c,8,0,3,4,8,4,PAL.e3);rc(c,3,3,10,1,PAL.e1);px(c,8,0,PAL.gold)},{frames:2,fps:3,desc:"tiang lampu besi v2 (kaki bertingkat, lengan hias, lentera berkaca; 2 frame kedip)"});
+def("prop","lamp_glow",48,48,(m,k)=>{const c=m.c,cx=24,cy=24;
+ for(let rr=23;rr>=3;rr-=2){const t=1-rr/23;c.fillStyle="rgba(255,206,108,"+((.012+.2*t*t)*(k?.88:1)).toFixed(3)+")";c.beginPath();c.arc(cx,cy,rr,0,TAU);c.fill()}
+ c.fillStyle="rgba(255,240,190,"+(k?.34:.42)+")";c.beginPath();c.arc(cx,cy,3,0,TAU);c.fill()},{frames:2,fps:3,anchor:"c",fx:true,outline:false,desc:"cahaya hangat lampu v2 (gradasi halus + inti terang, efek aditif)"});
+def("prop","stone_lantern",16,24,(m)=>{const c=m.c;
+ rc(c,3,21,10,3,PAL.s2);rc(c,3,21,10,1,PAL.s3);rc(c,10,22,3,2,PAL.s1);                                      /* alas */
+ rc(c,6,15,4,6,PAL.s3);rc(c,9,15,1,6,PAL.s2);rc(c,6,15,1,6,PAL.m1);                                        /* tiang */
+ rc(c,2,13,12,2,PAL.s2);rc(c,2,13,12,1,PAL.s3);rc(c,11,14,3,1,PAL.s1);                                     /* piringan */
+ rc(c,4,8,8,5,PAL.s2);rc(c,4,8,1,5,PAL.s3);rc(c,11,8,1,5,PAL.s1);                                          /* ruang api */
+ rc(c,5,9,6,3,PAL.t2);rc(c,6,10,4,1,PAL.m3);px(c,5,9,PAL.t3);px(c,10,11,PAL.t1);                            /* jendela menyala */
+ rc(c,1,6,14,2,PAL.s3);rc(c,1,6,14,1,PAL.p3);rc(c,12,7,3,1,PAL.s1);                                        /* atap melebar */
+ tri(c,8,0,2,6,14,6,PAL.s2);tri(c,8,0,2,6,8,6,PAL.s3);rc(c,7,0,2,2,PAL.s3);px(c,8,0,PAL.p3)},{desc:"lentera batu v2 (atap melebar, jendela api, alas bertingkat)"});
+
+/* ---------- sumur & air mancur ---------- */
+def("prop","well",32,32,(m)=>{const c=m.c;
+ el(c,16,25,14,6,PAL.s1);rc(c,2,17,28,8,PAL.s2);el(c,16,17,14,5.4,PAL.s3);                                  /* dinding + bibir batu */
+ for(let y=19;y<25;y+=2)for(let x=(y%4?2:5);x<30;x+=6){rc(c,x,y,1,2,PAL.s1);rc(c,x+1,y,2,1,PAL.s3)}        /* pola batu */
+ rc(c,2,24,28,1,PAL.s1);rc(c,24,18,6,6,PAL.s1);for(let y=18;y<24;y++)for(let x=24;x<30;x++)if(hv(x,y,9)<.4)px(c,x,y,PAL.s2);
+ el(c,16,17,11,4,PAL.s1);el(c,16,17,10,3.5,PAL.w0);el(c,15,17,8,2.6,PAL.w1);el(c,13,16,4,1.2,PAL.w2);px(c,12,16,PAL.w3);
+ el(c,5,22,2,1.2,PAL.g2);px(c,4,21,PAL.g3);px(c,6,22,PAL.g1);                                              /* lumut */
+ vplank(c,5,6,3,14,3);vplank(c,24,6,3,14,6);nail(c,6,12);nail(c,25,12);                                    /* tiang */
+ rc(c,5,10,22,1,PAL.k1);rc(c,13,9,7,3,PAL.k2);rc(c,13,9,7,1,PAL.k4);rc(c,24,9,3,3,PAL.e1);px(c,27,10,PAL.e2);px(c,28,10,PAL.k3);    /* balok kerekan + engkol */
+ rc(c,15,12,1,5,PAL.m1);rc(c,16,12,1,5,PAL.m2);rc(c,14,16,4,3,PAL.k2);rc(c,14,16,4,1,PAL.k4);rc(c,14,18,4,1,PAL.k1);rc(c,14,16,4,1,PAL.k4);   /* tali + ember */
+ tri(c,16,0,1,9,31,9,PAL.r2);tri(c,16,0,1,9,16,9,PAL.r3);tri(c,16,0,16,9,31,9,PAL.r1);                      /* atap pelana */
+ for(let y=2;y<9;y++)for(let x=2;x<30;x++){const hw=(y/9)*15;if(Math.abs(x-16)<=hw&&((x+y*2)%5===0))px(c,x,y,x<16?PAL.r2:PAL.r2)}
+ rc(c,1,9,30,1,PAL.r1);rc(c,1,10,30,1,PAL.k1);rc(c,8,3,1,0,PAL.r1);px(c,16,0,PAL.gold);px(c,16,1,PAL.k4)},{desc:"sumur berpelana atap merah v2 (batu bersusun, lumut, tali & ember, engkol)"});
+def("prop","fountain",48,40,(m,k)=>{const c=m.c;
+ el(c,24,31,22,8,PAL.s1);rc(c,2,24,44,9,PAL.s2);for(let x=4;x<46;x+=7){rc(c,x,25,1,8,PAL.s1);px(c,x+1,26,PAL.s3)}rc(c,2,31,44,2,PAL.s1);
+ el(c,24,24,22,8,PAL.s3);el(c,24,24,20,7,PAL.p3);el(c,24,24,19,6.2,PAL.w0);el(c,24,25,17,5,PAL.w1);                    /* kolam bawah */
+ el(c,18,24,9,2.6,PAL.w2);for(let i=0;i<5;i++)px(c,7+i*8+((k*3+i)%4),22+(i%3)*2,PAL.w3);
+ for(const[rx,ry]of[[10,2.5],[15,4]])for(let a=0;a<12;a++){const t=a/12*TAU+k*.5;if(Math.sin(t)>.2)px(c,24+Math.round(Math.cos(t)*rx*1.4),26+Math.round(Math.sin(t)*ry),PAL.w3)}   /* riak */
+ rc(c,21,12,6,13,PAL.s2);rc(c,21,12,2,13,PAL.s3);rc(c,26,12,1,13,PAL.s1);rc(c,20,22,8,3,PAL.s3);rc(c,20,24,8,1,PAL.s1);    /* tiang tengah */
+ el(c,24,13,9,3.4,PAL.s3);el(c,24,13,7.5,2.6,PAL.w0);el(c,24,13,6,2,PAL.w1);px(c,20,12,PAL.w2);px(c,22,12,PAL.w3);        /* mangkuk atas */
+ rc(c,23,3,2,9,PAL.w2);px(c,23,3,PAL.w3);px(c,24,2-(k?1:0),PAL.w3);px(c,24+(k?2:-2),1,PAL.w3);                         /* semburan */
+ for(const[dx,dy]of[[-3,4],[3,4],[-5,6],[5,6]])px(c,24+dx,6+dy-k,PAL.w2);
+ for(const sx of[16,32,24])for(let y=15;y<23;y++)if((y+k+sx)%3)px(c,sx,y,(y+k)%2?PAL.w2:PAL.w3);                         /* tirai air jatuh */
+ },{frames:2,fps:3,desc:"air mancur pusat kota v2 (2 tingkat, tirai air jatuh, riak; 2 frame)"});
+
+/* ---------- kios, papan, perabot ---------- */
+def("prop","market_stall",32,32,(m)=>{const c=m.c;
+ vplank(c,3,12,2,19,3);vplank(c,27,12,2,19,6);
+ rc(c,4,19,24,2,PAL.k4);rc(c,4,21,24,9,PAL.k3);for(let x=8;x<27;x+=6)rc(c,x,22,1,7,PAL.k2);rc(c,4,29,24,1,PAL.k1);rc(c,27,21,1,9,PAL.k2);   /* meja */
+ for(let i=0;i<9;i++){const x=2+Math.round(i*3.3);rc(c,x,3,3,8,i%2?PAL.wht:PAL.red);rc(c,x,10,3,1,i%2?PAL.m1:PAL.r1)}                 /* kain lurus */
+ rc(c,2,3,28,1,PAL.r3);for(let i=0;i<9;i++){const x=2+Math.round(i*3.3);px(c,x,11,i%2?PAL.wht:PAL.red);px(c,x+1,11,i%2?PAL.wht:PAL.red);px(c,x+1,12,i%2?PAL.m1:PAL.r1)}   /* kelopak */
+ rc(c,2,2,28,1,PAL.k1);
+ for(const[x,col,hi]of[[7,PAL.red,PAL.r3],[13,PAL.grn,PAL.g4],[19,PAL.yel,PAL.t3],[24,PAL.or,PAL.t3]]){el(c,x+1,18,2.8,2.2,col);el(c,x,17,1.2,1,hi);px(c,x+2,19,PAL.dk2)}
+ rc(c,5,17,3,2,PAL.k2);rc(c,5,17,3,1,PAL.k4)},{desc:"kios pasar v2 (kain bergerigi merah-putih, meja berpapan, dagangan berkilau)"});
+def("prop","signpost",16,24,(m)=>{const c=m.c;
+ vplank(c,7,3,2,20,5);rc(c,6,22,4,1,PAL.k1);px(c,5,22,PAL.s2);px(c,10,22,PAL.s3);
+ rc(c,1,5,12,5,PAL.k3);rc(c,1,5,12,1,PAL.k4);rc(c,1,9,12,1,PAL.k2);tri(c,13,5,16,7,13,9,PAL.k3);px(c,13,5,PAL.k4);
+ rc(c,3,7,6,1,PAL.k0);rc(c,3,7,1,2,PAL.k0);rc(c,5,8,3,1,PAL.k0);nail(c,2,6);
+ rc(c,3,15,12,5,PAL.k2);rc(c,3,15,12,1,PAL.k3);rc(c,3,19,12,1,PAL.k1);tri(c,3,15,0,17,3,19,PAL.k2);
+ rc(c,6,17,6,1,PAL.k0);rc(c,10,17,1,2,PAL.k0);rc(c,7,18,2,1,PAL.k0);nail(c,14,16)},{desc:"papan penunjuk arah v2 (dua papan berpaku, tulisan ukir)"});
+def("prop","bench",24,16,(m)=>{const c=m.c;
+ plank(c,2,2,20,2,3);plank(c,2,5,20,2,5);                                                                    /* sandaran 2 bilah */
+ vplank(c,3,2,2,10,7);vplank(c,19,2,2,10,9);                                                                 /* tiang sandaran */
+ plank(c,1,8,22,3,11);rc(c,1,10,22,1,PAL.k1);                                                                /* dudukan */
+ vplank(c,3,11,3,4,2);vplank(c,18,11,3,4,6);rc(c,5,13,13,1,PAL.k1);rc(c,5,12,13,1,PAL.k2);                   /* kaki + palang */
+ nail(c,4,3);nail(c,19,3);nail(c,3,9);nail(c,20,9)},{desc:"bangku taman v2 (sandaran 2 bilah, dudukan tebal, kaki berpalang)"});
+def("prop","table_out",32,16,(m)=>{const c=m.c;
+ plank(c,2,4,28,3,2);rc(c,2,7,28,2,PAL.k3);rc(c,2,8,28,1,PAL.k1);rc(c,2,6,28,1,PAL.k2);
+ for(let x=8;x<28;x+=7)px(c,x,5,PAL.k1);
+ vplank(c,4,9,3,6,4);vplank(c,25,9,3,6,8);rc(c,7,12,18,1,PAL.k1);rc(c,7,11,18,1,PAL.k2);
+ el(c,9,4,3,1.6,PAL.t2);el(c,8,3,1.6,.9,PAL.t3);px(c,11,4,PAL.t1);                                           /* roti */
+ rc(c,15,1,3,3,PAL.m2);rc(c,15,1,3,1,PAL.m3);px(c,18,2,PAL.e2);px(c,17,2,PAL.k1);                            /* cangkir */
+ el(c,23,4,2.4,1.5,PAL.m2);px(c,23,3,PAL.red);px(c,24,3,PAL.r3)},{desc:"meja luar ruangan v2 (papan bersambung, roti, cangkir, apel)"});
+def("prop","banner_pole",16,32,(m)=>{const c=m.c;
+ rc(c,5,29,6,3,PAL.s2);rc(c,5,29,6,1,PAL.s3);rc(c,9,30,2,2,PAL.s1);
+ vplank(c,7,3,2,27,5);plank(c,3,3,10,2,3);el(c,8,2,1.8,1.8,PAL.gold);px(c,7,1,PAL.t3);
+ rc(c,4,5,8,15,PAL.red);for(let x=5;x<12;x+=2)rc(c,x,6,1,14,PAL.r2);rc(c,4,5,1,15,PAL.r3);rc(c,11,5,1,15,PAL.r1);       /* kain berlipat */
+ tri(c,4,20,12,20,8,25,PAL.red);tri(c,8,20,12,20,8,25,PAL.r1);
+ rc(c,4,5,8,1,PAL.r3);rc(c,5,7,6,1,PAL.gold);rc(c,5,18,6,1,PAL.gold);                                          /* list emas */
+ tri(c,8,9,5,13,11,13,PAL.gold);tri(c,8,17,5,13,11,13,PAL.gold);px(c,8,13,PAL.wht);px(c,7,12,PAL.t3);           /* lambang berlian */
+ px(c,3,5,PAL.gold);px(c,3,6,PAL.gold2);px(c,12,5,PAL.gold);px(c,12,6,PAL.gold2)},{desc:"tiang bendera kota v2 (kain berlipat, list & lambang emas, alas batu)"});
+def("prop","mailbox",16,16,(m)=>{const c=m.c;
+ vplank(c,7,8,2,7,5);rc(c,5,14,6,1,PAL.k1);
+ rc(c,2,3,11,7,PAL.red);el(c,7.5,3,5.5,2.4,PAL.red);rc(c,2,3,11,1,PAL.r3);rc(c,2,4,1,5,PAL.r3);rc(c,12,4,1,5,PAL.r1);rc(c,2,9,11,1,PAL.r1);
+ rc(c,3,5,7,3,PAL.r1);rc(c,4,6,5,1,PAL.dk);px(c,3,5,PAL.r2);                                                  /* pintu + celah surat */
+ px(c,9,7,PAL.gold);rc(c,12,1,2,5,PAL.yel);rc(c,12,1,2,1,PAL.t3);px(c,12,6,PAL.t1);                           /* bendera */
+ rc(c,5,2,3,1,PAL.wht)},{desc:"kotak surat v2 (atap bulat, pintu bercelah, bendera, surat mengintip)"});
+
+/* ---------- barang & pertanian ---------- */
+def("prop","cart",32,24,(m)=>{const c=m.c;
+ rc(c,28,11,4,2,PAL.k1);rc(c,28,11,4,1,PAL.k3);                                                              /* gagang tarik */
+ plank(c,3,8,26,8,2);for(let x=6;x<28;x+=5)rc(c,x,10,1,5,PAL.k1);rc(c,3,15,26,1,PAL.k0);rc(c,3,8,1,8,PAL.k3);rc(c,28,8,1,8,PAL.k1);
+ el(c,10,8,7,3,PAL.t2);el(c,19,7,7,3.4,PAL.t3);el(c,24,8,4,2.4,PAL.t2);                                        /* tumpukan jerami */
+ for(let i=0;i<26;i++){const x=4+((hv(i,3,21)*24)|0),y=4+((hv(i,4,21)*5)|0);px(c,x,y,hv(i,5,21)<.5?PAL.t1:PAL.m2)}
+ for(const wx of[10,22]){el(c,wx,17,5.4,5.4,PAL.k0);el(c,wx,17,4.4,4.4,PAL.k2);el(c,wx,17,3.2,3.2,PAL.k1);
+  ln(c,wx-3,17,wx+3,17,PAL.k3);ln(c,wx,14,wx,20,PAL.k3);ln(c,wx-2,15,wx+2,19,PAL.k3);ln(c,wx+2,15,wx-2,19,PAL.k3);el(c,wx,17,1.2,1.2,PAL.e2);px(c,wx-3,15,PAL.k4)}
+ rc(c,3,19,26,1,PAL.k0)},{desc:"gerobak dagang v2 (papan berpaku, jerami bertekstur, roda berjari-jari, gagang)"});
+def("prop","barrel",16,16,(m)=>{const c=m.c;
+ rc(c,3,4,10,10,PAL.k2);rc(c,2,5,12,8,PAL.k2);rc(c,3,4,3,10,PAL.k3);rc(c,2,6,2,6,PAL.k3);rc(c,10,4,3,10,PAL.k1);rc(c,12,6,2,6,PAL.k1);   /* badan melengkung */
+ for(const x of[6,9]){rc(c,x,4,1,10,PAL.k1)}px(c,4,5,PAL.k4);px(c,4,6,PAL.k4);
+ el(c,8,4,5,2.2,PAL.k4);el(c,8,4,4,1.6,PAL.k3);el(c,7,3.6,2,.8,PAL.k4);px(c,10,5,PAL.k2);                        /* tutup atas */
+ for(const y of[6,11]){rc(c,2,y,12,2,PAL.e1);rc(c,2,y,12,1,PAL.e3);rc(c,12,y+1,2,1,PAL.dk2)}rc(c,3,13,10,1,PAL.k0)},{desc:"tong kayu v2 (badan melengkung, tutup atas, 2 gelang besi)"});
+def("prop","crate",16,16,(m)=>{const c=m.c;
+ rc(c,1,3,14,12,PAL.k3);rc(c,1,3,14,3,PAL.k4);rc(c,1,6,14,1,PAL.k2);                                          /* tutup atas */
+ rc(c,1,7,14,8,PAL.k3);rc(c,1,7,2,8,PAL.k2);rc(c,13,7,2,8,PAL.k1);rc(c,1,13,14,2,PAL.k2);rc(c,1,14,14,1,PAL.k1);
+ ln(c,3,8,12,12,PAL.k1);ln(c,3,7,11,11,PAL.k2);ln(c,12,8,3,12,PAL.k1);
+ for(const[x,y]of[[2,4],[13,4],[2,13],[13,13]])nail(c,x,y);for(let i=0;i<8;i++)px(c,4+((hv(i,1,31)*8)|0),4+((hv(i,2,31)*2)|0),PAL.k3)},{desc:"peti kayu v2 (tutup terpisah, rangka silang, paku sudut)"});
+def("prop","sacks",16,16,(m)=>{const c=m.c;
+ /* karung berdiri (kiri): bulat, bayangan di kanan-bawah */
+ el(c,5,10.6,4.8,4.6,PAL.p1);el(c,4.6,10,4.3,4.2,PAL.m2);el(c,3.6,9,2.2,2.8,PAL.m3);
+ rc(c,3,3,4,4,PAL.m1);rc(c,3,3,1,4,PAL.m2);rc(c,2,2,6,2,PAL.m2);px(c,4,2,PAL.m3);rc(c,3,5,4,1,PAL.k2);px(c,6,6,PAL.k2);px(c,7,4,PAL.p1);   /* leher + tali */
+ for(const[x,y]of[[5,11],[6,13],[3,13]])px(c,x,y,PAL.p1);
+ /* karung rebah (kanan, menumpang) */
+ el(c,11.2,12,4.6,3.4,PAL.p1);el(c,10.8,11.6,4.1,3,PAL.m2);el(c,10,11,2,1.4,PAL.m3);
+ rc(c,13,8,3,3,PAL.m1);rc(c,13,8,1,3,PAL.m2);rc(c,13,9,3,1,PAL.k2);px(c,15,7,PAL.m2);px(c,12,13,PAL.p1);px(c,9,12,PAL.p1)},{desc:"karung barang v2 (karung berdiri + rebah, leher terikat tali, bayangan bulat)"});
+def("prop","haystack",16,16,(m)=>{const c=m.c;
+ el(c,8,10,7.4,5.4,PAL.t2);el(c,8,6,5.4,5.4,PAL.t2);el(c,6,5,3.4,3.4,PAL.t3);rc(c,10,9,5,5,PAL.t1);el(c,12,11,2.4,2.6,PAL.t1);
+ for(let i=0;i<34;i++){const x=1+((hv(i,0,41)*14)|0),y=2+((hv(i,1,41)*12)|0);const col=hv(i,2,41)<.5?PAL.t3:PAL.t1;px(c,x,y,col);if(hv(i,3,41)<.6)px(c,x+1,y-1,col)}
+ rc(c,2,11,12,1,PAL.k2);rc(c,3,12,10,1,PAL.k1);px(c,8,3,PAL.t3);px(c,9,2,PAL.t3);px(c,1,13,PAL.t2);px(c,14,13,PAL.t2)},{desc:"tumpukan jerami v2 (helai bertekstur, tali pengikat)"});
+def("prop","scarecrow",16,32,(m)=>{const c=m.c;
+ vplank(c,7,10,2,21,4);rc(c,5,30,6,1,PAL.k1);
+ plank(c,1,14,14,2,8);for(const x of[0,1,14,15]){rc(c,x,15,1,4,PAL.t3);px(c,x,18,PAL.t1)}                    /* lengan + jerami */
+ rc(c,4,15,8,10,PAL.r2);rc(c,4,15,2,10,PAL.r3);rc(c,10,15,2,10,PAL.r1);rc(c,6,18,4,4,PAL.b2);rc(c,6,18,4,1,PAL.b3);rc(c,6,21,4,1,PAL.b1);px(c,7,19,PAL.m2);px(c,8,20,PAL.m2);   /* baju + tambalan */
+ for(const x of[4,6,8,10])px(c,x,25,PAL.r1);px(c,5,26,PAL.r1);px(c,9,26,PAL.r1);rc(c,4,24,8,1,PAL.k1);                    /* ikat pinggang + sobekan */
+ el(c,8,9,3.8,3.8,PAL.m2);el(c,7,8,1.8,1.8,PAL.m3);px(c,6,8,PAL.dk);px(c,9,8,PAL.dk);px(c,7,9,PAL.dk);px(c,10,9,PAL.dk);rc(c,6,11,4,1,PAL.k1);px(c,7,11,PAL.m2);px(c,9,11,PAL.m2);   /* wajah goni berjahit */
+ rc(c,2,6,12,2,PAL.t1);rc(c,2,6,12,1,PAL.t2);tri(c,8,0,5,6,11,6,PAL.t2);tri(c,8,0,5,6,8,6,PAL.t3);rc(c,5,5,6,1,PAL.r1);   /* topi jerami lebar */
+ px(c,13,13,PAL.dk);px(c,14,13,PAL.dk);px(c,14,12,PAL.dk);px(c,15,13,PAL.or)},{desc:"orang-orangan sawah v2 (baju bertambal, wajah berjahit, topi lebar, burung gagak)"});
+
+/* ---------- pandai besi ---------- */
+def("prop","anvil",16,16,(m)=>{const c=m.c;
+ el(c,8,13.5,6.4,2.2,PAL.k2);rc(c,2,12,12,3,PAL.k2);rc(c,2,12,12,1,PAL.k4);rc(c,2,14,12,1,PAL.k1);              /* tunggul penyangga */
+ rc(c,6,8,4,5,PAL.e1);rc(c,6,8,1,5,PAL.e2);rc(c,4,11,8,2,PAL.e1);rc(c,4,11,8,1,PAL.e2);                       /* pinggang + kaki */
+ rc(c,2,3,12,4,PAL.e2);rc(c,2,3,12,1,PAL.e3);rc(c,13,4,1,3,PAL.e1);rc(c,2,6,12,1,PAL.e1);
+ tri(c,14,3,15,5,14,7,PAL.e2);rc(c,0,4,3,2,PAL.e2);rc(c,0,4,3,1,PAL.e3);px(c,0,6,PAL.e1);                       /* tanduk */
+ px(c,8,2,PAL.or);px(c,9,2,PAL.t3);px(c,7,3,PAL.t2)},{desc:"landasan pandai besi v2 (tanduk, muka datar, di atas tunggul, bara panas)"});
+def("prop","forge",24,24,(m,k)=>{const c=m.c;
+ rc(c,2,8,20,15,PAL.s2);rc(c,2,8,20,2,PAL.s3);rc(c,20,10,2,13,PAL.s1);
+ for(let y=11;y<22;y+=3)for(let x=(y%2?2:5);x<22;x+=6){rc(c,x,y,1,3,PAL.s1);rc(c,x+1,y,4,1,PAL.s1)}                  /* pola bata */
+ rc(c,8,0,8,9,PAL.s1);rc(c,8,0,2,9,PAL.s2);rc(c,9,0,1,8,PAL.s3);for(const y of[2,5])rc(c,8,y,8,1,PAL.dk2);rc(c,8,0,8,1,PAL.dk);   /* cerobong */
+ rc(c,4,12,16,10,PAL.s1);rc(c,5,13,14,9,PAL.dk);rc(c,6,12,12,1,PAL.s3);                                         /* mulut tungku */
+ el(c,12,20,6.4,3.6,PAL.r1);el(c,12,19,5.4,3,PAL.or);el(c,12,19,3.6,2.2,k?PAL.t3:PAL.yel);px(c,10,18,PAL.m3);
+ const fl=[[10,16],[12,15],[14,16]];for(const[x,y]of fl){px(c,x,y-k,PAL.or);px(c,x,y+1,PAL.t2)}px(c,12,13-k,PAL.t3);px(c,15-k,14,PAL.t2);
+ px(c,9,16+k,PAL.t3);px(c,16,15-k,PAL.or);rc(c,3,22,18,1,PAL.s1)},{frames:2,fps:4,desc:"tungku pandai besi v2 (bata bersusun, cerobong, mulut membara, api & bunga api; 2 frame)"});
+
 /* ================= API UNGGUN: lingkar batu, kayu bakar bersilang, bara, api berlapis 4 frame ================= */
 function flame(c,cx,base,h,w,sway,col){for(let i=0;i<=h;i++){const t=i/h,hw=w*Math.pow(1-t,.72),x0=cx+sway*t*t,y=base-i;
  const a=Math.round(x0-hw),b=Math.round(x0+hw);rc(c,a,y,Math.max(1,b-a+(hw<.5?1:0)),1,col)}}
@@ -257,28 +458,143 @@ def("prop","campfire",16,16,(m,k)=>{const c=m.c;
  SP.forEach(([x,y],i)=>{px(c,x,y,i?"#ffb53a":"#fff0a0")});
  px(c,7+(k%2)*2,13,"#ff9d3a");
 },{frames:4,fps:8,outline:false,desc:"api unggun (lingkar batu, kayu bakar, api berlapis, 4 frame)"});
-def("prop","potted_plant",16,16,(m)=>{const c=m.c;rc(c,4,9,8,6,PAL.or);rc(c,4,9,8,1,PAL.d3);rc(c,5,14,6,1,PAL.d0);for(const[x,y,rr]of[[5,6,3],[11,6,3],[8,4,3.4]])el(c,x,y,rr,rr,PAL.l2);px(c,7,3,PAL.l3);px(c,4,5,PAL.l3);px(c,11,5,PAL.l3)},{desc:"tanaman pot"});
+def("prop","potted_plant",16,16,(m)=>{const c=m.c,T=["#5a2410","#8a3a18","#b8561f","#d97a33","#f0a858"];
+ foliage(c,[[4.4,6.4,4,3.4,-.08],[11.6,6.4,4,3.4,-.06],[8,4.2,4.8,4,.06],[6.2,7.4,2.8,2.2,.12]],29,.1);
+ rc(c,4,9,8,1,"#3a2415");px(c,6,9,"#5a3a22");px(c,9,9,"#5a3a22");
+ const rows=[[3,12,.82],[3,12,.7],[4,11,.6],[4,11,.55],[5,10,.5],[5,10,.44]];
+ rows.forEach(([x0,x1,b],i)=>{for(let x=x0;x<=x1;x++){const v=b-(x-7.5)*.045+(i===1?.12:0);c.fillStyle=ramp(T,v,x,10+i);c.fillRect(x,10+i,1,1)}});
+ rc(c,3,10,10,1,T[4]);rc(c,5,15,6,1,T[0]);
+ outline(m);
+ for(const[x,y]of[[4,4],[10,3]]){px(c,x,y,"#f7c0d0");px(c,x+1,y,"#e58aa8");px(c,x,y+1,"#e58aa8");px(c,x+1,y+1,"#f2c14e")}},{outline:false,desc:"tanaman pot v2 (daun berlapis, pot terakota berbayang, bunga kecil dilukis setelah outline)"});
 
 /* ================= BUILDING KIT ================= */
 /* tekstur atap/dinding 16x16 yang menyambung (tileable) */
-def("kit","roof_red",16,16,(m)=>{const c=m.c;rc(c,0,0,16,16,PAL.r2);for(const[y,o]of[[0,0],[8,4]]){for(let x=-8;x<16;x+=8){const X=x+o;rc(c,X,y,8,7,PAL.r2);rc(c,X,y,8,1,PAL.r3);rc(c,X,y+7,8,1,PAL.r1);rc(c,X+7,y,1,7,PAL.r1);px(c,X+1,y+1,PAL.r3)}}},{outline:false,desc:"atap genteng merah"});
-def("kit","roof_thatch",16,16,(m,k,r)=>{const c=m.c;rc(c,0,0,16,16,PAL.t2);for(let y=0;y<16;y+=4){rc(c,0,y+3,16,1,PAL.t1);for(let i=0;i<5;i++){const x=Math.floor(r()*16);rc(c,x,y,1,3,r()<.5?PAL.t3:PAL.t1)}}},{outline:false,desc:"atap jerami (thatch)"});
-def("kit","roof_slate",16,16,(m)=>{const c=m.c;rc(c,0,0,16,16,PAL.b2);for(const[y,o]of[[0,0],[4,4],[8,0],[12,4]]){for(let x=-8;x<16;x+=8){const X=x+o;rc(c,X,y,8,4,PAL.b2);rc(c,X,y,8,1,PAL.b3);rc(c,X,y+3,8,1,PAL.b1);rc(c,X+7,y,1,4,PAL.b1)}}},{outline:false,desc:"atap sirap biru"});
-def("kit","roof_shingle",16,16,(m,k,r)=>{const c=m.c;rc(c,0,0,16,16,PAL.k2);for(let y=0;y<16;y+=5){rc(c,0,y,16,1,PAL.k3);rc(c,0,y+4,16,1,PAL.k1);for(let x=(y/5%2)*4;x<16;x+=8)rc(c,x,y+1,1,3,PAL.k1)}},{outline:false,desc:"atap papan kayu"});
-def("kit","wall_plaster",16,16,(m,k,r)=>{const c=m.c;rc(c,0,0,16,16,PAL.m2);for(let i=0;i<10;i++)px(c,Math.floor(r()*16),Math.floor(r()*16),PAL.m1);for(let i=0;i<3;i++)px(c,Math.floor(r()*16),Math.floor(r()*16),PAL.m3)},{outline:false,desc:"dinding plester putih"});
-def("kit","wall_stone",16,16,(m)=>{const c=m.c;rc(c,0,0,16,16,PAL.s1);for(const[y,o]of[[0,0],[4,5],[8,0],[12,5]]){for(let x=-10;x<16;x+=10){const X=x+o;rc(c,X+1,y+1,9,3,PAL.s2);rc(c,X+1,y+1,9,1,PAL.s3)}}},{outline:false,desc:"dinding batu bata abu"});
-def("kit","wall_wood",16,16,(m)=>{const c=m.c;rc(c,0,0,16,16,PAL.k3);for(let x=0;x<16;x+=4){rc(c,x,0,1,16,PAL.k1);rc(c,x+1,0,1,16,PAL.k4);for(let y=(x/4%2)*5+2;y<16;y+=10)px(c,x+2,y,PAL.k2)}},{outline:false,desc:"dinding papan kayu"});
+/* ================= BUILDING KIT v3 (revisi: bayangan 3-4 tone, tekstur menyambung, detail tepi) ================= */
+const wp=(c,x,y,col)=>px(c,((x%16)+16)%16,((y%16)+16)%16,col);          /* piksel dengan wrap 16x16 (tekstur menyambung) */
+const wr=(c,x,y,w,h,col)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)wp(c,x+i,y+j,col)};
+const rrect=(c,x,y,w,h,col)=>{rc(c,x+1,y,w-2,h,col);rc(c,x,y+1,w,h-2,col)};   /* kotak sudut terpotong */
+const dither=(c,x,y,w,h,col,ph)=>{c.fillStyle=col;for(let j=0;j<h;j++)for(let i=0;i<w;i++)if((i+j+(ph||0))%2===0)c.fillRect(x+i,y+j,1,1)};
+const GRT={cream:"#e9dcc2",stoneD:"#55535f",stoneM:"#9b99a6",moss:"#5f8a45",ironD:"#3f4350",wood0:"#2f1a0e",gold3:"#ffe08a"};
+/* ----- ATAP ----- */
+def("kit","roof_red",16,16,(m,k,r)=>{const c=m.c,T=["#a23a34",PAL.r2,"#c95c47"];rc(c,0,0,16,16,"#4e161c");
+ for(let j=0;j<2;j++)for(let t=-1;t<3;t++){const X=t*8+j*4,Y=j*8,v=r(),tone=v<.22?0:v>.82?2:1;
+  for(let dy=0;dy<8;dy++)for(let dx=0;dx<8;dx++){
+   if(dy===7&&(dx<2||dx>5))continue;if(dy===6&&(dx<1||dx>6))continue;
+   let col=T[tone];
+   if(dy===0)col=PAL.r3;else if(dy===1&&dx<7)col=tone===0?PAL.r2:"#d8735b";
+   if(dx===0&&dy>0&&dy<6)col=tone===0?PAL.r2:PAL.r3;
+   if(dx===7||dy===5)col=tone===2?PAL.r2:PAL.r1;
+   if(dy>=6||(dx===6&&dy>3))col=PAL.r1;
+   if(dy===7||(dy===6&&(dx===1||dx===6)))col="#6e1f25";
+   if(dy>1&&dy<5&&dx>0&&dx<7&&r()<.09)col=r()<.5?PAL.r3:PAL.r1;
+   wp(c,X+dx,Y+dy,col)}
+  wp(c,X+1,Y+1,"#f0a088")}},{outline:false,desc:"atap genteng terakota v3 (sisik melengkung, variasi tone, celah gelap)"});
+def("kit","roof_thatch",16,16,(m,k,r)=>{const c=m.c;rc(c,0,0,16,16,PAL.t2);
+ for(let row=0;row<4;row++){const y0=row*4;
+  for(let x=0;x<16;x++){const v=r(),lean=(x%3===0)?1:0;
+   for(let j=0;j<4;j++){let col=v<.28?PAL.t3:v>.72?PAL.t1:PAL.t2;
+    if(j===0)col=v<.5?PAL.t3:PAL.t2;if(j===3)col=v<.5?PAL.t1:"#8a5f1c";if(j===2&&v>.55)col=PAL.t1;
+    wp(c,x+(j>>1)*lean,y0+j,col)}}
+  for(let x=(row%2)*4+1;x<16;x+=8){wp(c,x,y0+3,"#6e4a14");wp(c,x+1,y0+3,"#6e4a14")}}
+ for(let i=0;i<6;i++)wp(c,(r()*16)|0,(r()*16)|0,"#fbe08a")},{outline:false,desc:"atap jerami v3 (berkas helai miring, ikatan, highlight)"});
+def("kit","roof_slate",16,16,(m,k,r)=>{const c=m.c,T=[PAL.b1,PAL.b2,"#6585b4"];rc(c,0,0,16,16,"#25314b");
+ for(let j=0;j<4;j++)for(let t=-1;t<3;t++){const X=t*8+(j%2)*4,Y=j*4,v=r(),tone=v<.2?0:v>.8?2:1;
+  for(let dy=0;dy<4;dy++)for(let dx=0;dx<8;dx++){
+   if(dy===3&&(dx<2||dx>5))continue;if(dy===2&&(dx<1||dx>6))continue;
+   let col=T[tone];if(dy===0)col=PAL.b3;else if(dx===0)col=tone===0?PAL.b2:PAL.b3;if(dx===7||dy===3)col=PAL.b1;
+   if(dy===3)col="#2f4066";if(dy===1&&dx>1&&dx<6&&r()<.25)col=PAL.b3;wp(c,X+dx,Y+dy,col)}
+  wp(c,X+1,Y,"#a9c3e6")}},{outline:false,desc:"atap sirap biru v3 (sisik ikan, tone bervariasi)"});
+def("kit","roof_shingle",16,16,(m,k,r)=>{const c=m.c,T=[PAL.k2,PAL.k3,"#7a4e2c","#946236"];rc(c,0,0,16,16,PAL.k0);
+ for(let j=0;j<4;j++)for(let t=0;t<4;t++){const X=t*4+(j%2)*2,Y=j*4,tone=(r()*4)|0;
+  for(let dy=0;dy<4;dy++)for(let dx=0;dx<4;dx++){let col=T[tone];
+   if(dy===0)col=PAL.k4;if(dx===3)col=PAL.k1;if(dy===3)col=PAL.k1;if(dy===2&&dx<3&&r()<.3)col=PAL.k2;
+   if(dy===1&&dx===1&&r()<.5)col=PAL.k4;wp(c,X+dx,Y+dy,col)}
+  wp(c,X+1,Y+2,PAL.k1)}},{outline:false,desc:"atap sirap kayu v3 (papan bervariasi, alur & celah gelap)"});
+/* ----- DINDING ----- */
+def("kit","wall_plaster",16,16,(m,k,r)=>{const c=m.c;rc(c,0,0,16,16,PAL.m2);
+ for(let i=0;i<5;i++){const x=(r()*16)|0,y=(r()*16)|0,w=2+((r()*3)|0);wr(c,x,y,w,1,i%2?PAL.m3:PAL.m1)}     /* goresan sendok plester */
+ for(let i=0;i<10;i++)wp(c,(r()*16)|0,(r()*16)|0,PAL.m1);for(let i=0;i<4;i++)wp(c,(r()*16)|0,(r()*16)|0,PAL.m3);
+ wp(c,11,3,"#bfae8e");wp(c,12,4,"#bfae8e");wp(c,12,5,"#bfae8e");wp(c,13,6,"#bfae8e");wp(c,4,12,GRT.cream);wp(c,5,12,GRT.cream)},{outline:false,desc:"dinding plester v3 (goresan, retak halus, noda)"});
+def("kit","wall_stone",16,16,(m,k,r)=>{const c=m.c,T=[PAL.s2,GRT.stoneM,"#868491"],rows=[[7,9],[4,8,4],[9,7],[6,4,6]];rc(c,0,0,16,16,GRT.stoneD);
+ rows.forEach((row,j)=>{let x=(j===1?-2:0)+(j===3?0:0);x=0;const y=j*4;
+  for(const w of row){const tone=(r()*3)|0;
+   for(let dy=0;dy<3;dy++)for(let dx=0;dx<w-1;dx++){let col=T[tone];if(dy===0)col=PAL.s3;else if(dx===0)col=tone===2?PAL.s2:PAL.s3;if(dy===2)col=tone===0?PAL.s1:T[2];
+    if(dy===1&&dx>0&&dx<w-2&&r()<.12)col=r()<.5?PAL.s3:PAL.s1;wp(c,x+dx,y+dy+1,col)}
+   x+=w}})
+ wp(c,5,10,GRT.moss);wp(c,6,11,GRT.moss);wp(c,5,11,"#486f35");wp(c,13,2,GRT.moss)},{outline:false,desc:"dinding batu v3 (blok tak sama, tepi terang, mortar gelap, lumut)"});
+def("kit","wall_wood",16,16,(m,k,r)=>{const c=m.c;rc(c,0,0,16,16,PAL.k1);
+ for(let p=0;p<4;p++){const X=p*4,tone=[PAL.k3,"#9a6a38",PAL.k3,"#b07c45"][p],sy=(p*5+3)%16;
+  for(let y=0;y<16;y++){wp(c,X,y,PAL.k4);wp(c,X+1,y,tone);wp(c,X+2,y,tone);wp(c,X+3,y,PAL.k1);if(r()<.22)wp(c,X+1+((r()*2)|0),y,PAL.k2)}
+  wp(c,X+1,sy,PAL.k1);wp(c,X+2,sy,PAL.k1);wp(c,X+1,(sy+1)%16,PAL.k4);wp(c,X+1,(sy+2)%16,PAL.k0);wp(c,X+2,(sy+13)%16,PAL.k0)}
+ wp(c,6,6,PAL.k1);wp(c,5,6,PAL.k2);wp(c,6,7,PAL.k2)},{outline:false,desc:"dinding papan v3 (papan bervariasi tone, serat, paku, mata kayu)"});
+/* ----- JENDELA ----- */
+const glass=(c,x,y,w,h)=>{for(let j=0;j<h;j++)rc(c,x,y+j,w,1,j<2?PAL.w2:j<h-3?PAL.b3:PAL.b2);rc(c,x,y,w,1,PAL.b1);rc(c,x,y,1,h,PAL.b1)};
+def("kit","window_small",16,16,(m)=>{const c=m.c;rc(c,1,1,14,13,PAL.k1);rc(c,2,2,12,11,PAL.k3);rc(c,2,2,12,1,PAL.k4);rc(c,2,2,1,11,PAL.k4);rc(c,13,3,1,10,PAL.k2);
+ glass(c,3,3,10,9);rc(c,7,3,2,9,PAL.k2);rc(c,7,3,1,9,PAL.k3);rc(c,3,7,10,1,PAL.k2);rc(c,3,8,10,1,PAL.k1);
+ px(c,4,4,PAL.w3);px(c,5,5,PAL.w3);px(c,4,5,PAL.w2);px(c,10,8,PAL.w3);px(c,11,9,PAL.w2);px(c,12,10,PAL.w3);
+ rc(c,0,13,16,2,PAL.k3);rc(c,0,13,16,1,PAL.k4);rc(c,0,15,16,1,PAL.k0);rc(c,1,14,14,1,PAL.k2)},{desc:"jendela kaca kecil v3 (bingkai bertingkat, kaca gradasi, kilau, ambang)"});
+def("kit","window_shutter",16,16,(m)=>{const c=m.c;rc(c,3,2,10,11,PAL.k1);glass(c,4,3,8,9);rc(c,7,3,2,9,PAL.k1);
+ rc(c,4,3,2,5,PAL.m2);rc(c,4,3,3,2,PAL.m2);px(c,6,5,PAL.m1);rc(c,10,3,2,5,PAL.m2);rc(c,9,3,3,2,PAL.m2);px(c,10,5,PAL.m1);px(c,5,6,PAL.m1);px(c,11,6,PAL.m1);
+ for(const x0 of[0,13]){rc(c,x0,2,3,11,PAL.r2);rc(c,x0,2,3,1,PAL.r3);rc(c,x0+(x0?2:0),2,1,11,x0?PAL.r1:PAL.r3);rc(c,x0+(x0?1:1),3,1,9,PAL.r1);
+  for(let y=4;y<12;y+=2)rc(c,x0,y,3,1,PAL.r1);rc(c,x0,12,3,1,PAL.r1);px(c,x0?13:2,4,PAL.e2);px(c,x0?13:2,10,PAL.e2)}
+ rc(c,2,13,12,2,PAL.k3);rc(c,2,13,12,1,PAL.k4);rc(c,2,15,12,1,PAL.k0)},{desc:"jendela berdaun merah v3 (daun berpapan, engsel besi, tirai krem)"});
+def("kit","window_lit",16,16,(m)=>{const c=m.c;rc(c,2,1,12,14,PAL.k1);el(c,8,5,4.6,4.6,PAL.k1);rc(c,3,5,10,8,PAL.k3);el(c,8,5,4,4,PAL.k3);
+ rc(c,4,5,8,8,PAL.t2);el(c,8,5,3,3,PAL.t2);rc(c,5,6,6,6,PAL.t3);el(c,8,6,2.4,2.4,PAL.t3);rc(c,6,7,4,3,"#fff0b0");px(c,7,6,GRT.gold3);px(c,8,8,"#fffbe0");
+ rc(c,4,11,8,2,PAL.t2);rc(c,7,3,2,10,PAL.k1);rc(c,4,8,8,1,PAL.k1);rc(c,7,3,1,10,PAL.k2);
+ rc(c,3,12,10,1,PAL.k3);rc(c,1,13,14,2,PAL.k3);rc(c,1,13,14,1,PAL.k4);rc(c,1,15,14,1,PAL.k0)},{desc:"jendela lengkung menyala v3 (cahaya hangat berlapis, jeruji, ambang)"});
+def("kit","planter",16,8,(m,k,r)=>{const c=m.c;rc(c,1,4,14,4,PAL.k2);rc(c,1,4,14,1,PAL.k4);rc(c,1,7,14,1,PAL.k1);rc(c,1,5,1,3,PAL.k3);rc(c,14,5,1,3,PAL.k1);
+ for(let x=5;x<14;x+=4)rc(c,x,5,1,3,PAL.k1);px(c,3,6,PAL.k3);px(c,9,6,PAL.k3);px(c,7,5,PAL.k0);px(c,12,5,PAL.k0);rc(c,2,3,12,1,"#3a2415");
+ for(const[x,col,hl]of[[3,PAL.red,"#ff9d8a"],[6,PAL.yel,PAL.m3],[9,PAL.pk,PAL.m3],[12,PAL.red,"#ff9d8a"]]){px(c,x,2,col);px(c,x+1,1,col);px(c,x,1,hl);px(c,x,3,PAL.l2);px(c,x+1,3,PAL.l1);px(c,x-1,3,PAL.l3)}
+ px(c,1,3,PAL.l2);px(c,1,4,PAL.l1);px(c,14,3,PAL.l2);px(c,14,4,PAL.l1)},{desc:"pot bunga jendela v3 (papan bergaris, tanah, bunga beraneka, sulur)"});
+/* ----- PINTU ----- */
+const planksV=(c,x0,y0,w,h,pw)=>{rc(c,x0,y0,w,h,PAL.k2);for(let x=x0;x<x0+w;x+=pw){rc(c,x,y0,1,h,PAL.k4);rc(c,x+pw-1,y0,1,h,PAL.k1);rc(c,x+1,y0,1,h,PAL.k3);for(let y=y0+2;y<y0+h;y+=7)px(c,x+1+(x%2),y,PAL.k1)}};
+const strap=(c,x,y,w)=>{rc(c,x,y,w,2,PAL.e1);rc(c,x,y,w,1,PAL.e3);px(c,x+1,y,PAL.m3);px(c,x+w-2,y,PAL.m3);px(c,x+1,y+1,PAL.dk);px(c,x+w-2,y+1,PAL.dk)};
+const ring=(c,x,y)=>{rc(c,x,y,2,2,PAL.gold);px(c,x,y,GRT.gold3);px(c,x+1,y+1,PAL.gold2);px(c,x,y+2,PAL.gold2)};
+def("kit","door_wood",16,24,(m)=>{const c=m.c;rc(c,0,6,16,18,PAL.s2);el(c,8,7,8,7,PAL.s2);rc(c,0,6,1,18,PAL.s3);rc(c,15,6,1,18,PAL.s1);
+ for(const[x,y]of[[1,7],[3,3],[6,1],[9,1],[12,3],[14,7]])px(c,x,y,PAL.s3);px(c,7,0,PAL.s3);px(c,8,0,PAL.s3);rc(c,7,1,2,1,PAL.s1);for(const y of[12,18])rc(c,0,y,2,1,PAL.s1);for(const y of[15,21])rc(c,14,y,2,1,PAL.s1);
+ rc(c,2,14,12,10,PAL.k0);el(c,8,14,6.6,6.6,PAL.k0);planksV(c,3,8,10,16,3);
+ for(let y=8;y<14;y++)for(let x=2;x<14;x++){const dx=(x+.5-8)/5.8,dy=(y+.5-14)/6.2,bx=(x+.5-8)/6.6,by=(y+.5-14)/6.6;if(dx*dx+dy*dy>1)px(c,x,y,bx*bx+by*by>1?PAL.s2:PAL.k0)}
+ strap(c,3,13,10);strap(c,3,19,10);ring(c,10,15);rc(c,2,22,12,1,PAL.s3);rc(c,2,23,12,1,PAL.s1);px(c,1,6,PAL.s3)},{desc:"pintu kayu lengkung v3 (kusen batu, papan berserat, strap besi, cincin emas)"});
+const dleaf=(c,x0,y0,w,h)=>{rc(c,x0,y0,w,h,PAL.k0);planksV(c,x0+1,y0+1,w-2,h-1,3);strap(c,x0+1,y0+Math.round(h*.28),w-2);strap(c,x0+1,y0+Math.round(h*.72),w-2)};
+def("kit","door_double",32,24,(m)=>{const c=m.c;rc(c,0,5,32,19,PAL.s2);el(c,16,6,16,6,PAL.s2);rc(c,0,5,32,1,PAL.s3);rc(c,0,6,1,18,PAL.s3);rc(c,31,6,1,18,PAL.s1);
+ for(const x of[4,8,12,18,22,26])px(c,x,2+Math.abs(16-x)/4|0,PAL.s3);for(const y of[10,16,22]){rc(c,0,y,3,1,PAL.s1);rc(c,29,y,3,1,PAL.s1)}rc(c,15,0,2,2,PAL.s3);rc(c,15,1,2,1,PAL.s1);
+ dleaf(c,3,7,13,17);dleaf(c,16,7,13,17);rc(c,15,7,2,17,PAL.k0);ring(c,12,15);ring(c,18,15);rc(c,3,22,26,1,PAL.s3);rc(c,3,23,26,1,PAL.s1);rc(c,3,7,26,1,PAL.k0)},{desc:"pintu ganda v3 (kusen batu bersambung, dua daun berstrap besi, 2 cincin emas)"});
+def("kit","door_big",32,32,(m)=>{const c=m.c;rc(c,0,7,32,25,PAL.s2);el(c,16,9,16,9,PAL.s2);rc(c,0,7,32,1,PAL.s3);rc(c,0,8,2,24,PAL.s3);rc(c,30,8,2,24,PAL.s1);
+ for(const x of[3,7,11,16,21,25,29])px(c,x,3+(Math.abs(16-x)/3|0),PAL.s3);for(const y of[12,18,24,30]){rc(c,0,y,3,1,PAL.s1);rc(c,29,y,3,1,PAL.s1)}
+ rc(c,14,0,4,3,PAL.s3);rc(c,14,2,4,1,PAL.s1);
+ for(const x0 of[4,17]){rc(c,x0,9,11,23,PAL.k0);el(c,x0+5.5,11,5.5,4,PAL.k0);planksV(c,x0+1,11,9,21,3);el(c,x0+5.5,12,4.5,3,PAL.k2);rc(c,x0+1,12,9,2,PAL.k2);planksV(c,x0+1,13,9,19,3);
+  for(const y of[15,23]){strap(c,x0+1,y,9)}}
+ rc(c,15,9,2,23,PAL.k0);ring(c,12,19);ring(c,18,19);rc(c,14,1,4,4,PAL.gold);rc(c,15,0,2,1,PAL.gold2);rc(c,14,1,4,1,GRT.gold3);px(c,15,2,PAL.gold2);px(c,16,3,PAL.gold2);rc(c,4,30,24,1,PAL.s3);rc(c,4,31,24,1,PAL.s1)},{desc:"pintu besar v3 (kusen batu, lambang emas, dua daun berstrap besi)"});
+def("kit","door_portal",32,32,(m,k)=>{const c=m.c;rc(c,0,8,32,24,PAL.s2);el(c,16,10,16,10,PAL.s2);rc(c,0,8,5,24,PAL.s3);rc(c,27,8,5,24,PAL.s1);rc(c,4,8,1,24,PAL.s1);rc(c,27,8,1,24,PAL.s3);
+ for(let y=10;y<32;y+=5){rc(c,0,y,4,1,PAL.s1);rc(c,28,y,4,1,PAL.s2)}
+ for(const x of[3,7,11,16,21,25,29])px(c,x,3+(Math.abs(16-x)/3|0),PAL.s3);
+ el(c,16,13,11,10,PAL.k0);rc(c,5,13,22,19,PAL.k0);
+ el(c,16,20,10,10,"#2a1650");el(c,16,20,9,9,PAL.pur);el(c,16,20,7,7.5,"#6a3fb8");el(c,16,20,5,5.5,PAL.b2);el(c,16,20,3,3.6,PAL.b3);el(c,16,20,1.6,2,PAL.w3);
+ for(let i=0;i<14;i++){const a=i*TAU/14+k*.45,rr=3.5+(i%4)*1.6;px(c,R(16+Math.cos(a)*rr),R(20+Math.sin(a)*rr*.95),i%2?PAL.w3:"#c8a0ff")}
+ for(let i=0;i<5;i++){const a=i*1.26+k*.9;px(c,R(16+Math.cos(a)*10.5),R(20+Math.sin(a)*10.5),PAL.w3)}
+ for(const x of[1,28])for(let y=13;y<32;y+=6){rc(c,x,y,2,3,PAL.s1);px(c,x,y,PAL.pur);px(c,x+(k?1:0),y+1,PAL.w3)}
+ el(c,16,2,3.2,2.4,PAL.pur);px(c,16,2,PAL.w3);px(c,15,1,PAL.b3);rc(c,5,30,22,2,PAL.s1)},{frames:2,fps:3,desc:"gerbang portal v3 (pusaran ungu-biru berlapis, partikel berputar, rune di kusen; 2 frame)"});
+/* ----- KANOPI / CEROBONG / ASAP / UNDAKAN ----- */
+const awning=(c,A,D,sh)=>{for(let x=0;x<32;x+=4){const st=(x/4)%2===0;
+  for(let i=0;i<4;i++){const edge=i===0?1:i===3?-1:0;let base=st?A:PAL.wht;
+   for(let y=2;y<10;y++){let col=base;if(edge===1)col=st?sh[0]:PAL.m3;if(edge===-1)col=st?D:PAL.m1;if(y===2)col=st?sh[0]:PAL.m3;c.fillStyle=col;c.fillRect(x+i,y,1,1)}
+   const sc=[0,1,1,0][i];for(let y=10;y<12+sc;y++){c.fillStyle=st?(i===3?D:A):(i===3?PAL.m1:PAL.wht);c.fillRect(x+i,y,1,1)}
+   c.fillStyle=st?D:PAL.m1;c.fillRect(x+i,12+sc,1,1)}}
+ rc(c,0,0,32,2,D);rc(c,0,0,32,1,sh[1]);for(let x=2;x<32;x+=4)px(c,x,1,sh[1]);
+ for(let x=0;x<32;x+=8){px(c,x+1,5,PAL.m3);px(c,x+5,6,PAL.m1)}};
+def("kit","awning_red",32,16,(m)=>{awning(m.c,PAL.red,PAL.r1,["#ee6f60","#6e1f25"]);rc(m.c,0,0,32,1,"#6e1f25")},{desc:"kanopi merah-putih v3 (lipatan kain, tepi bergelombang, bayangan)"});
+def("kit","awning_blue",32,16,(m)=>{awning(m.c,PAL.blu,PAL.b1,["#6aa4e8","#25314b"]);rc(m.c,0,0,32,1,"#25314b")},{desc:"kanopi biru-putih v3 (lipatan kain, tepi bergelombang, bayangan)"});
+def("kit","chimney",8,16,(m,k,r)=>{const c=m.c;rc(c,0,3,8,13,PAL.s2);rc(c,0,3,1,13,PAL.s3);rc(c,7,3,1,13,PAL.s1);
+ for(let y=5;y<16;y+=3){rc(c,0,y,8,1,PAL.s1);const o=((y/3)|0)%2?2:5;px(c,o,y+1,PAL.s1);px(c,o,y+2,PAL.s1)}
+ px(c,2,6,PAL.s3);px(c,4,10,PAL.s3);px(c,6,13,PAL.s3);rc(c,0,0,8,3,PAL.s3);rc(c,0,0,8,1,PAL.c4);rc(c,0,2,8,1,PAL.s1);rc(c,2,1,4,1,PAL.dk);rc(c,3,1,2,1,PAL.bk2)},{desc:"cerobong batu v3 (susunan bata, tutup menjorok, lubang berjelaga)"});
+def("kit","smoke",16,16,(m,k)=>{const c=m.c,P=[PAL.p1,PAL.p2,PAL.p3];
+ const puff=(x,y,rx,ry,hi)=>{el(c,x,y,rx,ry,P[0]);el(c,x-.4,y-.5,rx-.8,ry-.8,P[1]);if(hi)el(c,x-.8,y-1,rx-1.8,ry-1.8,P[2])};
+ puff(8+k,13-k*2,3.2,2.6,1);puff(9-k,8-k*2,3,2.6,1);puff(7+k,3-k,2.4,2,0);dither(c,5,0,6,1,P[0],k)},{frames:2,fps:2,fx:true,outline:false,desc:"asap cerobong v3 (gumpalan berlapis 3 tone; 2 frame)"});
+def("kit","steps",32,8,(m)=>{const c=m.c;rc(c,0,0,32,3,PAL.s3);rc(c,0,0,32,1,PAL.c4);rc(c,0,3,32,1,PAL.s1);rc(c,0,4,32,4,PAL.s2);rc(c,0,4,32,1,PAL.s3);rc(c,0,7,32,1,PAL.s1);
+ for(const x of[7,15,26])rc(c,x,4,1,3,PAL.s1);for(const x of[3,19])rc(c,x,1,1,2,PAL.s2);px(c,11,2,PAL.s1);px(c,12,2,PAL.s1);px(c,24,1,PAL.s2)},{desc:"undakan pintu v3 (2 anak tangga, tepi terang, retakan)"});
+
 /* jendela */
-def("kit","window_small",16,16,(m)=>{const c=m.c;rc(c,1,1,14,14,PAL.k1);rc(c,3,3,10,9,PAL.b3);rc(c,3,3,10,2,PAL.w2);rc(c,7,3,2,9,PAL.k1);rc(c,3,7,10,1,PAL.k1);rc(c,0,13,16,3,PAL.k3);px(c,4,4,PAL.w3);px(c,5,5,PAL.w3)},{desc:"jendela kaca kecil + ambang"});
-def("kit","window_shutter",16,16,(m)=>{const c=m.c;rc(c,3,2,10,11,PAL.k1);rc(c,4,3,8,9,PAL.b3);rc(c,7,3,2,9,PAL.k1);rc(c,0,2,3,11,PAL.r2);rc(c,13,2,3,11,PAL.r2);rc(c,0,2,3,1,PAL.r3);rc(c,13,2,3,1,PAL.r3);rc(c,1,4,1,7,PAL.r1);rc(c,14,4,1,7,PAL.r1);rc(c,2,13,12,2,PAL.k3)},{desc:"jendela berdaun merah"});
-def("kit","window_lit",16,16,(m)=>{const c=m.c;rc(c,2,1,12,14,PAL.k1);el(c,8,5,4,4,PAL.k1);rc(c,4,5,8,8,PAL.t3);el(c,8,5,3,3,PAL.t3);rc(c,7,3,2,10,PAL.k1);rc(c,4,8,8,1,PAL.k1);rc(c,4,5,2,2,PAL.m3);rc(c,1,13,14,2,PAL.k3)},{desc:"jendela lengkung menyala (sore/malam)"});
-def("kit","planter",16,8,(m)=>{const c=m.c;rc(c,1,4,14,4,PAL.k2);rc(c,1,4,14,1,PAL.k4);for(const[x,col]of[[3,PAL.red],[6,PAL.yel],[9,PAL.pk],[12,PAL.red]]){px(c,x,2,col);px(c,x,3,PAL.l2);px(c,x+1,3,PAL.l1)}},{desc:"pot bunga bawah jendela"});
 /* pintu */
-def("kit","door_wood",16,24,(m)=>{const c=m.c;rc(c,0,6,16,18,PAL.s2);el(c,8,7,8,7,PAL.s2);rc(c,2,8,12,16,PAL.k2);el(c,8,9,6,5,PAL.k2);for(let x=4;x<14;x+=3)rc(c,x,5,1,19,PAL.k1);rc(c,2,13,12,1,PAL.e1);rc(c,2,19,12,1,PAL.e1);rc(c,10,15,2,2,PAL.gold);rc(c,1,6,1,2,PAL.s3)},{desc:"pintu kayu lengkung (rumah/toko)"});
-def("kit","door_double",32,24,(m)=>{const c=m.c;rc(c,0,5,32,19,PAL.s2);el(c,16,6,16,6,PAL.s2);for(const x0 of[3,17]){rc(c,x0,7,12,17,PAL.k2);for(let x=x0+2;x<x0+11;x+=3)rc(c,x,6,1,18,PAL.k1);rc(c,x0,13,12,1,PAL.e1);rc(c,x0,19,12,1,PAL.e1)}rc(c,15,6,2,18,PAL.k0);rc(c,13,15,2,2,PAL.gold);rc(c,17,15,2,2,PAL.gold);rc(c,0,5,32,1,PAL.s3)},{desc:"pintu ganda (penginapan/tavern)"});
-def("kit","door_big",32,32,(m)=>{const c=m.c;rc(c,0,7,32,25,PAL.s2);el(c,16,9,16,9,PAL.s2);rc(c,0,7,32,1,PAL.s3);for(const x0 of[4,17]){rc(c,x0,9,11,23,PAL.k2);el(c,x0+5.5,11,5.5,4,PAL.k2);for(let x=x0+1;x<x0+11;x+=3)rc(c,x,8,1,24,PAL.k1);for(const y of[14,22]){rc(c,x0,y,11,2,PAL.e1);px(c,x0+2,y,PAL.e3);px(c,x0+8,y,PAL.e3)}}rc(c,15,8,2,24,PAL.k0);rc(c,12,19,2,3,PAL.gold);rc(c,18,19,2,3,PAL.gold);rc(c,14,1,4,4,PAL.gold);rc(c,15,0,2,1,PAL.gold2)},{desc:"pintu besar bangunan utama (Town Hall)"});
-def("kit","door_portal",32,32,(m,k)=>{const c=m.c;rc(c,0,8,32,24,PAL.s2);el(c,16,10,16,10,PAL.s2);rc(c,0,8,5,24,PAL.s3);rc(c,27,8,5,24,PAL.s1);el(c,16,13,11,10,PAL.k0);rc(c,5,13,22,19,PAL.k0);el(c,16,20,9,9,PAL.pur);el(c,16,20,6,6.5,PAL.b2);el(c,16,20,3,3.5,PAL.b3);
- for(let i=0;i<12;i++){const a=i*TAU/12+k*.5,rr=4+i%3*2;px(c,R(16+Math.cos(a)*rr),R(20+Math.sin(a)*rr*.9),i%2?PAL.w3:PAL.pur)}for(const x of[1,28])for(let y=12;y<32;y+=6)rc(c,x,y,2,3,PAL.s3);el(c,16,2,3,2,PAL.pur);px(c,16,2,PAL.w3)},{frames:2,fps:3,desc:"gerbang portal dungeon (2 frame)"});
 /* papan nama gantung 16x24 */
 const icon=(c,id)=>{const X=3,Y=9;
  if(id==="hall"){rc(c,X+1,Y,8,8,PAL.red);tri(c,X+1,Y+7,X+9,Y+7,X+5,Y+11,PAL.red);rc(c,X+3,Y+2,4,1,PAL.gold);rc(c,X+3,Y+3,1,2,PAL.gold);rc(c,X+5,Y+3,1,2,PAL.gold);rc(c,X+7,Y+3,1,2,PAL.gold);rc(c,X+3,Y+5,5,1,PAL.gold)}
@@ -289,11 +605,6 @@ const icon=(c,id)=>{const X=3,Y=9;
  else if(id==="hero"){el(c,X+5,Y+5,4,4,PAL.e3);rc(c,X+1,Y+5,9,4,PAL.e3);rc(c,X+4,Y+6,3,1,PAL.dk);rc(c,X+5,Y,2,3,PAL.red);rc(c,X+1,Y+8,9,1,PAL.e2)}
  else if(id==="portal"){el(c,X+5,Y+6,5,5.5,PAL.pur);el(c,X+5,Y+6,3,3.5,PAL.b3);px(c,X+5,Y+6,PAL.w3)}};
 for(const id of["hall","shop","forge","tavern","pet","hero","portal"])def("kit","sign_"+id,16,24,(m)=>{const c=m.c;rc(c,0,0,3,24,PAL.k1);rc(c,0,0,16,2,PAL.k1);rc(c,3,2,1,4,PAL.e1);rc(c,13,2,1,4,PAL.e1);rc(c,2,6,13,16,PAL.k3);rc(c,2,6,13,1,PAL.k4);rc(c,3,8,11,12,PAL.m2);rc(c,3,8,11,1,PAL.m1);icon(c,id)},{desc:"papan nama gantung: "+id});
-def("kit","awning_red",32,16,(m)=>{const c=m.c;for(let x=0;x<32;x+=4){rc(c,x,0,4,10,(x/4)%2?PAL.wht:PAL.red);rc(c,x,10,4,3,(x/4)%2?PAL.m1:PAL.r1);rc(c,x+1,13,2,1,(x/4)%2?PAL.m1:PAL.r1)}rc(c,0,0,32,2,PAL.r1)},{desc:"kanopi kain merah-putih (menyambung)"});
-def("kit","awning_blue",32,16,(m)=>{const c=m.c;for(let x=0;x<32;x+=4){rc(c,x,0,4,10,(x/4)%2?PAL.wht:PAL.blu);rc(c,x,10,4,3,(x/4)%2?PAL.m1:PAL.b1);rc(c,x+1,13,2,1,(x/4)%2?PAL.m1:PAL.b1)}rc(c,0,0,32,2,PAL.b1)},{desc:"kanopi kain biru-putih (menyambung)"});
-def("kit","chimney",8,16,(m)=>{const c=m.c;rc(c,0,2,8,14,PAL.s2);for(let y=5;y<16;y+=4)rc(c,0,y,8,1,PAL.s1);rc(c,0,2,8,1,PAL.s3);rc(c,-1,0,10,3,PAL.s3);rc(c,2,1,4,1,PAL.dk)},{desc:"cerobong batu"});
-def("kit","smoke",16,16,(m,k)=>{const c=m.c;el(c,8,13-k*2,3,2.4,PAL.p3);el(c,10,8-k*2,3,2.6,PAL.p2);el(c,7,3,2.4,2,PAL.p1)},{frames:2,fps:2,fx:true,outline:false,desc:"asap cerobong (2 frame)"});
-def("kit","steps",32,8,(m)=>{const c=m.c;rc(c,0,0,32,4,PAL.s3);rc(c,0,4,32,4,PAL.s2);rc(c,0,3,32,1,PAL.s1)},{desc:"undakan pintu"});
 
 /* ----- komposer: merakit bangunan dari kit (contoh/validasi kit; bangunan final = Phase 3) ----- */
 const texPix=(name)=>{const t=build(name).frames[0];return t.getContext("2d").getImageData(0,0,16,16).data};
@@ -379,38 +690,133 @@ for(const n of Object.keys(NPCS)){
 }
 
 /* ================= INTERIOR (untuk fase berikutnya; belum dipakai di game) ================= */
-def("itile","floor_wood_a",16,16,(m,k,r)=>{const c=m.c;rc(c,0,0,16,16,PAL.k3);for(let y=0;y<16;y+=4){rc(c,0,y+3,16,1,PAL.k1);rc(c,0,y,16,1,PAL.k4);const x=(y/4%2)*8+3;rc(c,x,y+1,1,2,PAL.k1)}for(let i=0;i<4;i++)px(c,Math.floor(r()*16),Math.floor(r()*16),PAL.k2)},{seed:201,desc:"lantai papan kayu A"});
-def("itile","floor_wood_b",16,16,(m,k,r)=>{const c=m.c;rc(c,0,0,16,16,PAL.k2);for(let x=0;x<16;x+=4){rc(c,x+3,0,1,16,PAL.k1);rc(c,x,0,1,16,PAL.k3);const y=(x/4%2)*8+4;rc(c,x+1,y,2,1,PAL.k1)}},{seed:203,desc:"lantai papan kayu B (vertikal)"});
-def("itile","floor_stone",16,16,(m,k,r)=>{const c=m.c;rc(c,0,0,16,16,PAL.s1);for(const[x,y]of[[0,0],[8,0],[0,8],[8,8]]){rc(c,x+1,y+1,7,7,PAL.s2);rc(c,x+1,y+1,7,1,PAL.s3);if(r()<.4)px(c,x+4,y+4,PAL.s1)}},{seed:207,desc:"lantai batu (pandai besi / hall)"});
-def("itile","wall_int_plaster",16,16,(m)=>{const c=m.c;rc(c,0,0,16,16,PAL.m2);rc(c,0,0,16,2,PAL.k2);rc(c,0,2,16,1,PAL.k1);rc(c,0,11,16,5,PAL.k3);rc(c,0,11,16,1,PAL.k4);rc(c,0,15,16,1,PAL.k1);for(const x of[3,11])px(c,x,7,PAL.m1)},{desc:"dinding dalam plester + wainscot kayu"});
-def("itile","wall_int_wood",16,16,(m)=>{const c=m.c;rc(c,0,0,16,16,PAL.k2);for(let x=0;x<16;x+=4){rc(c,x,0,1,16,PAL.k1);rc(c,x+1,0,1,16,PAL.k3)}rc(c,0,0,16,2,PAL.k1);rc(c,0,14,16,2,PAL.k1)},{desc:"dinding dalam papan kayu (tavern)"});
-def("itile","wall_int_beam",16,16,(m)=>{const c=m.c;rc(c,0,0,16,16,PAL.s1);for(let y=0;y<16;y+=5)rc(c,0,y,16,1,PAL.c0);rc(c,0,0,16,3,PAL.k1);rc(c,0,0,16,1,PAL.k3)},{desc:"tepi atas dinding / balok (batas ruangan)"});
-def("interior","rug_large",48,32,(m)=>{const c=m.c;rc(c,0,0,48,32,PAL.r1);rc(c,2,2,44,28,PAL.red);rc(c,4,4,40,24,PAL.r1);rc(c,6,6,36,20,PAL.r2);for(let x=8;x<40;x+=8){el(c,x+4,16,3,3,PAL.gold);px(c,x+4,16,PAL.gold2)}for(let x=0;x<48;x+=2){px(c,x,0,PAL.gold);px(c,x,31,PAL.gold)}for(let y=0;y<32;y+=2){px(c,0,y,PAL.gold);px(c,47,y,PAL.gold)}},{outline:false,anchor:"tl",desc:"karpet besar merah (hall / tavern)"});
-def("interior","rug_small",32,16,(m)=>{const c=m.c;rc(c,0,0,32,16,PAL.b1);rc(c,2,2,28,12,PAL.b2);rc(c,4,4,24,8,PAL.b1);for(let x=8;x<26;x+=6)el(c,x,8,2,2,PAL.m2);for(let x=0;x<32;x+=2){px(c,x,0,PAL.m2);px(c,x,15,PAL.m2)}},{outline:false,anchor:"tl",desc:"karpet kecil biru"});
-def("interior","table_int",32,16,(m)=>{const c=m.c;rc(c,2,3,28,8,PAL.k3);rc(c,2,3,28,2,PAL.k4);rc(c,2,10,28,2,PAL.k1);rc(c,4,12,3,3,PAL.k1);rc(c,25,12,3,3,PAL.k1);rc(c,10,2,12,6,PAL.m2);rc(c,10,2,12,1,PAL.m3)},{desc:"meja dalam ruangan + taplak"});
-def("interior","chair",16,16,(m)=>{const c=m.c;rc(c,4,1,8,7,PAL.k2);rc(c,4,1,8,1,PAL.k4);rc(c,3,8,10,4,PAL.k3);rc(c,3,8,10,1,PAL.k4);rc(c,4,12,2,3,PAL.k1);rc(c,10,12,2,3,PAL.k1)},{desc:"kursi"});
-def("interior","stool",16,16,(m)=>{const c=m.c;el(c,8,8,5,2.6,PAL.k4);rc(c,3,8,10,2,PAL.k3);rc(c,4,10,2,5,PAL.k1);rc(c,10,10,2,5,PAL.k1)},{desc:"bangku bulat (bar)"});
-def("interior","bed",16,32,(m)=>{const c=m.c;rc(c,1,1,14,30,PAL.k2);rc(c,1,1,14,3,PAL.k1);rc(c,2,4,12,26,PAL.m2);rc(c,2,4,12,12,PAL.wht);rc(c,3,6,10,5,PAL.m1);rc(c,2,16,12,14,PAL.blu);rc(c,2,16,12,2,PAL.b3);rc(c,2,26,12,2,PAL.b1);rc(c,0,28,2,4,PAL.k1);rc(c,14,28,2,4,PAL.k1)},{desc:"tempat tidur penginapan"});
-const shelf=(c,cols)=>{rc(c,0,0,32,24,PAL.k1);rc(c,1,1,30,22,PAL.k0);for(const y of[8,16]){rc(c,1,y,30,2,PAL.k3);rc(c,1,y,30,1,PAL.k4)}rc(c,0,22,32,2,PAL.k2);cols(c)};
-def("interior","shelf_goods",32,24,(m)=>shelf(m.c,c=>{for(let i=0;i<6;i++){rc(c,3+i*5,5,4,3,[PAL.red,PAL.yel,PAL.grn,PAL.blu,PAL.or,PAL.pk][i]);rc(c,3+i*5,13,4,3,[PAL.m2,PAL.t2,PAL.red,PAL.pur,PAL.grn,PAL.b3][i])}for(let i=0;i<4;i++)el(c,5+i*7,20,2.6,2,PAL.m1)}),{desc:"rak barang dagangan (General Shop)"});
-def("interior","shelf_books",32,24,(m)=>shelf(m.c,c=>{for(const y of[2,10,18]){let x=3;for(let i=0;i<8;i++){const w=2+(i%3);rc(c,x,y+(i%2),w,6-(i%2),[PAL.r2,PAL.b2,PAL.l2,PAL.t2,PAL.pur,PAL.k4][(i+y)%6]);x+=w+1}}}),{desc:"rak buku (Hero Hall / Town Hall)"});
-def("interior","shelf_potions",32,24,(m)=>shelf(m.c,c=>{for(const y of[3,11,19])for(let i=0;i<6;i++){const col=[PAL.red,PAL.b3,PAL.grn,PAL.pur,PAL.yel,PAL.pk][(i+y)%6];rc(c,3+i*5,y+2,3,3,col);rc(c,4+i*5,y,1,2,PAL.w3)}}),{desc:"rak ramuan"});
-def("interior","counter",32,16,(m)=>{const c=m.c;rc(c,0,2,32,5,PAL.m2);rc(c,0,2,32,1,PAL.m3);rc(c,0,7,32,8,PAL.k2);rc(c,0,7,32,1,PAL.k4);for(let x=2;x<30;x+=8)rc(c,x,9,6,5,PAL.k1);el(c,8,2,2.2,1.4,PAL.gold);rc(c,22,0,4,3,PAL.m1);rc(c,23,1,2,1,PAL.red)},{desc:"meja kasir toko"});
-def("interior","bar_counter",48,16,(m)=>{const c=m.c;rc(c,0,2,48,5,PAL.k4);rc(c,0,2,48,1,PAL.t3);rc(c,0,7,48,8,PAL.k1);rc(c,0,7,48,1,PAL.k3);for(let x=2;x<46;x+=8)rc(c,x,9,6,5,PAL.k2);for(const x of[6,16,34]){rc(c,x,-0,3,3,PAL.t3);rc(c,x,0,3,1,PAL.wht)}rc(c,26,0,2,4,PAL.e2);rc(c,25,0,4,1,PAL.e3)},{desc:"meja bar tavern (mug + keran)"});
-def("interior","fireplace",32,32,(m,k)=>{const c=m.c;rc(c,0,6,32,26,PAL.s2);rc(c,0,6,32,3,PAL.s3);rc(c,2,0,28,7,PAL.s1);for(let y=12;y<32;y+=5)rc(c,0,y,32,1,PAL.s1);rc(c,6,12,20,20,PAL.dk);el(c,16,12,10,4,PAL.dk);ln(c,9,30,23,28,PAL.k1);ln(c,23,30,9,28,PAL.k2);tri(c,16,16-k,9,29,23,29,PAL.or);tri(c,16,20-k,12,29,20,29,PAL.t2);tri(c,16,23,14,29,18,29,PAL.t3);px(c,11,19+k,PAL.t3);px(c,21,18,PAL.or)},{frames:2,fps:4,desc:"perapian batu menyala (tavern)"});
-def("interior","cauldron",16,16,(m,k)=>{const c=m.c;el(c,8,10,7,5,PAL.dk2);rc(c,2,6,12,6,PAL.dk2);el(c,8,6,6,2.4,PAL.grn);px(c,5+k*3,5,PAL.l3);px(c,10-k*2,6,PAL.m3);rc(c,2,13,2,2,PAL.dk);rc(c,12,13,2,2,PAL.dk);px(c,6,9,PAL.e2)},{frames:2,fps:3,desc:"kuali ramuan (frame 2: gelembung)"});
-def("interior","weapon_rack",16,24,(m)=>{const c=m.c;rc(c,1,4,14,16,PAL.k1);rc(c,2,5,12,14,PAL.k0);rc(c,1,4,14,2,PAL.k3);rc(c,3,2,1,17,PAL.e3);rc(c,3,1,1,2,PAL.e2);rc(c,7,6,2,12,PAL.e2);rc(c,6,16,4,2,PAL.k2);rc(c,12,3,1,16,PAL.k3);tri(c,12,0,10,4,14,4,PAL.e3);rc(c,2,20,12,3,PAL.k1)},{desc:"rak senjata (pandai besi)"});
-def("interior","armor_stand",16,24,(m)=>{const c=m.c;rc(c,7,16,2,7,PAL.k1);rc(c,3,22,10,2,PAL.k1);rc(c,4,6,8,10,PAL.e2);rc(c,4,6,8,2,PAL.e3);rc(c,6,8,4,8,PAL.red);el(c,8,3,3.4,3,PAL.e3);rc(c,6,3,4,1,PAL.dk);rc(c,2,7,3,4,PAL.e1);rc(c,11,7,3,4,PAL.e1)},{desc:"patung baju zirah"});
-def("interior","pet_basket",16,16,(m)=>{const c=m.c;el(c,8,11,7,4,PAL.t1);el(c,8,9,6,3,PAL.k3);el(c,8,9,5,2.2,PAL.red);rc(c,3,10,10,1,PAL.t2);rc(c,3,12,10,1,PAL.t2)},{desc:"keranjang tidur pet"});
-def("interior","pet_bowl",16,16,(m)=>{const c=m.c;rc(c,3,9,10,5,PAL.e2);rc(c,3,9,10,1,PAL.e3);el(c,8,9,5,1.6,PAL.d3);px(c,6,8,PAL.d2);px(c,9,8,PAL.d2);rc(c,5,14,6,1,PAL.e1)},{desc:"mangkuk makan pet"});
-def("interior","map_table",32,16,(m)=>{const c=m.c;rc(c,2,3,28,9,PAL.k2);rc(c,2,3,28,1,PAL.k4);rc(c,2,12,28,2,PAL.k1);rc(c,5,4,22,6,PAL.m1);rc(c,5,4,22,1,PAL.m3);ln(c,8,8,14,6,PAL.l1);ln(c,14,6,20,8,PAL.w1);px(c,20,8,PAL.red);px(c,11,6,PAL.red);px(c,24,6,PAL.blu);rc(c,4,13,3,3,PAL.k1);rc(c,25,13,3,3,PAL.k1)},{desc:"meja peta strategi (Hero Hall)"});
-def("interior","banner_wall",16,24,(m)=>{const c=m.c;rc(c,1,0,14,2,PAL.k1);rc(c,2,2,12,17,PAL.blu);tri(c,2,19,14,19,8,23,PAL.blu);rc(c,2,2,12,1,PAL.b3);rc(c,7,5,2,10,PAL.gold);rc(c,4,8,8,2,PAL.gold);rc(c,2,2,1,17,PAL.b1)},{desc:"spanduk dinding (Hero Hall)"});
-def("interior","pillar",16,32,(m)=>{const c=m.c;rc(c,3,0,10,3,PAL.s3);rc(c,5,3,6,24,PAL.s2);rc(c,5,3,2,24,PAL.s3);rc(c,9,3,2,24,PAL.s1);rc(c,3,27,10,5,PAL.s3);rc(c,3,30,10,2,PAL.s1)},{desc:"pilar batu"});
-def("interior","stairs",16,32,(m)=>{const c=m.c;rc(c,0,0,16,32,PAL.s1);for(let y=0;y<32;y+=6){rc(c,1,y,14,5,PAL.s2);rc(c,1,y,14,1,PAL.s3)}},{outline:true,desc:"tangga batu (lantai atas / basement)"});
-def("interior","portal_dais",32,32,(m,k)=>{const c=m.c;el(c,16,22,15,8,PAL.s1);el(c,16,20,15,8,PAL.s2);el(c,16,20,12,6,PAL.s3);el(c,16,20,10,5,PAL.pur);el(c,16,20,7,3.4,PAL.b2);el(c,16,20,4,2,PAL.b3);for(let i=0;i<10;i++){const a=i*TAU/10+k*.6;px(c,R(16+Math.cos(a)*8),R(19+Math.sin(a)*4),i%2?PAL.w3:PAL.pur)}for(const x of[3,28]){rc(c,x-1,10,3,10,PAL.s2);rc(c,x-1,8,3,2,PAL.s3);px(c,x,6+k,PAL.pur)}},{frames:2,fps:3,desc:"altar portal dungeon (interior)"});
-def("interior","door_int",16,24,(m)=>{const c=m.c;rc(c,1,2,14,22,PAL.k1);rc(c,3,4,10,20,PAL.k2);for(let x=4;x<13;x+=3)rc(c,x,4,1,20,PAL.k3);rc(c,10,13,2,2,PAL.gold);rc(c,1,2,14,1,PAL.k3)},{desc:"pintu dalam ruangan / keluar"});
-def("interior","exit_mat",16,8,(m)=>{const c=m.c;rc(c,0,1,16,6,PAL.d1);rc(c,1,2,14,4,PAL.d2);for(let x=2;x<14;x+=3)px(c,x,3,PAL.d0)},{outline:false,anchor:"tl",desc:"keset pintu (titik keluar interior)"});
-def("interior","light_shaft",16,32,(m)=>{const c=m.c;for(let y=0;y<32;y++){c.fillStyle="rgba(255,240,180,"+(0.16-y*0.003).toFixed(3)+")";c.fillRect(Math.floor(y/6),y,14-Math.floor(y/6)*1,1)}},{fx:true,outline:false,anchor:"tl",desc:"berkas cahaya jendela (efek aditif)"});
+/* ================= INTERIOR v3 (revisi: lantai/dinding menyambung, perabot berbayang, detail kecil) ================= */
+def("itile","floor_wood_a",16,16,(m,k,r)=>{const c=m.c,T=[PAL.k3,"#ad7a44","#9f6e3b"];rc(c,0,0,16,16,PAL.k2);
+ for(let row=0;row<4;row++){const y=row*4,j=(row%2)*8+((row*5)%7);let x=0;
+  for(const w of[j%16===0?16:null].filter(Boolean).length?[16]:[(j%16),16-(j%16)]){if(w<=0)continue;const tone=(r()*3)|0;
+   for(let dy=0;dy<3;dy++)for(let dx=0;dx<w-1;dx++){let col=T[tone];if(dy===0)col=PAL.k4;if(dy===2)col=tone===2?PAL.k2:T[2];if(dy===1&&r()<.2)col=PAL.k2;wp(c,x+dx+((row*3)%16)*0,y+dy,col)}
+   x+=w}
+  wp(c,(j+14)%16,y+1,PAL.k1);wp(c,(j+15)%16,y+1,PAL.k1)}
+ for(let row=0;row<4;row++){const x=(row%2)*8+((row*5)%7)+1;wp(c,x,row*4+1,PAL.e3);wp(c,x+4,row*4+2,PAL.k0)}},{seed:201,desc:"lantai papan kayu A v3 (papan bergeser, serat, paku)"});
+def("itile","floor_wood_b",16,16,(m,k,r)=>{const c=m.c,T=[PAL.k2,"#8f5f35","#7a4e2c"];rc(c,0,0,16,16,PAL.k1);
+ for(let p=0;p<4;p++){const X=p*4,sy=(p*6+2)%16,tone=(p+((r()*2)|0))%3;
+  for(let y=0;y<16;y++){wp(c,X,y,PAL.k3);wp(c,X+1,y,T[tone]);wp(c,X+2,y,tone===2?PAL.k1:T[tone]);wp(c,X+3,y,PAL.k0);if(r()<.1)wp(c,X+1+((r()*2)|0),y,PAL.k1)}
+  wp(c,X+1,sy,PAL.k1);wp(c,X+2,sy,PAL.k1);wp(c,X,(sy+1)%16,PAL.k4)}},{seed:203,desc:"lantai papan kayu B v3 (vertikal, tone bervariasi, paku)"});
+def("itile","floor_stone",16,16,(m,k,r)=>{const c=m.c,T=[PAL.s2,GRT.stoneM,"#868491"];rc(c,0,0,16,16,GRT.stoneD);
+ const sl=[[0,0,8,8],[8,0,8,8],[0,8,8,8],[8,8,8,8]];
+ for(const[x,y,w,h]of sl){const tone=(r()*3)|0;for(let dy=1;dy<h;dy++)for(let dx=1;dx<w;dx++){let col=T[tone];if(dy===1||dx===1)col=PAL.s3;if(dy===h-1||dx===w-1)col=PAL.s1;if(dy>1&&dx>1&&dy<h-1&&dx<w-1&&r()<.13)col=r()<.5?PAL.s3:PAL.s1;wp(c,x+dx,y+dy,col)}}
+ wp(c,3,12,PAL.s1);wp(c,4,13,PAL.s1);wp(c,5,13,PAL.s1);wp(c,11,14,PAL.s3);wp(c,6,5,PAL.s1)},{seed:207,desc:"lantai batu v3 (lempeng bevel, tone bervariasi, retak, lumut)"});
+def("itile","wall_int_plaster",16,16,(m,k,r)=>{const c=m.c;rc(c,0,0,16,16,PAL.m2);
+ for(let i=0;i<6;i++)wp(c,(r()*16)|0,3+((r()*7)|0),PAL.m1);for(let i=0;i<3;i++)wp(c,(r()*16)|0,3+((r()*7)|0),PAL.m3);
+ rc(c,0,0,16,1,PAL.k3);rc(c,0,1,16,1,PAL.k2);rc(c,0,2,16,1,PAL.k1);rc(c,0,3,16,1,"#bfae8e");                          /* cornice + bayangan di bawahnya */
+ rc(c,0,10,16,1,PAL.k4);rc(c,0,11,16,1,PAL.k3);rc(c,0,12,16,3,PAL.k2);rc(c,0,15,16,1,PAL.k0);                       /* chair rail + panel */
+ for(const x of[0,8]){rc(c,x,12,1,3,PAL.k1);rc(c,x+1,12,6,1,PAL.k3);rc(c,x+7,12,1,3,PAL.k3);rc(c,x+1,14,6,1,PAL.k1)}
+ for(let i=0;i<3;i++)wp(c,(r()*16)|0,13,PAL.k3)},{desc:"dinding dalam plester v3 (cornice, rel kursi, panel kayu)"});
+def("itile","wall_int_wood",16,16,(m,k,r)=>{const c=m.c;rc(c,0,0,16,16,PAL.k2);
+ for(let p=0;p<4;p++){const X=p*4,tone=p%2?PAL.k3:"#945f33";for(let y=2;y<14;y++){wp(c,X,y,PAL.k4);wp(c,X+1,y,tone);wp(c,X+2,y,tone);wp(c,X+3,y,PAL.k1);if(r()<.2)wp(c,X+1+((r()*2)|0),y,PAL.k2)}wp(c,X+1,(p*5+4)%12+2,PAL.k1)}
+ rc(c,0,0,16,1,PAL.k3);rc(c,0,1,16,1,PAL.k1);rc(c,0,2,16,1,PAL.k0);rc(c,0,14,16,1,PAL.k0);rc(c,0,15,16,1,PAL.k1);rc(c,0,13,16,1,PAL.k1)},{desc:"dinding dalam papan v3 (tone bervariasi, balok atas & plint)"});
+def("itile","wall_int_beam",16,16,(m,k,r)=>{const c=m.c,T=[PAL.s1,"#7b7987",PAL.s2];rc(c,0,0,16,16,GRT.stoneD);
+ const rows=[[8,8],[4,8,4],[8,8]];rows.forEach((row,j)=>{let x=0;const y=4+j*4;for(const w of row){const tone=(r()*3)|0;for(let dy=0;dy<3;dy++)for(let dx=0;dx<w-1;dx++){let col=T[tone];if(dy===0)col=PAL.s2;if(dy===2)col=GRT.stoneD;if(dy===1&&r()<.15)col=PAL.s3;wp(c,x+dx,y+dy,col)}x+=w}});
+ rc(c,0,0,16,4,PAL.k1);rc(c,0,0,16,1,PAL.k3);rc(c,0,1,16,1,PAL.k2);rc(c,0,3,16,1,PAL.k0);for(const x of[3,12]){px(c,x,2,PAL.e3)}
+ for(let x=0;x<16;x++)wp(c,x,4,"#3e3c47")},{desc:"tepi dinding / balok v3 (balok kayu di atas pasangan batu, bayangan)"});
+/* ----- PERABOT ----- */
+def("interior","rug_large",48,32,(m,k,r)=>{const c=m.c;rc(c,0,0,48,32,PAL.r1);rc(c,2,2,44,28,PAL.gold2);rc(c,3,3,42,26,PAL.r1);rc(c,5,5,38,22,PAL.red);rc(c,6,6,36,20,PAL.r2);
+ for(let x=7;x<41;x+=4){px(c,x,6,PAL.r3);px(c,x+1,6,PAL.r3);px(c,x,25,PAL.r1);px(c,x+1,25,PAL.r1)}rc(c,6,6,1,20,PAL.r3);
+ rc(c,9,9,30,14,PAL.r1);rc(c,10,10,28,12,"#7a2427");
+ for(let x=14;x<=34;x+=10){const cx=x;el(c,cx,16,4.5,4.5,PAL.gold2);el(c,cx,16,3.5,3.5,PAL.gold);el(c,cx,16,2,2,PAL.r1);px(c,cx,16,PAL.gold);px(c,cx-1,15,GRT.gold3);
+  for(const[dx,dy]of[[0,-6],[0,6]])px(c,cx+dx,16+dy,PAL.gold)}
+ for(const[x,y]of[[12,12],[36,12],[12,20],[36,20],[24,12],[24,20]]){px(c,x,y,PAL.gold);px(c,x+1,y,PAL.gold2)}
+ for(const[x,y]of[[4,4],[43,4],[4,27],[43,27]]){rc(c,x-1,y-1,3,3,PAL.gold);px(c,x,y,PAL.r1)}
+ for(let x=0;x<48;x+=2){px(c,x,0,PAL.gold);px(c,x,31,PAL.gold2);if(x%4===0){px(c,x,1,PAL.gold2);px(c,x,30,PAL.gold)}}
+ for(let y=0;y<32;y+=2){px(c,0,y,PAL.gold);px(c,47,y,PAL.gold2)}},{outline:false,anchor:"tl",desc:"karpet besar v3 (bingkai emas, medali, pola sudut, rumbai)"});
+def("interior","rug_small",32,16,(m)=>{const c=m.c;rc(c,0,0,32,16,"#25314b");rc(c,1,1,30,14,PAL.b2);rc(c,2,2,28,12,PAL.b1);rc(c,3,3,26,10,"#3a5278");
+ rc(c,1,1,30,1,PAL.b3);for(let x=6;x<27;x+=6){rc(c,x-2,8,5,1,PAL.m2);rc(c,x,6,1,5,PAL.m2);rc(c,x-1,7,3,3,PAL.m2);px(c,x,8,PAL.b2)}
+ for(let x=4;x<29;x+=4){px(c,x,4,PAL.m1);px(c,x,12,PAL.m1)}
+ for(let x=0;x<32;x+=2){px(c,x,0,PAL.m2);px(c,x,15,PAL.m1)}},{outline:false,anchor:"tl",desc:"karpet kecil v3 (bingkai bertingkat, motif belah ketupat, rumbai)"});
+def("interior","table_int",32,16,(m)=>{const c=m.c;rc(c,2,3,28,8,PAL.k3);rc(c,2,3,28,2,PAL.k4);rc(c,3,5,26,1,"#b8844d");rc(c,2,10,28,2,PAL.k1);rc(c,2,10,28,1,PAL.k2);
+ for(const x of[7,13,19,24])px(c,x,7,PAL.k2);rc(c,4,12,3,3,PAL.k1);rc(c,4,12,1,3,PAL.k2);rc(c,25,12,3,3,PAL.k1);rc(c,25,12,1,3,PAL.k2);rc(c,4,14,3,1,PAL.k0);rc(c,25,14,3,1,PAL.k0);
+ rc(c,10,2,12,6,PAL.m2);rc(c,10,2,12,1,PAL.m3);rc(c,10,7,12,1,PAL.m1);for(let x=10;x<22;x+=2)px(c,x,8,PAL.red);
+ el(c,14,4.5,2.4,1.2,PAL.m3);el(c,14,4.5,1.4,.7,PAL.m1);rc(c,18,2,2,3,PAL.e3);rc(c,18,2,2,1,PAL.m3);px(c,18,1,PAL.yel);px(c,18,0,PAL.or)},{desc:"meja dalam ruangan v3 (papan berserat, taplak berumbai, piring & lilin kecil)"});
+def("interior","chair",16,16,(m)=>{const c=m.c;rc(c,4,1,8,8,PAL.k2);rc(c,4,1,8,1,PAL.k4);rc(c,4,1,1,8,PAL.k3);rc(c,11,1,1,8,PAL.k1);for(const x of[6,9])rc(c,x,2,1,5,PAL.k1);rc(c,5,2,6,1,PAL.k3);
+ rc(c,3,9,10,4,PAL.k3);rc(c,3,9,10,1,PAL.k4);rc(c,3,12,10,1,PAL.k1);rc(c,4,10,8,2,"#b8523f");rc(c,4,10,8,1,PAL.r3);rc(c,4,11,8,1,PAL.r1);
+ rc(c,4,13,2,2,PAL.k1);rc(c,10,13,2,2,PAL.k1);px(c,4,13,PAL.k2);px(c,10,13,PAL.k2);rc(c,4,15,2,1,PAL.k0);rc(c,10,15,2,1,PAL.k0)},{desc:"kursi v3 (sandaran berjeruji, bantalan merah, kaki)"});
+def("interior","stool",16,16,(m)=>{const c=m.c;el(c,8,8,5,2.8,PAL.k3);el(c,8,7.5,4.4,2.2,PAL.k4);el(c,8,8,2,1,PAL.k3);rc(c,3,8,10,2,PAL.k2);rc(c,3,9,10,1,PAL.k1);
+ rc(c,4,10,2,5,PAL.k1);rc(c,4,10,1,5,PAL.k2);rc(c,10,10,2,5,PAL.k1);rc(c,7,12,3,1,PAL.k2);rc(c,4,15,2,1,PAL.k0);rc(c,10,15,2,1,PAL.k0)},{desc:"bangku bulat v3 (dudukan bundar berserat, palang kaki)"});
+def("interior","bed",16,32,(m)=>{const c=m.c;rc(c,1,1,14,30,PAL.k2);rc(c,1,1,14,4,PAL.k1);rc(c,1,1,14,1,PAL.k3);rc(c,2,2,12,1,PAL.k2);for(const x of[3,7,11])px(c,x,3,PAL.k0);
+ rc(c,2,5,12,25,PAL.m2);rc(c,2,5,12,11,PAL.wht);el(c,8,10,5,3.4,PAL.m3);el(c,8,11,5,2.6,PAL.m1);el(c,8,10,4,2.4,PAL.wht);rc(c,5,9,3,1,PAL.m1);
+ rc(c,2,16,12,14,PAL.blu);rc(c,2,16,12,3,PAL.b3);rc(c,2,19,12,1,PAL.blu);rc(c,2,24,12,1,PAL.b2);rc(c,2,27,12,3,PAL.b2);rc(c,2,29,12,1,PAL.b1);rc(c,13,17,1,12,PAL.b1);
+ for(let x=3;x<13;x+=3)px(c,x,22,PAL.b3);rc(c,0,28,3,4,PAL.k1);rc(c,13,28,3,4,PAL.k1);px(c,1,28,PAL.k3);px(c,14,28,PAL.k2);rc(c,0,0,2,3,PAL.k1);rc(c,14,0,2,3,PAL.k1)},{desc:"tempat tidur v3 (bantal, selimut berlipat, papan kepala berukir)"});
+const shelfV=(c,body)=>{rc(c,0,0,32,24,PAL.k1);rc(c,0,0,32,1,PAL.k3);rc(c,0,0,1,24,PAL.k2);rc(c,1,1,30,21,PAL.k0);rc(c,1,1,30,2,"#24130a");
+ for(const y of[8,16]){rc(c,1,y,30,2,PAL.k3);rc(c,1,y,30,1,PAL.k4);rc(c,1,y+2,30,1,"#24130a")}rc(c,0,22,32,2,PAL.k2);rc(c,0,22,32,1,PAL.k3);rc(c,0,23,32,1,PAL.k0);body(c)};
+def("interior","shelf_goods",32,24,(m)=>shelfV(m.c,c=>{const A=[PAL.red,PAL.yel,PAL.grn,PAL.blu,PAL.or,PAL.pk],B=[PAL.m2,PAL.t2,PAL.red,PAL.pur,PAL.grn,PAL.b3];
+ for(let i=0;i<6;i++){const x=3+i*5-(i>2?1:0);rc(c,x,5,4,3,A[i]);rc(c,x,5,4,1,PAL.m3);rc(c,x+3,5,1,3,PAL.k1);rc(c,x,13,4,3,B[i]);rc(c,x,13,4,1,PAL.m3);rc(c,x+3,13,1,3,PAL.k1)}
+ for(let i=0;i<4;i++){const x=5+i*7;el(c,x,20,2.8,2,PAL.m1);el(c,x-.4,19.6,2.2,1.5,PAL.m2);px(c,x-1,19,PAL.m3);rc(c,x-2,21,5,1,PAL.k2)}}),{desc:"rak barang v3 (kotak berpita, karung kecil, bayangan antar-rak)"});
+def("interior","shelf_books",32,24,(m)=>shelfV(m.c,c=>{const C=[PAL.r2,PAL.b2,PAL.l2,PAL.t2,PAL.pur,PAL.k4],D=[PAL.r1,PAL.b1,PAL.l1,PAL.t1,"#5a3a90",PAL.k2];
+ for(const y of[2,10,18]){let x=2;for(let i=0;i<8;i++){const w=2+(i%3),h=6-(i%2),yy=y+(i%2),ci=(i+y)%6;if(x+w>30)break;rc(c,x,yy,w,h,C[ci]);rc(c,x+w-1,yy,1,h,D[ci]);rc(c,x,yy,w,1,PAL.m3);px(c,x,yy+1,PAL.m3);rc(c,x,yy+2,w,1,D[ci]);px(c,x+((i%2)?0:1),yy+4,PAL.gold);x+=w+(i===4?3:0)+(x>13&&x<17?3:1)}}}),{desc:"rak buku v3 (punggung buku berpita emas, tinggi beragam)"});
+def("interior","shelf_potions",32,24,(m)=>shelfV(m.c,c=>{const CL=[PAL.red,PAL.b3,PAL.grn,PAL.pur,PAL.yel,PAL.pk];
+ for(const y of[3,11,19])for(let i=0;i<6;i++){const col=CL[(i+y)%6],x=3+i*5-(i>2?1:0);rc(c,x,y+2,3,3,col);px(c,x,y+2,PAL.m3);rc(c,x+2,y+3,1,2,PAL.dk2);rc(c,x+1,y+1,1,1,PAL.m1);px(c,x+1,y,PAL.k4);px(c,x,y+3,PAL.w3)}}),{desc:"rak ramuan v3 (botol bersumbat, kilau kaca)"});
+def("interior","counter",32,16,(m)=>{const c=m.c;rc(c,0,2,32,5,PAL.m2);rc(c,0,2,32,1,PAL.m3);rc(c,0,6,32,1,PAL.m1);rc(c,0,7,32,8,PAL.k2);rc(c,0,7,32,1,PAL.k4);rc(c,0,14,32,1,PAL.k1);rc(c,0,15,32,1,PAL.k0);
+ for(let x=2;x<30;x+=8){rc(c,x,9,6,5,PAL.k1);rc(c,x+1,10,4,3,PAL.k2);rc(c,x+1,10,4,1,PAL.k3);px(c,x+3,12,PAL.gold)}
+ el(c,6,2.4,2.4,1.5,PAL.gold);el(c,10,2.6,1.8,1.1,PAL.gold2);px(c,5,2,GRT.gold3);rc(c,17,1,5,3,PAL.m1);rc(c,18,0,3,1,PAL.k2);rc(c,22,0,4,3,PAL.e1);rc(c,22,0,4,1,PAL.e3);rc(c,23,1,2,1,PAL.red);px(c,24,2,PAL.t3)},{desc:"meja kasir v3 (laci berpegangan, koin, timbangan, mesin hitung)"});
+def("interior","bar_counter",48,16,(m)=>{const c=m.c;rc(c,0,2,48,5,PAL.k4);rc(c,0,2,48,1,PAL.t3);rc(c,0,6,48,1,PAL.k3);rc(c,0,7,48,8,PAL.k1);rc(c,0,7,48,1,PAL.k3);rc(c,0,14,48,1,PAL.k0);
+ for(let x=2;x<46;x+=8){rc(c,x,9,6,5,PAL.k2);rc(c,x+1,10,4,3,PAL.k1);rc(c,x+1,10,4,1,PAL.k3)}for(let x=5;x<46;x+=8)px(c,x,13,PAL.e3);
+ for(const x of[6,16,34]){rc(c,x,0,3,3,PAL.t3);rc(c,x,0,3,1,PAL.wht);rc(c,x+3,1,1,2,PAL.t1);px(c,x,2,PAL.t1)}
+ rc(c,26,0,2,4,PAL.e2);rc(c,25,0,4,1,PAL.e3);rc(c,24,3,6,1,PAL.e1);rc(c,41,0,5,3,PAL.m1);rc(c,42,0,3,1,PAL.m3);px(c,43,1,PAL.red)},{desc:"meja bar v3 (mug berbusa, keran besi, panel berpaku)"});
+def("interior","fireplace",32,32,(m,k,r)=>{const c=m.c;rc(c,0,6,32,26,PAL.s2);rc(c,0,6,32,3,PAL.s3);rc(c,0,6,32,1,PAL.c4);rc(c,2,0,28,7,PAL.s1);rc(c,2,0,28,1,PAL.s3);rc(c,2,5,28,2,PAL.s2);
+ for(let y=10;y<32;y+=5){rc(c,0,y,32,1,PAL.s1);for(let x=(y/5%2)*4;x<32;x+=8)rc(c,x,y+1,1,4,PAL.s1)}
+ for(let i=0;i<14;i++)px(c,1+((hv(i,5,9)*30)|0),10+((hv(i,6,9)*21)|0),i%2?PAL.s3:PAL.s1);
+ rc(c,5,11,22,21,PAL.s1);rc(c,6,12,20,20,PAL.bk1);el(c,16,12.5,10,4.2,PAL.bk1);rc(c,6,12,20,3,PAL.bk2);rc(c,7,16,2,16,PAL.bk2);rc(c,23,16,2,16,PAL.bk2);
+ rc(c,6,30,20,2,PAL.s3);rc(c,6,30,20,1,PAL.c4);
+ el(c,16,29,8,2,PAL.r1);ln(c,8,30,24,27,PAL.k0);ln(c,8,29,24,26,PAL.k1);ln(c,24,30,8,27,PAL.k0);ln(c,24,29,8,26,PAL.k2);px(c,11,28,PAL.red);px(c,20,28,PAL.red);
+ const fl=[[16,-k,4.2,PAL.r2],[16,-k,3.4,PAL.or],[16,-k+2,2.4,PAL.t2],[16,-k+4,1.4,PAL.t3]];
+ tri(c,16,15-k,9,28,23,28,PAL.r2);tri(c,16,17-k,10,28,22,28,PAL.or);tri(c,16,20-k,12,28,20,28,PAL.t2);tri(c,16,23-k,14,28,18,28,PAL.t3);tri(c,16,26,15,28,17,28,PAL.m3);
+ tri(c,10,22+k,8,28,13,28,PAL.or);tri(c,22,23-k,19,28,24,28,PAL.or);void fl;
+ px(c,11,18+k,PAL.t3);px(c,21,17-k,PAL.or);px(c,14,13+k*2,PAL.t3);px(c,19,14,PAL.yel)},{frames:2,fps:4,desc:"perapian v3 (bata, lengkung berjelaga, kayu bakar, api 5 lapis; 2 frame)"});
+def("interior","cauldron",16,16,(m,k)=>{const c=m.c;el(c,8,10,7,5,PAL.dk2);rc(c,2,6,12,6,PAL.dk2);el(c,8,10,6.4,4.4,PAL.dk);rc(c,2,6,12,5,PAL.dk2);rc(c,2,6,2,6,PAL.e1);rc(c,4,9,1,3,PAL.e1);
+ rc(c,1,5,14,2,PAL.e1);rc(c,1,5,14,1,PAL.e2);el(c,8,6,6,2.4,"#1d6b34");el(c,8,6,5,1.9,PAL.grn);el(c,8,5.6,3.6,1.2,"#8ef09b");
+ if(k){px(c,5,5,PAL.m3);px(c,9,6,PAL.l3);px(c,11,5,PAL.m3);px(c,7,4,PAL.l3);px(c,8,3,PAL.m1)}else{px(c,6,6,PAL.m3);px(c,10,5,PAL.l3);px(c,8,6,PAL.m3);px(c,10,3,PAL.l3);px(c,11,2,PAL.m1)}
+ rc(c,2,13,3,2,PAL.dk);rc(c,11,13,3,2,PAL.dk);rc(c,6,14,4,1,PAL.r1);px(c,7,14,PAL.or);px(c,9,14,PAL.t2);px(c,4,9,PAL.e3)},{frames:2,fps:3,desc:"kuali ramuan v3 (besi bertepi, cairan berkilau, gelembung beranimasi, bara di bawah)"});
+def("interior","weapon_rack",16,24,(m)=>{const c=m.c;rc(c,1,4,14,17,PAL.k1);rc(c,2,5,12,15,PAL.k0);rc(c,1,4,14,2,PAL.k3);rc(c,1,4,14,1,PAL.k4);rc(c,1,4,1,17,PAL.k2);
+ rc(c,3,1,2,17,PAL.e3);rc(c,3,1,1,17,PAL.m3);rc(c,3,0,2,1,PAL.e2);rc(c,2,17,4,1,PAL.gold2);rc(c,3,18,2,2,PAL.k2);
+ rc(c,7,5,2,13,PAL.k2);rc(c,7,5,1,13,PAL.k3);tri(c,5,5,11,5,8,0,PAL.e3);rc(c,6,6,5,4,PAL.e2);rc(c,6,6,5,1,PAL.e3);px(c,6,9,PAL.e1);
+ rc(c,12,3,1,16,PAL.k3);tri(c,12,0,10,4,14,4,PAL.e3);px(c,12,1,PAL.m3);rc(c,11,18,3,1,PAL.red);rc(c,2,20,12,3,PAL.k1);rc(c,2,20,12,1,PAL.k3);rc(c,2,22,12,1,PAL.k0)},{desc:"rak senjata v3 (pedang, kapak, tombak, panel kayu bertepi)"});
+def("interior","armor_stand",16,24,(m)=>{const c=m.c;rc(c,7,16,2,7,PAL.k1);rc(c,7,16,1,7,PAL.k2);rc(c,3,22,10,2,PAL.k1);rc(c,3,22,10,1,PAL.k3);
+ rc(c,4,6,8,10,PAL.e2);rc(c,4,6,8,2,PAL.e3);rc(c,4,6,1,10,PAL.e3);rc(c,11,7,1,9,PAL.e1);rc(c,6,8,4,8,PAL.red);rc(c,6,8,1,8,PAL.r3);rc(c,9,9,1,7,PAL.r1);rc(c,7,12,2,1,PAL.gold);rc(c,4,14,8,1,PAL.e1);
+ el(c,8,3.2,3.6,3.2,PAL.e3);rc(c,5,2,6,2,PAL.e2);rc(c,5,4,6,1,PAL.dk);rc(c,7,0,2,2,PAL.red);px(c,6,1,PAL.m3);rc(c,2,6,3,5,PAL.e1);rc(c,2,6,3,1,PAL.e3);rc(c,11,6,3,5,PAL.e1);rc(c,11,6,3,1,PAL.e3);px(c,3,7,PAL.m3)},{desc:"patung zirah v3 (helm berjambul, jubah merah, pauldron, penyangga)"});
+def("interior","pet_basket",16,16,(m,k,r)=>{const c=m.c;el(c,8,11,7,4,PAL.t1);el(c,8,10.6,6.6,3.6,PAL.t2);el(c,8,9,6,3,PAL.k3);el(c,8,9,5.2,2.4,PAL.red);el(c,8,8.6,4,1.6,PAL.r3);
+ rc(c,3,10,10,1,PAL.t3);rc(c,3,12,10,1,PAL.t1);for(let x=3;x<13;x+=2){px(c,x,11,PAL.t3);px(c,x+1,12,PAL.t2)}px(c,6,8,PAL.m3);px(c,10,9,PAL.m3);rc(c,5,8,2,1,PAL.m2);rc(c,9,13,3,1,PAL.k1);rc(c,11,6,3,2,PAL.m2);px(c,13,6,PAL.m1);px(c,11,7,PAL.m1)},{desc:"keranjang pet v3 (anyaman rotan, bantal, tulang mainan)"});
+def("interior","pet_bowl",16,16,(m)=>{const c=m.c;rc(c,3,9,10,5,PAL.e2);rc(c,3,9,10,1,PAL.e3);rc(c,3,13,10,1,PAL.e1);rc(c,3,9,1,5,PAL.e3);rc(c,12,9,1,5,PAL.e1);rc(c,4,14,8,1,PAL.e1);
+ el(c,8,9,5,1.8,PAL.d2);for(const[x,y]of[[5,8],[7,7],[9,8],[11,8],[8,9],[6,9]]){px(c,x,y,y===7?PAL.d3:PAL.d1)}rc(c,7,11,2,1,PAL.red);px(c,6,12,PAL.e3);px(c,9,12,PAL.e3);rc(c,6,12,1,1,PAL.red);px(c,9,12,PAL.red)},{desc:"mangkuk pet v3 (logam bertepi, makanan, aksen nama)"});
+def("interior","map_table",32,16,(m)=>{const c=m.c;rc(c,2,3,28,9,PAL.k2);rc(c,2,3,28,1,PAL.k4);rc(c,2,11,28,2,PAL.k1);rc(c,2,3,1,9,PAL.k3);rc(c,4,12,3,3,PAL.k1);rc(c,25,12,3,3,PAL.k1);rc(c,4,14,3,1,PAL.k0);rc(c,25,14,3,1,PAL.k0);
+ rc(c,5,4,22,6,PAL.m1);rc(c,5,4,22,1,PAL.m3);rc(c,5,9,22,1,"#b8a784");for(let x=6;x<26;x+=5)px(c,x,5,"#c9b88f");
+ ln(c,8,8,14,6,PAL.l1);ln(c,14,6,20,8,PAL.w1);ln(c,9,8,15,6,PAL.l2);ln(c,20,8,24,6,PAL.w1);px(c,20,8,PAL.red);px(c,11,6,PAL.red);px(c,24,6,PAL.blu);px(c,16,5,PAL.red);
+ el(c,24,7,1.6,1.6,PAL.gold);px(c,24,6,PAL.gold2);px(c,24,7,PAL.k0);rc(c,6,9,3,1,PAL.k1)},{desc:"meja peta v3 (peta berwarna, kompas emas, penanda)"});
+def("interior","banner_wall",16,24,(m)=>{const c=m.c;rc(c,0,0,16,2,PAL.k1);rc(c,0,0,16,1,PAL.k3);px(c,0,1,PAL.gold);px(c,15,1,PAL.gold);rc(c,2,2,12,17,PAL.blu);tri(c,2,19,14,19,8,23,PAL.blu);rc(c,2,2,12,1,PAL.b3);rc(c,2,2,1,17,PAL.b3);rc(c,13,3,1,16,PAL.b1);tri(c,12,19,13,19,8,22,PAL.b1);
+ rc(c,3,3,10,1,PAL.gold);rc(c,3,3,1,15,PAL.gold2);rc(c,12,3,1,15,PAL.gold2);tri(c,3,18,12,18,8,21,PAL.gold2);tri(c,4,18,11,18,8,20,PAL.blu);
+ rc(c,7,5,2,10,PAL.gold);rc(c,4,8,8,2,PAL.gold);rc(c,7,5,1,10,GRT.gold3);rc(c,4,8,8,1,GRT.gold3);rc(c,7,14,2,1,PAL.gold2);for(let x=3;x<13;x+=2)px(c,x,22-Math.abs(8-x)/2|0,PAL.gold)},{desc:"spanduk dinding v3 (bingkai emas, salib bersinar, ujung runcing)"});
+def("interior","pillar",16,32,(m)=>{const c=m.c;rc(c,3,0,10,4,PAL.s3);rc(c,3,0,10,1,PAL.c4);rc(c,4,4,8,2,PAL.s2);rc(c,3,3,10,1,PAL.s1);
+ rc(c,5,6,6,21,PAL.s2);rc(c,5,6,2,21,PAL.s3);rc(c,6,6,1,21,PAL.c4);rc(c,9,6,2,21,PAL.s1);rc(c,10,6,1,21,GRT.stoneD);rc(c,8,6,1,21,"#7a7886");
+ for(const y of[11,17,23]){rc(c,5,y,6,1,PAL.s1)}px(c,6,13,PAL.s1);px(c,9,20,PAL.s3);
+ rc(c,4,26,8,2,PAL.s2);rc(c,4,26,8,1,PAL.s3);rc(c,3,28,10,4,PAL.s3);rc(c,3,28,10,1,PAL.c4);rc(c,3,31,10,1,PAL.s1);rc(c,11,28,2,4,PAL.s2)},{desc:"pilar batu v3 (kolom beralur, kapital & alas bertingkat, bayangan kanan)"});
+def("interior","stairs",16,32,(m,k,r)=>{const c=m.c;rc(c,0,0,16,32,GRT.stoneD);
+ for(let y=0;y<32;y+=6){rc(c,1,y,14,3,PAL.s3);rc(c,1,y,14,1,PAL.c4);rc(c,1,y+3,14,3,PAL.s1);rc(c,1,y+3,14,1,PAL.s2);rc(c,1,y+5,14,1,GRT.stoneD);px(c,3+((y*3)%9),y+1,PAL.s2);px(c,9+((y*5)%4),y+4,PAL.s2)}
+ rc(c,0,0,2,32,PAL.s2);rc(c,0,0,1,32,PAL.s3);rc(c,14,0,2,32,PAL.s1);rc(c,15,0,1,32,GRT.stoneD)},{outline:true,desc:"tangga batu v3 (pijakan terang, tegakan gelap, dinding sisi)"});
+def("interior","portal_dais",32,32,(m,k)=>{const c=m.c;el(c,16,23,15,8,GRT.stoneD);el(c,16,22,15,8,PAL.s1);el(c,16,20,15,8,PAL.s2);el(c,16,19.4,14,7.4,PAL.s3);el(c,16,20,12,6,PAL.s2);el(c,16,20,11,5.4,PAL.s1);
+ for(let i=0;i<16;i++){const a=i*TAU/16;px(c,R(16+Math.cos(a)*10.6),R(20+Math.sin(a)*5.2),i%2?PAL.pur:"#c8a0ff")}
+ el(c,16,20,9,4.4,"#2a1650");el(c,16,20,8,4,PAL.pur);el(c,16,20,6,3,"#6a3fb8");el(c,16,20,4.4,2.4,PAL.b2);el(c,16,20,2.6,1.5,PAL.b3);el(c,16,20,1.2,.8,PAL.w3);
+ for(let i=0;i<10;i++){const a=i*TAU/10+k*.6;px(c,R(16+Math.cos(a)*7),R(20+Math.sin(a)*3.4),i%2?PAL.w3:PAL.pur)}
+ for(const x of[3,28]){rc(c,x-1,10,3,10,PAL.s2);rc(c,x-1,10,1,10,PAL.s3);rc(c,x+1,10,1,10,PAL.s1);rc(c,x-2,8,5,2,PAL.s3);rc(c,x-1,19,3,2,PAL.s3);el(c,x,5,1.6,2.4,PAL.pur);px(c,x,4+k,PAL.w3);px(c,x,6,"#c8a0ff")}},{frames:2,fps:3,desc:"altar portal v3 (cincin rune, pusaran berlapis, kristal di pilar; 2 frame)"});
+def("interior","door_int",16,24,(m)=>{const c=m.c;rc(c,1,2,14,22,PAL.k1);rc(c,1,2,14,1,PAL.k3);rc(c,1,2,1,22,PAL.k2);rc(c,2,3,12,21,PAL.k0);rc(c,3,4,10,20,PAL.k2);rc(c,3,4,10,1,PAL.k4);rc(c,3,4,1,20,PAL.k3);rc(c,12,4,1,20,PAL.k1);
+ for(const[x,y,w,h]of[[5,6,6,5],[5,13,6,9]]){rc(c,x,y,w,h,PAL.k1);rc(c,x+1,y+1,w-2,h-2,PAL.k3);rc(c,x,y,w,1,PAL.k0);rc(c,x,y,1,h,PAL.k0);rc(c,x+1,y+h-1,w-1,1,PAL.k4);rc(c,x+w-1,y+1,1,h-1,PAL.k4)}
+ ring(c,10,15);rc(c,1,23,14,1,PAL.s2)},{desc:"pintu dalam v3 (kusen, panel timbul, cincin emas)"});
+def("interior","exit_mat",16,8,(m)=>{const c=m.c;rc(c,0,1,16,6,PAL.d0);rc(c,1,2,14,4,PAL.d2);rc(c,1,2,14,1,PAL.d3);rc(c,1,5,14,1,PAL.d1);for(let x=2;x<14;x+=3){px(c,x,3,PAL.d0);px(c,x+1,4,PAL.d0)}for(let x=0;x<16;x+=2){px(c,x,0,PAL.d1);px(c,x+1,7,PAL.d1)}},{outline:false,anchor:"tl",desc:"keset pintu v3 (anyaman sabut, rumbai)"});
+def("interior","light_shaft",16,32,(m)=>{const c=m.c;
+ for(let y=0;y<32;y++){const x0=Math.floor(y/6),w=14-Math.floor(y/6),fade=.2-y*.0035;
+  for(let x=0;x<w;x++){const e=Math.min(x,w-1-x),soft=e===0?.35:e===1?.7:1;let a=fade*soft;
+   if(y<7&&(x===Math.floor(w/2)||x===Math.floor(w/2)-1))a*=.6;if(y>=4&&y<6)a*=.8;if(y>=10&&y<12&&x%2)a*=1.2;
+   m.c.fillStyle="rgba(255,240,180,"+Math.max(a,0).toFixed(3)+")";m.c.fillRect(x0+x,y,1,1)}}
+ for(const[x,y,a]of[[4,9,.5],[8,14,.45],[6,19,.4],[10,12,.35],[5,25,.3]]){m.c.fillStyle="rgba(255,252,220,"+a+")";m.c.fillRect(x,y,1,1)}},{fx:true,outline:false,anchor:"tl",desc:"berkas cahaya v3 (tepi lembut, bayangan kusen jendela, debu bercahaya)"});
+
 
 /* ================= ASET LAMA YANG DIPAKAI ULANG (dari game.assets, tidak diubah) ================= */
 const REUSE={
@@ -1718,7 +2124,7 @@ const onKey=e=>{if(!running)return;const c=e.code;
 let fpsEl=null,zEl=null;
 function setZone(z){ST.zone=z;zEl.textContent=ZN(z);zEl.style.opacity=1;clearTimeout(zoneT);zoneT=setTimeout(()=>{if(zEl)zEl.style.opacity=.55},2200)}
 function loop(now){
- if(!running)return;raf=requestAnimationFrame(loop);
+ if(!running)return;raf=requestAnimationFrame(loop);if(!DGP&&(++DGPk&127)===0)pauseDungeon();
  const dt=Math.min(.05,(now-last)/1000||0);last=now;const t=now/1000;
  const NV=window.__townNav;if(NV&&NV.frame(dt,t))return;   /* PHASE 8: di dalam bangunan, navigasi mengambil alih frame */
  if(RG.step(dt))return;           /* PHASE 60: frame dipakai memuat wilayah baru */
@@ -1731,8 +2137,13 @@ function prebake(done,prog){   /* PHASE 60: hanya wilayah tempat pemain berada (
  RG.apply(RG.at(ST.x,ST.y-2,-1));camUpdate(0,true);const total=Math.max(1,RG.queue.length);
  (function slice(){RG.bake(10);prog(1-RG.queue.length/total);if(RG.queue.length)requestAnimationFrame(slice);else done()})()}
 
+/* OPTIMASI: selama Town Hub terbuka, loop game Dungeon di belakang (menu judul) tidak perlu jalan: overlay kota menutup penuh layar.
+   Loop dijeda + canvas disembunyikan, lalu dipulihkan persis saat kota ditutup. Tidak menyentuh state/save/gameplay. */
+let DGP=null,DGPk=0;
+function pauseDungeon(){try{const g=window.__hcGame;if(DGP||!g||!g.loop||!g.loop.running||g.state!=="title")return;g.loop.stop();DGP=g;const c=document.getElementById("game");if(c){c.dataset.hcvis=c.style.visibility||"";c.style.visibility="hidden"}}catch(e){}}
+function resumeDungeon(){try{const g=DGP;if(!g)return;DGP=null;const c=document.getElementById("game");if(c){c.style.visibility=c.dataset.hcvis||"";delete c.dataset.hcvis}if(!g.loop.running)g.loop.start()}catch(e){}}
 function open(){
- if(running)return;running=true;
+ if(running)return;running=true;pauseDungeon();
  if(!L){L=buildLayout();indexObjs(L);mini=buildMini()}
  mkHud();ov=document.createElement("div");ov.id="town-map";
  cv=document.createElement("canvas");ctx=cv.getContext("2d",{alpha:false});ov.appendChild(cv);
@@ -1750,7 +2161,7 @@ function open(){
  ST.zone=-1;camUpdate(0,true);
  prebake(()=>{ld.remove();last=performance.now();raf=requestAnimationFrame(loop)},p=>{ld.textContent="Memuat kota… "+Math.round(p*100)+"%"})}
 function close(){
- if(!running)return;running=false;cancelAnimationFrame(raf);if(window.__townNav)window.__townNav.reset();
+ if(!running)return;running=false;cancelAnimationFrame(raf);resumeDungeon();if(window.__townNav)window.__townNav.reset();
  window.removeEventListener("resize",resize);window.removeEventListener("keydown",onKey,true);window.removeEventListener("keyup",onKey,true);
  for(const k in keys)keys[k]=false;ptr=null;
  RG.unmount();if(ov){ov.remove();ov=null}const s=document.getElementById("town-map-css");if(s)s.remove();
