@@ -75,6 +75,7 @@ function hurtPlayer(u){const E=EV(),S=E.ST,T=TYPES[u.type];if(inv>0||C.hp<=0)ret
 function moveTo(u,tx,ty,sp,dt){const E=EV(),dx=tx-u.x,dy=ty-u.y,d=hyp(dx,dy);if(d<.5)return true;const k=Math.min(d,sp*dt)/d,nx=u.x+dx*k,ny=u.y+dy*k;let m=false;
  if(E.freeAt(nx,u.y)){u.x=nx;m=true}if(E.freeAt(u.x,ny)){u.y=ny;m=true}if(Math.abs(dx)>1)u.face=dx>0?1:-1;return m}
 function tick(dt){const E=EV(),S=E.ST;if(inv>0)inv-=dt;gt+=dt;
+ for(const u of G)if(C.targets.indexOf(u)<0)C.targets.push(u);   /* FIX: pastikan golem selalu terdaftar sebagai target (digambar & bisa dipukul) */
  for(const u of G){const T=TYPES[u.type];u.t+=dt;
   if(u.dead||u.gs==="dead"){if(u.rt<=0){u.hidden=true}u.resp-=dt;if(u.resp<=0){u.hidden=false;revive(u)}continue}
   u.atk=Math.max(0,u.atk-dt);const d=hyp(S.x-u.x,S.y-u.y);

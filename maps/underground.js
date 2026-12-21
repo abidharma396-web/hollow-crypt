@@ -461,7 +461,7 @@ UG.combatOn=inMine;
 /* 5) Training Dummy di Aula Masuk (tile dipilih dari lantai bebas; urutan kandidat tetap) */
 function placeDummies(){
  const C=TC.state,g=UG.room.grid,H=UG.room.H,cc=UG.room.c;
- for(let i=C.targets.length-1;i>=0;i--)if(C.targets[i].mine)C.targets.splice(i,1);
+ for(let i=C.targets.length-1;i>=0;i--)if(C.targets[i].mine&&!C.targets[i].golem)C.targets.splice(i,1);   /* FIX: jangan ikut menghapus golem (sebelumnya golem hilang dari daftar render/serang) */
  mineT.length=0;
  const cand=[[-5,-5],[5,-5],[-4,-3],[4,-3],[-3,-5],[3,-5],[-6,-4],[6,-4]];let n=0;
  for(const[dx,dy]of cand){if(n>=3)break;const tx=cc+dx,ty=H+dy;
