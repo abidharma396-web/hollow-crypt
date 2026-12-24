@@ -29,16 +29,16 @@ TT.onSwitch=(g,h,prev,silent)=>{
     h.dashKind="entry";h.dashDir=a;h.dashV=300;h.dashT=.15;h.atkState=null;
     for(const e of live(g)){
       const dx=e.x-h.x,dy=e.y-h.y,al=dx*Math.cos(a)+dy*Math.sin(a),pp=Math.abs(-dx*Math.sin(a)+dy*Math.cos(a));
-      if(al>-4&&al<58&&pp<e.r+9){g.damageEnemy(e,h,1.7,130,a);g.fx.slash(e.x,e.y-6,a,18,2.6,"#ff8a7a",3)}
+      if(al>-4&&al<58&&pp<e.r+9){g.damageEnemy(e,h,1.7,130,a);}
     }
-    g.fx.slash(h.x+Math.cos(a)*14,h.y-6+Math.sin(a)*14,a,30,2.4,"#ff6b5e",3);
-    g.fx.burst(h.x,h.y-6,"#3a3a55",8);g.fx.damageNumber(h.x,h.y-26,"SHADOW STEP!","#ff6b5e",true);
+    
+    g.fx.damageNumber(h.x,h.y-26,"SHADOW STEP!","#ff6b5e",true);
   }else if(h.id==="mage"){ /* Arcane Nova: ledakan di sekitar */
-    g.fx.ring(h.x,h.y,"#ff9a3c",34,.4);g.fx.ring(h.x,h.y,"#ffe08a",20,.28);g.fx.burst(h.x,h.y-8,"#ff9a3c",12);
+    
     for(const e of live(g))if(dist(h.x,h.y,e.x,e.y)<34+e.r)g.damageEnemy(e,h,1.4,170,ang(h.x,h.y,e.x,e.y));
     g.fx.damageNumber(h.x,h.y-26,"NOVA!","#ff9a3c",true);
   }else{ /* Healer: Holy Pulse, memulihkan karakter yang keluar */
-    g.fx.ring(h.x,h.y,"#fff2a8",30,.4);g.fx.ring(h.x,h.y,"#7dffa8",18,.3);g.fx.burst(h.x,h.y-8,"#fff2a8",10);window.__healFx&&window.__healFx.pulse(g.fx,h.x,h.y,30);
+    window.__healFx&&window.__healFx.pulse(g.fx,h.x,h.y,30);
     for(const e of live(g))if(dist(h.x,h.y,e.x,e.y)<30+e.r)g.damageEnemy(e,h,.9,120,ang(h.x,h.y,e.x,e.y));
     if(prev&&!prev.dead)prev.receiveHeal(Math.max(1,Math.round(prev.maxHp*.12)),{silentChain:true});
     g.fx.damageNumber(h.x,h.y-26,"HOLY PULSE!","#7dffa8",true);
@@ -81,13 +81,13 @@ TT.chainPick=(g,idx)=>{
 TT.chainStrike=chainStrike;
 function chainStrike(g,h,prev){
   g.chain.fl=.14;g.camera.shake(3,.25);g.hitStop=Math.max(g.hitStop,.08);
-  g.fx.ring(h.x,h.y,h.data.color,28,.5);g.fx.burst(h.x,h.y-8,h.data.color,12);
+  
   const ens=live(g);
   if(h.id==="assassin"){ /* Shadow Chain: tebasan beruntun ke 5 musuh terdekat */
     ens.sort((a,b)=>dist(h.x,h.y,a.x,a.y)-dist(h.x,h.y,b.x,b.y));
     for(const e of ens.slice(0,5)){
       const a=ang(h.x,h.y,e.x,e.y);
-      g.fx.slash(e.x,e.y-6,a,22,2.8,"#ffd27a",4);g.fx.slash(e.x,e.y-6,a+1.1,18,2.4,"#ff6b5e",3);g.fx.ring(e.x,e.y,"#ff6b5e",18,.3);
+      
       window.__sinFx&&window.__sinFx.impact(g.fx,e.x,e.y-6,a,22);g.damageEnemy(e,h,3,160,a,true);
     }
     g.fx.damageNumber(h.x,h.y-30,"SHADOW CHAIN!","#ff6b5e",true);
@@ -95,14 +95,14 @@ function chainStrike(g,h,prev){
     let c=null,best=-1;
     for(const e of ens){const n=ens.filter(o=>dist(o.x,o.y,e.x,e.y)<46).length;if(n>best){best=n;c=e}}
     if(c){
-      g.fx.ring(c.x,c.y,"#ff9a3c",46,.6);g.fx.ring(c.x,c.y,"#ffe08a",28,.4);g.fx.burst(c.x,c.y-6,"#ff9a3c",16);window.__mageFx&&window.__mageFx.meteorBoom(g.fx,c.x,c.y,46);
+      window.__mageFx&&window.__mageFx.meteorBoom(g.fx,c.x,c.y,46);
       for(const e of ens)g.damageEnemy(e,h,dist(c.x,c.y,e.x,e.y)<=46+e.r?3.4:1.4,150,ang(c.x,c.y,e.x,e.y),true);
     }
     g.fx.damageNumber(h.x,h.y-30,"METEOR CHAIN!","#ff9a3c",true);
   }else if(h.id==="gilgamesh"&&window.__gilMech&&window.__gilMech.chain){window.__gilMech.chain(g,h,ens)}else{ /* Holy Chain: ledakan cahaya + pulihkan + buff tim */
-    g.fx.ring(h.x,h.y,"#fff2a8",56,.55);g.fx.ring(h.x,h.y,"#7dffa8",34,.4);window.__healFx&&window.__healFx.chain(g.fx,h.x,h.y,56);
+    window.__healFx&&window.__healFx.chain(g.fx,h.x,h.y,56);
     for(const e of ens)if(dist(h.x,h.y,e.x,e.y)<56+e.r)g.damageEnemy(e,h,2.2,150,ang(h.x,h.y,e.x,e.y),true);
-    for(const a of g.heroes)if(!a.dead){a.receiveHeal(Math.round(a.maxHp*.25),{silentChain:true});buff(a,6);g.fx.ring(a.x,a.y,"#fff2a8",16,.4)}
+    for(const a of g.heroes)if(!a.dead){a.receiveHeal(Math.round(a.maxHp*.25),{silentChain:true});buff(a,6);}
     g.fx.damageNumber(h.x,h.y-30,"HOLY CHAIN!","#7dffa8",true);
   }
 }
@@ -115,18 +115,18 @@ TT.ultimate=(g,h)=>{
   h.ult=0;h.atkState=null;h.castT=.6;h.flash=1;h.invuln=Math.max(h.invuln,1.6);
   g.events.emit("skill",{hero:h,id:h.id});
   g.chain.fl=.14;g.camera.shake(4,.4);g.hitStop=Math.max(g.hitStop,.1);
-  g.fx.ring(h.x,h.y,h.data.color,30,.6);g.fx.burst(h.x,h.y-8,h.data.color,16);
+  if(h.id==="gilgamesh"){g.fx.ring(h.x,h.y,h.data.color,30,.6);g.fx.burst(h.x,h.y-8,h.data.color,16);}
   if(h.id==="assassin"){ /* Shadow Execution */
     const t=live(g).sort((a,b)=>dist(h.x,h.y,a.x,a.y)-dist(h.x,h.y,b.x,b.y)).slice(0,6);
     g.fx.damageNumber(h.x,h.y-30,"SHADOW EXECUTION!","#ff6b5e",true);window.__sinFx&&window.__sinFx.cast(g.fx,h.x,h.y-4,44);
     t.forEach((e,i)=>later(i*.13,()=>{
       if(!e.targetable)return;const a=ang(h.x,h.y,e.x,e.y);
       h.x=e.x-Math.cos(a)*8;h.y=e.y-Math.sin(a)*8;h.faceRight=Math.cos(a)>=0;h.flash=.7;
-      g.fx.slash(e.x,e.y-6,a,24,2.8,"#ffffff",4);g.fx.slash(e.x,e.y-6,a+1.2,22,2.6,"#ff6b5e",3);g.fx.ring(e.x,e.y,"#ff6b5e",20,.3);
+      
       window.__sinFx&&window.__sinFx.dash(g.fx,e.x-Math.cos(a)*34,e.y-6-Math.sin(a)*34,a,68);window.__sinFx&&window.__sinFx.impact(g.fx,e.x,e.y-6,a,26);g.damageEnemy(e,h,2.6,120,a,true);g.camera.shake(2,.1);
     }));
     later(t.length*.13+.12,()=>{
-      window.__sinFx&&window.__sinFx.finale(g.fx,h.x,h.y-6,64);for(const e of t)if(e.targetable)window.__sinFx&&window.__sinFx.impact(g.fx,e.x,e.y-6,0,24);g.fx.ring(h.x,h.y,"#ff6b5e",46,.5);g.fx.burst(h.x,h.y-6,"#ffd27a",16);g.camera.shake(4,.3);
+      window.__sinFx&&window.__sinFx.finale(g.fx,h.x,h.y-6,64);for(const e of t)if(e.targetable)window.__sinFx&&window.__sinFx.impact(g.fx,e.x,e.y-6,0,24);g.camera.shake(4,.3);
       for(const e of t)if(e.targetable)g.damageEnemy(e,h,3.5,200,ang(h.x,h.y,e.x,e.y),true);
     });
   }else if(h.id==="mage"){ /* Meteor Storm */
@@ -134,9 +134,9 @@ TT.ultimate=(g,h)=>{
     for(let i=0;i<6;i++)later(i*.22,()=>{
       const c=live(g),e=c.length?c[Math.floor(Math.random()*c.length)]:null;
       const x=e?e.x:h.x+(Math.random()-.5)*80,y=e?e.y:h.y+(Math.random()-.5)*60;
-      g.fx.ring(x,y,"#ff9a3c",28,.38);window.__mageFx&&window.__mageFx.meteor(g.fx,x,y,.38);
+      window.__mageFx&&window.__mageFx.meteor(g.fx,x,y,.38);
       later(.38,()=>{
-        g.fx.ring(x,y,"#ffe08a",30,.3);window.__mageFx&&window.__mageFx.meteorBoom(g.fx,x,y,30);g.fx.burst(x,y-6,"#ff9a3c",14);g.camera.shake(2,.12);g.hitStop=Math.max(g.hitStop,.03);
+        window.__mageFx&&window.__mageFx.meteorBoom(g.fx,x,y,30);g.camera.shake(2,.12);g.hitStop=Math.max(g.hitStop,.03);
         for(const o of live(g))if(dist(x,y,o.x,o.y)<30+o.r)g.damageEnemy(o,h,2.8,150,ang(x,y,o.x,o.y),true);
       });
     });
@@ -145,7 +145,7 @@ TT.ultimate=(g,h)=>{
     g.fx.damageNumber(h.x,h.y-30,"DIVINE SANCTUARY!","#7dffa8",true);window.__healFx&&window.__healFx.ult(g.fx,h.x,h.y,84);
     for(const a of g.heroes)if(!a.dead){
       a.receiveHeal(Math.round(a.maxHp*.5),{silentChain:true});a.invuln=Math.max(a.invuln,2.5);buff(a,10);
-      g.fx.ring(a.x,a.y,"#fff2a8",20,.6);g.fx.burst(a.x,a.y-8,"#fff2a8",8);window.__healFx&&window.__healFx.bless(g.fx,a.x,a.y,10);
+      window.__healFx&&window.__healFx.bless(g.fx,a.x,a.y,10);
     }
     g.fx.ring(h.x,h.y,"#fff2a8",64,.6);
     for(const e of live(g))if(dist(h.x,h.y,e.x,e.y)<64+e.r)g.damageEnemy(e,h,2,180,ang(h.x,h.y,e.x,e.y),true);

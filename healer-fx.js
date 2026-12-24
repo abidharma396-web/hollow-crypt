@@ -247,7 +247,9 @@ let done=false;
 function install(){const g=window.__hcGame;if(done||!g||!g.heroes||!g.heroes[0]||!g.fx)return;done=true;clearInterval(iv);
  const H=Object.getPrototypeOf(g.heroes[0]).constructor.prototype,Fx=Object.getPrototypeOf(g.fx);
  const wrap=(o,n,fn)=>{const old=o[n];if(typeof old==="function")o[n]=function(...a){return fn.call(this,old,a)}};
- wrap(Fx,"draw",function(old,a){const r=old.apply(this,a);drawFx(a[0],this);return r});
+ wrap(Fx,"draw",function(old,a){const r=old.apply(this,a);this.__helDrawn=true;drawFx(a[0],this);return r});
+ /* game.fx.draw bisa sudah ditimpa modul lain (mengikat draw prototipe lama): bungkus juga instance-nya, tanpa gambar dobel */
+ if(Object.prototype.hasOwnProperty.call(g.fx,"draw"))wrap(g.fx,"draw",function(old,a){this.__helDrawn=false;const r=old.apply(this,a);if(!this.__helDrawn){drawFx(a[0],this)}return r});
  wrap(H,"castHeal",function(old,a){const r=old.apply(this,a);if(r&&this.id==="healer"&&a[0])heal(this.game.fx,this.x,this.y-4,a[0].x,a[0].y);return r});
  wrap(H,"receiveHeal",function(old,a){const r=old.apply(this,a);if(r>0&&r>=M.max(6,this.maxHp*.08)&&!this.__blT)this.__blT=1,setTimeout(()=>{this.__blT=0},350),bless(this.game.fx,this.x,this.y,6);return r})}
 const iv=setInterval(install,200);

@@ -153,7 +153,9 @@ function install(){
  const g=window.__hcGame;if(done||!g||!g.heroes||!g.heroes[0]||!g.fx||!g.projectiles)return;done=true;clearInterval(iv);
  const H=Object.getPrototypeOf(g.heroes[0]).constructor.prototype,F=Object.getPrototypeOf(g.fx),PJ=Object.getPrototypeOf(g.projectiles);
  const wrap=(o,n,fn)=>{const old=o[n];if(typeof old==="function")o[n]=function(...a){return fn.call(this,old,a)}};
- wrap(F,"draw",function(old,a){const r=old.apply(this,a);weapons(a[0],this);draw(a[0],this);return r});
+ wrap(F,"draw",function(old,a){const r=old.apply(this,a);this.__mgfDrawn=true;weapons(a[0],this);draw(a[0],this);return r});
+ /* game.fx.draw bisa sudah ditimpa modul lain (mengikat draw prototipe lama): bungkus juga instance-nya, tanpa gambar dobel */
+ if(Object.prototype.hasOwnProperty.call(g.fx,"draw"))wrap(g.fx,"draw",function(old,a){this.__mgfDrawn=false;const r=old.apply(this,a);if(!this.__mgfDrawn){weapons(a[0],this);draw(a[0],this)}return r});
  wrap(PJ,"draw",function(old,a){const L=this.list;let has=false;for(let i=0;i<L.length;i++)if(L[i].owner&&L[i].owner.id==="mage"){has=true;break}
   if(!has)return old.apply(this,a);
   const keep=[],mine=[];for(const p of L)(p.owner&&p.owner.id==="mage"?mine:keep).push(p);
