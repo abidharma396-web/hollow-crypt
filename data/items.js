@@ -37,15 +37,15 @@ const WEAPONS=[
 {id:"frostbite_staff",cls:"mage",name:"Frostbite Staff",short:"Frost",color:"#ff9a3c",cd:CFG.frost.cd,
  desc:"Nova es membekukan musuh sementara.",
  stats:["Damage 2.2×ATK; beku 2.5 dtk (elite 1.5); pecah +20% dmg","Cooldown 18 dtk · Radius 52 px · maks 12 target","Boss tidak bisa beku: hanya slow 40% selama 3 dtk"],
- svg:'<line x1="5" y1="20" x2="13" y2="12" stroke="#b9854f" stroke-width="2.5"/><g stroke="#8fd0ff" stroke-width="1.8"><line x1="16" y1="3" x2="16" y2="13"/><line x1="11" y1="8" x2="21" y2="8"/><line x1="12" y1="4" x2="20" y2="12"/><line x1="20" y1="4" x2="12" y2="12"/></g>'},
+ svg:'<line x1="5" y1="20" x2="13" y2="12" stroke="#b9854f" stroke-width="2.5"/><g stroke="#ff9a3c" stroke-width="1.8"><line x1="16" y1="3" x2="16" y2="13"/><line x1="11" y1="8" x2="21" y2="8"/><line x1="12" y1="4" x2="20" y2="12"/><line x1="20" y1="4" x2="12" y2="12"/></g>'},
 {id:"holy_sanctuary",cls:"healer",name:"Holy Sanctuary",short:"Holy",color:"#7dffa8",cd:CFG.holy.cd,
  desc:"Area suci yang menyembuhkan sekutu di dalamnya.",
  stats:["Heal 5% max HP/dtk (total 40%); DEF +15% di dalam area","Durasi 8 dtk · Cooldown 30 dtk · Radius 90 px","Batas: 1 area aktif"],
- svg:'<circle cx="12" cy="12" r="9" fill="none" stroke="#7dffa8" stroke-width="2"/><rect x="11" y="6" width="2" height="12" fill="#fff2a8"/><rect x="6" y="11" width="12" height="2" fill="#fff2a8"/>'},
+ svg:'<circle cx="12" cy="12" r="10.4" fill="#0b3d17"/><circle cx="12" cy="12" r="9.6" fill="none" stroke="#7dffa8" stroke-width="1.4"/><circle cx="12" cy="12" r="7.2" fill="none" stroke="#b6f27a" stroke-width=".8" stroke-dasharray="1.6 1.2"/><g fill="#fff2a8"><rect x="11.6" y="1.4" width=".8" height="2"/><rect x="11.6" y="20.6" width=".8" height="2"/><rect x="1.4" y="11.6" width="2" height=".8"/><rect x="20.6" y="11.6" width="2" height=".8"/></g><polygon points="12,4.8 13.3,10.7 19.2,12 13.3,13.3 12,19.2 10.7,13.3 4.8,12 10.7,10.7" fill="#14652a" opacity=".9"/><rect x="10.6" y="5.6" width="2.8" height="12.8" fill="#6b430b"/><rect x="5.6" y="10.6" width="12.8" height="2.8" fill="#6b430b"/><rect x="11" y="6" width="2" height="12" fill="#ffcf55"/><rect x="6" y="11" width="12" height="2" fill="#ffcf55"/><rect x="11.5" y="6.4" width="1" height="11" fill="#fff3a8"/><rect x="6.4" y="11.5" width="11" height="1" fill="#fff3a8"/><circle cx="12" cy="12" r="1.2" fill="#fff"/>'},
 {id:"resurrection_staff",cls:"healer",name:"Resurrection Staff",short:"Maho",color:"#7dffa8",cd:45,
  desc:"Pasif: menghidupkan kembali hero yang tewas. Aktif: memanggil Mahoraga, bawahan Healer yang ikut menebas musuh dan boss.",
  stats:["Pasif Resurrection: otomatis, sigil 2 dtk, bangkit 60% HP, kebal 3 dtk · 1× per run (reset tiap run)","Aktif Mahoraga: 15 dtk · cooldown 45 dtk · tebasan busur hingga 3 musuh (×0,7 ke boss)","Mahoraga HP 240 (naik tiap level), hilang bila HP habis atau Healer tewas"],
- svg:'<ellipse cx="12" cy="7" rx="4" ry="5" fill="none" stroke="#fff2a8" stroke-width="2"/><rect x="11" y="11" width="2" height="11" fill="#7dffa8"/><rect x="6" y="14" width="12" height="2" fill="#7dffa8"/>'}
+ svg:'<line x1="4" y1="21.5" x2="14.2" y2="8.6" stroke="#2a170a" stroke-width="3.4" stroke-linecap="round"/><line x1="4" y1="21.5" x2="14.2" y2="8.6" stroke="#7d5429" stroke-width="2.2" stroke-linecap="round"/><line x1="4.6" y1="20.7" x2="13.4" y2="9.6" stroke="#c99a5a" stroke-width=".7"/><circle cx="16" cy="8" r="6.4" fill="#6b430b"/><circle cx="16" cy="8" r="5.7" fill="none" stroke="#ffcf55" stroke-width="1.2"/><circle cx="16" cy="8" r="4.4" fill="#0b3d17"/><g stroke="#ffd86b" stroke-width=".9"><line x1="16" y1="3.6" x2="16" y2="12.4"/><line x1="11.6" y1="8" x2="20.4" y2="8"/><line x1="12.9" y1="4.9" x2="19.1" y2="11.1"/><line x1="19.1" y1="4.9" x2="12.9" y2="11.1"/></g><circle cx="16" cy="8" r="2.1" fill="#3fbf7a"/><circle cx="15.4" cy="7.4" r=".9" fill="#c8ffe0"/><g fill="#fff2a8"><rect x="20.6" y="2.2" width="1.4" height="1.4"/><rect x="9.4" y="3.2" width="1" height="1"/><rect x="21" y="13" width="1" height="1"/></g>'}
 ,
 {id:"void_executioner",cls:"assassin",name:"Void Executioner",short:"Void",color:"#d4453b",cd:CFG.vd.cd,price:6000,
  desc:"Menghilang dalam bayangan, lalu muncul dan menebas area dengan damage besar.",
@@ -54,7 +54,7 @@ const WEAPONS=[
 {id:"world_eater",cls:"healer",name:"World Eater",short:"Eater",color:"#7dffa8",cd:CFG.we.cd,price:6000,
  desc:"Pohon raksasa menangkap dan menelan musuh, lalu memulihkan seluruh tim.",
  stats:["Akar 6×ATK + tertelan 14×ATK · maks 8 musuh · radius 120 px","Elite hanya dijerat 3 dtk · boss: akar ×0.5 + slow 40% (tidak ditelan)","Heal tim 25% HP maks +3% per musuh tertelan (maks +24%) · Durasi 6 dtk · Cooldown 50 dtk · Batas 2× per boss"],
- svg:'<line x1="5" y1="21" x2="13" y2="11" stroke="#7a5230" stroke-width="2.6"/><circle cx="12" cy="6" r="3.6" fill="#3f8f4a"/><circle cx="17" cy="8" r="3.4" fill="#58b062"/><circle cx="16" cy="5" r="3" fill="#7dffa8"/><polygon points="12,10 13.2,12 14.4,10 15.6,12 16.8,10" fill="#ffffff"/>'},
+ svg:'<ellipse cx="12" cy="21.4" rx="8" ry="1.6" fill="#04200c" opacity=".6"/><path d="M8.8 21 L9.8 13 L14.2 13 L15.2 21 Z" fill="#5b3a1c"/><path d="M9.6 21 L10.2 13 L11.6 13 L11.4 21 Z" fill="#a2733b"/><path d="M13.4 21 L13.8 13 L14.2 13 L15.2 21 Z" fill="#2a170a"/><path d="M6.6 21.6 L9.2 18.2 L9.2 21.6 Z M17.4 21.6 L14.8 18.2 L14.8 21.6 Z" fill="#3f2511"/><circle cx="12" cy="6.6" r="5.4" fill="#04200c"/><circle cx="7.4" cy="9" r="3.8" fill="#14652a"/><circle cx="16.6" cy="9" r="3.8" fill="#14652a"/><circle cx="12" cy="6.4" r="4.9" fill="#23913b"/><circle cx="7.4" cy="8.6" r="3.2" fill="#3fb94d"/><circle cx="16.6" cy="8.6" r="3.2" fill="#3fb94d"/><circle cx="11" cy="5.4" r="3.2" fill="#7bdc5e"/><circle cx="9.8" cy="4.6" r="1.6" fill="#b6f27a"/><circle cx="14.2" cy="5.4" r="1.4" fill="#b6f27a"/><rect x="11.1" y="3.4" width=".8" height="5.4" fill="#ffcf55"/><rect x="9.4" y="5.2" width="4.2" height=".8" fill="#ffcf55"/><rect x="9.6" y="14.6" width="1.6" height="1.2" fill="#d8ff7a"/><rect x="12.8" y="14.6" width="1.6" height="1.2" fill="#d8ff7a"/><path d="M9.8 18 Q12 20.6 14.2 18 Q12 17 9.8 18 Z" fill="#3a0a1a"/><polygon points="10.2,18 10.7,19 11.2,18 11.8,19.2 12.4,18 13,19 13.6,18 14,18" fill="#fff"/>'},
 {id:"infernal_apocalypse",cls:"mage",name:"Infernal Apocalypse",short:"Apoc",color:"#ff9a3c",cd:CFG.ia.cd,price:6000,
  desc:"Ledakan api raksasa yang membakar seluruh area selama 20 detik.",
  stats:["Damage 8×ATK pusat → 4×ATK tepi · radius 110 px · charge 1.5 dtk","Burn 20 dtk: 0.35×ATK/dtk (boss 0.2×) · zona api 20 dtk membakar musuh yang masuk","Cooldown 60 dtk · 1 zona aktif · Batas 2× per pertarungan boss"],
@@ -141,7 +141,7 @@ const CAST={
  frostbite_staff(g,h,w){
   const C=CFG.frost;
   const L=live().filter(e=>D(h.x,h.y,e.x,e.y)<C.R+e.r).sort((a,b)=>D(h.x,h.y,a.x,a.y)-D(h.x,h.y,b.x,b.y)).slice(0,C.max);
-  g.fx.ring(h.x,h.y,"#8fd0ff",C.R,.45);g.fx.ring(h.x,h.y,"#ffffff",C.R*.6,.3);g.fx.burst(h.x,h.y-6,"#8fd0ff",14);
+  g.fx.ring(h.x,h.y,"#ff9a3c",C.R,.45);g.fx.ring(h.x,h.y,"#ffe08a",C.R*.6,.3);g.fx.burst(h.x,h.y-6,"#ff9a3c",14);window.__mageFx&&window.__mageFx.nova(g.fx,h.x,h.y,C.R);
   g.camera.shake(2,.15);h.castT=.4;h.flash=.7;
   for(const e of L){
    g.damageEnemy(e,h,C.mult,80,A(h.x,h.y,e.x,e.y),true);
@@ -149,8 +149,8 @@ const CAST={
    if(e.isBoss){if(!e.__sl)e.__sl={t:C.slowT,sp0:e.speed};else e.__sl.t=C.slowT}
    else{const el=e.superArmor||e.isMirror,t=el?C.frzElite:C.frz;
     if(e.__fz)e.__fz.t=Math.max(e.__fz.t,t);else e.__fz={t,x:e.x,y:e.y,sp0:e.speed};}
-   g.fx.burst(e.x,e.y-8,"#bfe8ff",5)}
-  say(h,L.length?"FROSTBITE!":"FROSTBITE (kosong)","#8fd0ff");R.cd[w.id]=C.cd;return true},
+   g.fx.burst(e.x,e.y-8,"#ffc84a",5);window.__mageFx&&window.__mageFx.amber(g.fx,e.x,e.y)}
+  say(h,L.length?"FROSTBITE!":"FROSTBITE (kosong)","#ffc84a");R.cd[w.id]=C.cd;return true},
  holy_sanctuary(g,h,w){
   if(R.holy){note("Sanctuary masih aktif");return false}
   const C=CFG.holy;R.holy={x:h.x,y:h.y,T:C.dur,pt:0};
@@ -271,7 +271,7 @@ function tickNew(dt){
  const I=R.inf;
  if(I){const K=C.ia;
   if(!I.fire){I.t-=dt;
-   if(I.t<=0){I.fire=1;I.age=0;I.boom=.7;
+   if(I.t<=0){I.fire=1;I.age=0;I.boom=.7;window.__mageFx&&window.__mageFx.apocBoom(g.fx,I.x,I.y,K.R);
     for(const e of live()){const k=D(I.x,I.y,e.x,e.y);if(k>K.R+e.r)continue;const f=Math.min(1,k/(K.R+e.r));
      g.damageEnemy(e,I.h,(K.c+(K.e-K.c)*f)*(e.isBoss?K.boss:1),240,A(I.x,I.y,e.x,e.y),true);
      if(!dead(e)&&!e.immune)burnOn(e,I.h,K.burnT,e.isBoss?K.burnBoss:K.burn,true)}
@@ -364,7 +364,7 @@ function drawNew(c,t){
   for(const[w,col]of[[5,"rgba(0,0,0,.6)"],[2,"#b57cff"]]){c.lineWidth=w;c.strokeStyle=col;c.globalAlpha=a;c.beginPath();for(const pl of k.l){c.moveTo(pl[0][0],pl[0][1]);for(let i=1;i<pl.length;i++)c.lineTo(pl[i][0],pl[i][1])}c.stroke()}
   c.restore()}
  if(R.inf)drawInf(c,R.inf,t);
- if(R.tree)drawTree(c,R.tree,t)}
+ if(R.tree){if(window.__healFx&&window.__healFx.tree)window.__healFx.tree(c,R.tree,t,CFG.we,G);else drawTree(c,R.tree,t)}}
 /* ---------- tick ---------- */
 function tick(dt){
  const g=G;T+=dt;
@@ -397,7 +397,7 @@ function tick(dt){
      if(k<m){const a=k>0?A(d.x,d.y,e.x,e.y):Math.random()*6.28;e.x=d.x+Math.cos(a)*m;e.y=d.y+Math.sin(a)*m}}}}}
  /* Cataclysm */
  for(let i=R.cata.length-1;i>=0;i--){const c=R.cata[i];c.t-=dt;if(c.t>0)continue;R.cata.splice(i,1);
-  const C=CFG.cata;g.fx.ring(c.x,c.y,"#ffe08a",C.R,.4);g.fx.ring(c.x,c.y,"#ff9a3c",C.R*.6,.3);g.fx.burst(c.x,c.y-6,"#ff9a3c",20);g.fx.burst(c.x,c.y-6,"#ffe08a",10);
+  const C=CFG.cata;window.__mageFx&&window.__mageFx.cataBoom(g.fx,c.x,c.y,C.R);g.fx.ring(c.x,c.y,"#ffe08a",C.R,.4);g.fx.ring(c.x,c.y,"#ff9a3c",C.R*.6,.3);g.fx.burst(c.x,c.y-6,"#ff9a3c",20);g.fx.burst(c.x,c.y-6,"#ffe08a",10);
   g.camera.shake(5,.4);g.hitStop=Math.max(g.hitStop,.08);
   for(const e of live()){const k=D(c.x,c.y,e.x,e.y);if(k>C.R+e.r)continue;
    const f=Math.min(1,k/(C.R+e.r));g.damageEnemy(e,c.h,C.c+(C.e-C.c)*f,200,A(c.x,c.y,e.x,e.y),true);
@@ -406,7 +406,7 @@ function tick(dt){
  for(const e of g.enemies){
   if(e.__burn){const b=e.__burn;b.t-=dt;b.tk-=dt;if(dead(e)||b.t<=0)e.__burn=null;else if(b.tk<=0){b.tk+=1;g.damageEnemy(e,b.h,b.m||CFG.cata.burn,0,0);g.fx.burst(e.x,e.y-8,b.big?"#ff5a1a":"#ff9a3c",b.big?3:2)}}
   if(e.__fz){const f=e.__fz;f.t-=dt;
-   if(dead(e)||f.t<=0){e.speed=f.sp0;e.__fz=null;if(!dead(e)){g.fx.burst(e.x,e.y-8,"#bfe8ff",6);g.fx.ring(e.x,e.y,"#bfe8ff",12,.2)}}
+   if(dead(e)||f.t<=0){e.speed=f.sp0;e.__fz=null;if(!dead(e)){g.fx.burst(e.x,e.y-8,"#ffc84a",6);g.fx.ring(e.x,e.y,"#ffc84a",12,.2)}}
    else{e.speed=0;e.x=f.x;e.y=f.y;e.attackCd=Math.max(e.attackCd||0,.25);if(e.skCd!=null)e.skCd=Math.max(e.skCd,.25)}}
   if(e.__sl){const s=e.__sl;s.t-=dt;if(dead(e)||s.t<=0){e.speed=e.baseSpeed||s.sp0;e.__sl=null;e.__slc=null}else e.speed=s.sp0*CFG.frost.slow}}
  /* Holy Sanctuary */
@@ -443,12 +443,12 @@ function draw(c){
  for(const k of R.cata){const C=CFG.cata,p=1-k.t/C.delay;c.save();c.fillStyle="rgba(255,154,60,.16)";c.strokeStyle="#ff9a3c";c.lineWidth=1.5;
   c.beginPath();c.arc(k.x,k.y,C.R,0,6.2832);c.fill();c.stroke();c.strokeStyle="#ffe08a";c.beginPath();c.arc(k.x,k.y,C.R*p,0,6.2832);c.stroke();c.restore()}
  for(const e of G.enemies){
-  if(e.__fz){c.save();c.globalAlpha=.55;c.fillStyle="#bfe8ff";c.strokeStyle="#ffffff";c.lineWidth=1;c.beginPath();c.ellipse(e.x,e.y-8,e.r+3,12,0,0,6.2832);c.fill();c.stroke();c.restore()}
-  if(e.__sl){c.save();c.globalAlpha=.4;c.strokeStyle=e.__slc||"#8fd0ff";c.lineWidth=2;c.beginPath();c.ellipse(e.x,e.y,e.r+4,e.r*.5+2,0,0,6.2832);c.stroke();c.restore()}
+  if(e.__fz){c.save();c.globalAlpha=.55;c.fillStyle="#ff9a3c";c.strokeStyle="#ffe08a";c.lineWidth=1;c.beginPath();c.ellipse(e.x,e.y-8,e.r+3,12,0,0,6.2832);c.fill();c.stroke();c.restore()}
+  if(e.__sl){c.save();c.globalAlpha=.4;c.strokeStyle=e.__slc||"#ff9a3c";c.lineWidth=2;c.beginPath();c.ellipse(e.x,e.y,e.r+4,e.r*.5+2,0,0,6.2832);c.stroke();c.restore()}
   if(e.__burn){c.save();c.fillStyle=Math.sin(t*30)>0?"#ff9a3c":"#ffe08a";c.fillRect(Math.round(e.x)-1,Math.round(e.y)-18-Math.round((t*20)%6),2,2);
    if(e.__burn.big){c.fillStyle="#ff5a1a";c.fillRect(Math.round(e.x)-4,Math.round(e.y)-12-Math.round((t*14+3)%7),2,3);c.fillRect(Math.round(e.x)+3,Math.round(e.y)-14-Math.round((t*17+5)%6),2,3);c.fillStyle="#ffe08a";c.fillRect(Math.round(e.x),Math.round(e.y)-22,1,3)}c.restore()}}
  const H=R.holy;
- if(H){const C=CFG.holy,p=.5+.5*Math.sin(t*4);c.save();c.fillStyle=`rgba(125,255,168,${.1+.05*p})`;c.strokeStyle="#fff2a8";c.lineWidth=2;
+ if(H&&window.__healFx&&window.__healFx.holy){window.__healFx.holy(c,H,CFG.holy,t)}else if(H){const C=CFG.holy,p=.5+.5*Math.sin(t*4);c.save();c.fillStyle=`rgba(125,255,168,${.1+.05*p})`;c.strokeStyle="#fff2a8";c.lineWidth=2;
   c.beginPath();c.arc(H.x,H.y,C.R,0,6.2832);c.fill();c.stroke();c.strokeStyle="#7dffa8";c.lineWidth=1;c.beginPath();c.arc(H.x,H.y,C.R*(.5+.5*((t*.6)%1)),0,6.2832);c.stroke();
   c.fillStyle="#fff2a8";c.fillRect(Math.round(H.x)-1,Math.round(H.y)-5,2,10);c.fillRect(Math.round(H.x)-5,Math.round(H.y)-1,10,2);
   for(let i=0;i<8;i++){const a=i*.785+t*.4,r=C.R*.8,y=((t*14+i*9)%26);c.fillRect(Math.round(H.x+Math.cos(a)*r),Math.round(H.y+Math.sin(a)*r*.6-y),1,2)}c.restore()}
@@ -561,21 +561,21 @@ HC.add(31,"mahoraga-summon",function(){
 (()=>{
 "use strict";
 /* ===== MAHORAGA — rendering core (pixel art prosedural, pola sama dengan boss-visuals game) ===== */
-const W=112,H=112,OX=56,OY=96;
+const SC=2,W=112*SC,H=112*SC,OX=56*SC,OY=96*SC;   /* HD: sprite di-rasterisasi 2x lebih rapat (koordinat tetap satuan piksel dunia) */
 const mk=()=>{const c=document.createElement("canvas");c.width=W;c.height=H;return c};
-const A=mk(),O=mk(),X=A.getContext("2d",{willReadFrequently:true}),XO=O.getContext("2d");
-X.imageSmoothingEnabled=XO.imageSmoothingEnabled=false;
+const A=mk(),O=mk(),T1=mk(),X=A.getContext("2d",{willReadFrequently:true}),XO=O.getContext("2d"),XT=T1.getContext("2d");
+X.imageSmoothingEnabled=XO.imageSmoothingEnabled=XT.imageSmoothingEnabled=false;
 const R=Math.round,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,k)=>a+(b-a)*k,TAU=Math.PI*2;
 const ease=k=>k*k*(3-2*k),easeIn=k=>k*k,easeOut=k=>1-(1-k)*(1-k);
 const hash=(x,y)=>{let h=(x*374761393+y*668265263)^(x<<13);h=(h^(h>>>7))*1274126177;return((h^(h>>>15))>>>0)/4294967295};
 const C={sk:"#ece7d6",sk2:"#c3bda6",sk3:"#8f8a78",ash:"#4a4658",ash2:"#2a2736",cl:"#1f4a44",cl2:"#2f7a66",cl3:"#12302c",
  gd:"#ffd86b",gd2:"#b8891e",gd3:"#fff2a8",jd:"#7dffa8",jd2:"#3fbf7a",jd3:"#1c5b45",bl:"#e6efe9",bl2:"#a9bbb2",eye:"#c8ffe0",dk:"#0b1512",bone:"#f4efe0"};
-const rc=(x,y,w,h,c)=>{w=R(w);h=R(h);if(w<=0||h<=0)return;X.fillStyle=c;X.fillRect(OX+R(x),OY+R(y),w,h)};
+const rc=(x,y,w,h,c)=>{const a=R(x*SC),b=R(y*SC),w2=R((x+w)*SC)-a,h2=R((y+h)*SC)-b;if(w2<=0||h2<=0)return;X.fillStyle=c;X.fillRect(OX+a,OY+b,w2,h2)};
 const hf=(rx,ry,d)=>{const k=Math.sqrt(Math.max(0,1-d*d/((ry+.6)*(ry+.6))));return R(rx*k+.2)};
-const el=(cx,cy,rx,ry,c)=>{cx=R(cx);cy=R(cy);rx=R(rx);ry=R(ry);X.fillStyle=c;for(let d=-ry;d<=ry;d++){const h=hf(rx,ry,d);X.fillRect(OX+cx-h,OY+cy+d,h*2+1,1)}};
-const spike=(x,by,h,w,c,dir)=>{dir=dir||0;for(let i=0;i<h;i++){const hw=R((w/2)*(1-i/h)+.3);rc(x-hw+R(dir*i),by-i,hw*2+1,1,c)}};
-const ln=(x1,y1,x2,y2,th,c)=>{const n=Math.max(1,R(Math.max(Math.abs(x2-x1),Math.abs(y2-y1))));for(let i=0;i<=n;i++){const x=x1+(x2-x1)*i/n,y=y1+(y2-y1)*i/n;rc(x-th/2,y-th/2,th,th,c)}};
-const ring=(cx,cy,r,c,a0,a1)=>{a0=a0||0;a1=a1===undefined?TAU:a1;const n=Math.max(12,R(r*7));for(let i=0;i<n;i++){const a=a0+(a1-a0)*i/n;rc(cx+Math.cos(a)*r,cy+Math.sin(a)*r,1,1,c)}};
+const el=(cx,cy,rx,ry,c)=>{X.fillStyle=c;const Rx=rx*SC+.2,Ry=ry*SC+.2,CX=OX+cx*SC,CY=OY+cy*SC;for(let yy=Math.ceil(CY-Ry);yy<=Math.floor(CY+Ry-.01);yy++){const d=(yy+.5-CY)/Ry,h=Rx*Math.sqrt(Math.max(0,1-d*d)),l=R(CX-h),w=R(CX+h)-l;if(w>0)X.fillRect(l,yy,w,1)}};
+const spike=(x,by,h,w,c,dir)=>{dir=dir||0;for(let i=0;i<h*SC;i++){const u=i/SC,hw=(w/2)*(1-u/h)+.15;rc(x-hw+dir*u,by-u-1/SC,hw*2+.5,1/SC,c)}};
+const ln=(x1,y1,x2,y2,th,c)=>{const n=Math.max(1,R(Math.max(Math.abs(x2-x1),Math.abs(y2-y1))*SC));for(let i=0;i<=n;i++){const x=x1+(x2-x1)*i/n,y=y1+(y2-y1)*i/n;rc(x-th/2,y-th/2,th,th,c)}};
+const ring=(cx,cy,r,c,a0,a1)=>{a0=a0||0;a1=a1===undefined?TAU:a1;const n=Math.max(24,R(r*7*SC));for(let i=0;i<n;i++){const a=a0+(a1-a0)*i/n;rc(cx+Math.cos(a)*r-.5,cy+Math.sin(a)*r-.5,1,1,c)}};
 
 /* ---- Roda Adaptasi (halo 8 jari-jari emas) ---- */
 function wheel(cx,cy,phi,sc,al){
@@ -663,7 +663,7 @@ function render(P){
  if(an==="summon"){
   /* roda turun dulu, lalu tubuh terbentuk dari kaki ke atas */
   const k=cl(u/.38,0,1),ry=R(lerp(-52,0,easeOut(k)));
-  X.save();X.beginPath();const rev=cl((u-.2)/.55,0,1);X.rect(0,OY-R(rev*70)-1,W,R(rev*70)+2);X.clip();
+  X.save();X.beginPath();const rev=cl((u-.2)/.55,0,1);X.rect(0,OY-R(rev*70*SC)-SC,W,R(rev*70*SC)+2*SC);X.clip();
   b=body(P);X.restore();
   wheel(b.o+2,-62+b.bob+ry*(1-rev)+0,b.wphi*(2-rev)*1,1,cl(u/.3,0,1)*cl(.4+rev,0,1));
  }
@@ -677,7 +677,7 @@ function render(P){
   const front=cl((k-.18)/.7,0,1.2)*80;
   const id=X.getImageData(0,0,W,H),d=id.data;
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4+3;if(!d[i])continue;
-   const ny=(y-(OY-60+R(k*10)));if(ny<front-hash(x,y)*22)d[i]=0}
+   const ny=(y/SC-(OY/SC-60+R(k*10)));if(ny<front-hash(x>>1,y>>1)*22)d[i]=0}
   X.putImageData(id,0,0);
   for(let i=0;i<26;i++){const seed=hash(i,7),sx=(seed-.5)*34,rise=(k*(36+seed*30)+i*3)%60,al=cl(1-(k-.1)*.7,0,1)*(k>.15?1:0);
    if(!al)continue;X.globalAlpha=al*(1-rise/70);rc(sx+Math.sin(k*8+i)*3,-8-rise-(seed*10),i%3?1:2,i%3?1:2,i%2?C.jd:C.bone);X.globalAlpha=1}
@@ -689,16 +689,24 @@ function render(P){
    X.globalAlpha=cl(al,0,1);const px=cx+Math.cos(a)*rr,py=cy+Math.sin(a)*rr;rc(px-1,py-1,3,3,j>5?C.bl:C.jd);rc(px,py,1,1,C.jd2)}X.globalAlpha=1}
  if(an==="attack"&&P.u>.44&&P.u<.62&&b){const k=(P.u-.44)/.18;for(let i=0;i<6;i++){const a=-.6+i*.35,d=4+k*14;X.globalAlpha=1-k;rc(b.hand[0]+22+Math.cos(a)*d,b.hand[1]+12+Math.sin(a)*d,2,2,i%2?C.jd:C.bl)}X.globalAlpha=1}
  X.globalAlpha=1;
- /* outline */
+ /* HD: rim light atas-kiri + bayangan bawah-kanan + gradasi vertikal, lalu outline tipis 8 arah */
+ X.save();
+ for(const[sx,sy,col]of[[SC,SC,"rgba(236,255,244,.55)"],[-SC,-SC,"rgba(4,16,14,.5)"]]){
+  XT.globalCompositeOperation="source-over";XT.clearRect(0,0,W,H);XT.drawImage(A,0,0);
+  XT.globalCompositeOperation="destination-out";XT.drawImage(A,sx,sy);XT.drawImage(A,sx*.5,sy*.5);
+  XT.globalCompositeOperation="source-in";XT.fillStyle=col;XT.fillRect(0,0,W,H);
+  X.globalCompositeOperation="source-atop";X.drawImage(T1,0,0)}
+ const gr=X.createLinearGradient(0,OY-70*SC,0,OY);gr.addColorStop(0,"rgba(255,255,255,.10)");gr.addColorStop(1,"rgba(0,8,16,.22)");
+ X.globalCompositeOperation="source-atop";X.fillStyle=gr;X.fillRect(0,0,W,H);X.restore();X.globalCompositeOperation="source-over";
  XO.globalCompositeOperation="source-over";XO.clearRect(0,0,W,H);
- for(const[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1]])XO.drawImage(A,dx,dy);
- XO.globalCompositeOperation="source-in";XO.fillStyle="#0a1512";XO.fillRect(0,0,W,H);
+ for(const[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,-1],[-1,1],[1,1]])XO.drawImage(A,dx,dy);
+ XO.globalCompositeOperation="source-in";XO.fillStyle="#04100c";XO.fillRect(0,0,W,H);
  XO.globalCompositeOperation="source-over";XO.drawImage(A,0,0);
  return glowFor(P,b||{o:0,bob:0})}
 function blit(c,x,y,right,gl,alpha){
  c.save();c.globalAlpha=alpha===undefined?1:alpha;c.translate(R(x),R(y));if(!right)c.scale(-1,1);
  if(gl){c.globalCompositeOperation="lighter";for(const o of gl){const g=c.createRadialGradient(o.x,o.y,1,o.x,o.y,o.r);g.addColorStop(0,"rgba("+o.rgb+","+o.a+")");g.addColorStop(1,"rgba("+o.rgb+",0)");c.fillStyle=g;c.fillRect(o.x-o.r,o.y-o.r,o.r*2,o.r*2)}c.globalCompositeOperation="source-over"}
- c.drawImage(O,-OX,-OY);c.restore()}
+ const kk=c.getTransform?c.getTransform().a:1;c.imageSmoothingEnabled=kk<1.5;c.drawImage(O,-OX/SC,-OY/SC,W/SC,H/SC);c.restore()}
 const ANIMS={idle:{n:6,fps:6,loop:true,label:"Idle"},walk:{n:6,fps:10,loop:true,label:"Walk"},attack:{n:8,fps:14,loop:false,label:"Attack"},adapt:{n:4,fps:8,loop:false,label:"Adaptasi"},summon:{n:10,fps:9,loop:false,label:"Summon"},death:{n:10,fps:9,loop:false,label:"Dismiss / Death"}};
 function pose(an,i,n,tt){return{anim:an,t:tt,u:n>1?i/(n-1):0}}
 
@@ -834,12 +842,12 @@ function tick(dt){
     if(D(p.x,p.y-4,M.x,M.y-14)<=M.r+p.hitR+5){if(hurt(dmgf(p.atk,M.def,p.mult))){p.left=0;g.fx.burst(p.x,p.y-4,p.color,4)}}}}}}
 function reset(){M=null;RS={used:false,pend:[],chan:null,fx:[]}}
 function drawSigil(c,x,y,k,t,al){
- if(k<=0)return;c.save();c.translate(x,y);c.scale(1,.38);c.globalAlpha=al;
+ if(k<=0)return;if(window.__healFx&&window.__healFx.sigil)return window.__healFx.sigil(c,x,y,k,t,al);c.save();c.translate(x,y);c.scale(1,.38);c.globalAlpha=al;
  for(let i=0;i<2;i++){const r=Math.max(.5,(i?16:23)*k),dir=i?-1:1;c.strokeStyle=i?"#fff2a8":"#7dffa8";c.lineWidth=1.2;c.beginPath();c.arc(0,0,r,0,6.2832);c.stroke();
   c.setLineDash([3,3]);c.beginPath();c.arc(0,0,Math.max(.1,r-3),t*dir*.8,t*dir*.8+6);c.stroke();c.setLineDash([])}
  for(let i=0;i<8;i++){const a=t*.6+i*Math.PI/4;c.fillStyle=i%2?"#fff2a8":"#7dffa8";c.fillRect(Math.cos(a)*19*k-1,Math.sin(a)*19*k-1,2,2)}
  c.restore()}
-function pillars(c,x,y,k,t,al){c.save();c.globalCompositeOperation="lighter";
+function pillars(c,x,y,k,t,al){if(window.__healFx&&window.__healFx.pillars)return window.__healFx.pillars(c,x,y,k,t,al);c.save();c.globalCompositeOperation="lighter";
  for(let i=0;i<3;i++){const a=i*2.094+t*.5,px=x+Math.cos(a)*17,py=y+Math.sin(a)*6,h=54*k*(.6+.4*Math.sin(t*3+i));
   const gr=c.createLinearGradient(0,py-h,0,py);gr.addColorStop(0,"rgba(255,242,168,0)");gr.addColorStop(1,"rgba(125,255,168,"+(.5*al)+")");c.fillStyle=gr;c.fillRect(px-1,py-h,2,h)}c.restore()}
 function draw(c){
@@ -857,14 +865,17 @@ function draw(c){
  if(M.state==="death")drawSigil(c,x,y,Math.min(1,.2+M.du*1.2)*(1-Math.max(0,(M.du-.7)/.3)),T*2,Math.max(0,.8-M.du*.6));
  c.save();c.globalAlpha=.4;c.fillStyle="#000";c.beginPath();c.ellipse(x,y+1,13,4,0,0,6.2832);c.fill();c.restore();
  const P={anim:an,t:T,u};const gl=render(P);
+ if(window.__healFx&&window.__healFx.mahoGround)window.__healFx.mahoGround(c,x,y,M,T);
  blit(c,x,y,M.face,gl,1);
- if(M.flash>0){c.save();c.globalAlpha=Math.min(.5,M.flash*1.6);c.globalCompositeOperation="lighter";c.drawImage(O,0,0,W,H,x-OX*(M.face?1:-1)-(M.face?0:W),y-OY,W,H);c.restore()}
+ if(window.__healFx&&window.__healFx.mahoSparks)window.__healFx.mahoSparks(c,x,y,M,T);
+ if(M.flash>0){c.save();c.globalAlpha=Math.min(.5,M.flash*1.6);c.globalCompositeOperation="lighter";c.drawImage(O,0,0,W,H,x-OX/SC*(M.face?1:-1)-(M.face?0:W/SC),y-OY/SC,W/SC,H/SC);c.restore()}
  if(M.state!=="spawn"&&M.state!=="death"){
   const bw=24,bx=x-bw/2,by=y-79;c.fillStyle="#0b1512";c.fillRect(bx-1,by-1,bw+2,6);
   c.fillStyle="#3a1b1b";c.fillRect(bx,by,bw,3);c.fillStyle="#7dffa8";c.fillRect(bx,by,Math.round(bw*M.hp/M.maxHp),3);
   c.fillStyle="#2a2410";c.fillRect(bx,by+3,bw,1);c.fillStyle="#ffd86b";c.fillRect(bx,by+3,Math.round(bw*Math.max(0,M.life)/CFG.dur),1);
   const n=M.adapt.n;for(let i=0;i<CFG.adaptMax;i++){c.fillStyle=i<n?"#ffd86b":"#3a3320";c.fillRect(bx+i*5,by-3,4,1)}}}
 window.__mahoraga={CFG,cast,busy,tick,draw,reset,target,circle,charge,onDown,
+ frame(an,i,n,tt){render(pose(an,i,n,tt||0));const cv=document.createElement("canvas");cv.width=W;cv.height=H;cv.getContext("2d").drawImage(O,0,0);return cv},ANIMS,SC,
  init(g){G=g;if(!g.__mahoEv){g.__mahoEv=1;g.events.on("heroDown",onDown);g.events.on("levelStart",()=>{if(M)M=null});g.events.on("state",()=>{if(g.state!=="playing"&&g.state!=="paused"){M=null;RS.chan=null;RS.pend.length=0}})}},
  get active(){return M},get res(){return RS}};
 const oi=window.__initTag;window.__initTag=function(g){if(oi)oi(g);try{window.__mahoraga.init(g)}catch(e){console.error("[Mahoraga] init gagal",e)}};

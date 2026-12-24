@@ -1131,7 +1131,7 @@ HC.add(37,"ea-design",function(){
 const R=Math.round,TAU=Math.PI*2,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,k)=>a+(b-a)*k;
 const ease=k=>k*k*(3-2*k),easeOut=k=>1-(1-k)*(1-k),easeIn=k=>k*k;
 const hash=(a,b)=>{let h=(a*374761393+b*668265263)^(a<<13);h=(h^(h>>>7))*1274126177;return((h^(h>>>15))>>>0)/4294967295};
-const EC={o:"#25131a",G:"#f2c14e",g:"#c78a12",L:"#fff0a0",r:"#d4453b",R:"#8a1a2a",D:"#4a0e1c",h:"#ff8a6b",k:"#1a0f14",b:"#4aa8ff",p:"#6a2bd1",P:"#b894ff",w:"#ffffff"};
+const EC={o:"#25131a",G:"#7fd8ff",g:"#2f6fe0",L:"#eefcff",r:"#6a3df0",R:"#3a1f9c",D:"#1c1050",h:"#c2adff",k:"#1a0f14",b:"#4aa8ff",p:"#6a2bd1",P:"#b894ff",w:"#ffffff"};
 /* ---- sprite pedang tegak 24x64 (pivot genggaman di y=50) ---- */
 const EW=24,EH=64,PIV=50,CX=12;
 const EA=document.createElement("canvas");EA.width=EW;EA.height=EH;const ex=EA.getContext("2d");
@@ -1187,19 +1187,19 @@ function ruptureCore(c,x,y,t,s,k){k=k==null?1:k;const f=.6+.4*Math.sin(t*7);
 /* gelombang sabit "Rupture": bulan sabit emas-ungu dengan spiral */
 function crescent(c,x,y,ang,sz,t,k){
  c.save();c.translate(x,y);c.rotate(ang);c.globalAlpha=k;
- const g=c.createLinearGradient(-sz,0,sz,0);g.addColorStop(0,"rgba(106,43,209,0)");g.addColorStop(.5,"rgba(184,148,255,.85)");g.addColorStop(1,"rgba(255,240,160,1)");
+ const g=c.createLinearGradient(-sz,0,sz,0);g.addColorStop(0,"rgba(106,43,209,0)");g.addColorStop(.5,"rgba(184,148,255,.85)");g.addColorStop(1,"rgba(215,240,255,1)");
  c.fillStyle=g;c.beginPath();c.arc(0,0,sz,-1.15,1.15);c.arc(-sz*.55,0,sz*.82,1.0,-1.0,true);c.closePath();c.fill();
- c.strokeStyle="#fff0a0";c.lineWidth=1.5;c.beginPath();c.arc(0,0,sz,-1.15,1.15);c.stroke();
- for(let i=0;i<3;i++){const a=t*10+i*2.09;c.strokeStyle=i%2?"rgba(255,255,255,.8)":"rgba(255,208,90,.9)";c.lineWidth=1;c.beginPath();c.arc(-sz*.2,0,sz*(.35+.2*i)*(1+.06*Math.sin(a)),-.8+i*.1,.8-i*.1);c.stroke()}
+ c.strokeStyle="#bfe9ff";c.lineWidth=1.5;c.beginPath();c.arc(0,0,sz,-1.15,1.15);c.stroke();
+ for(let i=0;i<3;i++){const a=t*10+i*2.09;c.strokeStyle=i%2?"rgba(255,255,255,.8)":"rgba(90,170,255,.9)";c.lineWidth=1;c.beginPath();c.arc(-sz*.2,0,sz*(.35+.2*i)*(1+.06*Math.sin(a)),-.8+i*.1,.8-i*.1);c.stroke()}
  c.restore();glowAt(c,x,y,sz*1.1,"150,70,255",.35*k)}
 function impact(c,x,y,u,t){ /* u 0..1 */
- if(u<=0||u>=1)return;const k=1-u;
+ if(u<=0||u>=1)return;const k=1-u;if(window.__gilFx)window.__gilFx.boom(c,x,y,30,u,11);
  glowAt(c,x,y,28*(1-k*.4),"200,150,255",.7*k);
- ringE(c,x,y,6+u*34,"#fff0a0",k,2.5*k+.5,.6);ringE(c,x,y,4+u*22,"#b894ff",k,2,.6);ringE(c,x,y,2+u*12,"#ffffff",k,1,.6);
+ ringE(c,x,y,6+u*34,"#bfe9ff",k,2.5*k+.5,.6);ringE(c,x,y,4+u*22,"#b894ff",k,2,.6);ringE(c,x,y,2+u*12,"#ffffff",k,1,.6);
  cracks(c,x,y,10+u*26,7,"#e8d0ff",Math.min(1,k*1.6),8);cracks(c,x,y,6+u*16,19,"#6a2bd1",k,6);
  for(let i=0;i<10;i++){const a=i*TAU/10+hash(3,i),d=4+u*28*(.6+hash(i,2)*.6);c.fillStyle=i%2?EC.G:EC.L;c.globalAlpha=k;c.fillRect(R(x+Math.cos(a)*d),R(y+Math.sin(a)*d*.7),2,2)}c.globalAlpha=1}
 /* ---- ikon mini in-game (8x16, 1x) — 2 fase putar ---- */
-const MINI={pal:{".":"#25131a",G:"#f2c14e",g:"#c78a12",L:"#fff0a0",r:"#d4453b",R:"#8a1a2a",b:"#4aa8ff",k:"#373737"},
+const MINI={pal:{".":"#25131a",G:"#7fd8ff",g:"#2f6fe0",L:"#eefcff",r:"#6a3df0",R:"#3a1f9c",b:"#4aa8ff",k:"#373737"},
  f:[[
 "   ..   ","  .LG.  "," .GrRG. "," .RrRG. "," .GrRG. "," .RrRG. "," ..GG.. ",".LGrrGg.","..GggG..","  .kG.  ","  .Gk.  ","  .kG.  ","  .Gk.  ","  .gG.  ","  .Gb.  ","   ..   "],[
 "   ..   ","  .LG.  "," .RGrG. "," .GrRG. "," .RGrG. "," .GrRG. "," ..GG.. ",".LGrrGg.","..GggG..","  .Gk.  ","  .kG.  ","  .Gk.  ","  .kG.  ","  .gG.  ","  .Gb.  ","   ..   "]]};
@@ -1312,11 +1312,11 @@ function tickVortex(g,dt){
     fx.push({k:"hit",x:e.x,y:e.y,t:0,life:.3})}}}
  if(!v.slam&&v.t>=spinEnd+S_.slam.delay){
   v.slam=true;v.cx=h.x;v.cy=h.y;v.sa=0;const Q=S_.slam,mult=Q.mult*(1+Math.min(Q.resMax,v.res*Q.res));
-  g.fx.ring(v.cx,v.cy,"#fff0a0",Q.R+10,.5);g.fx.ring(v.cx,v.cy,"#b894ff",Q.R,.35);g.fx.burst(v.cx,v.cy-6,"#e8d0ff",18);
+  g.fx.ring(v.cx,v.cy,"#bfe9ff",Q.R+10,.5);g.fx.ring(v.cx,v.cy,"#b894ff",Q.R,.35);g.fx.burst(v.cx,v.cy-6,"#e8d0ff",18);
   g.camera.shake(4,.3);g.hitStop=Math.max(g.hitStop,.1);
   for(const e of tg(g))if(Math.hypot(e.x-v.cx,e.y-v.cy)<=Q.R+e.r){
    g.damageEnemy(e,h,mult*mm(h)*(e.isBoss?S_.boss:1),Q.kb,Math.atan2(e.y-v.cy,e.x-v.cx),true);addStack(e,Q.marks,g.time)}
-  g.fx.damageNumber(v.cx,v.cy-30,"RUPTURE!","#fff0a0",true);v.mult=mult}
+  g.fx.damageNumber(v.cx,v.cy-30,"RUPTURE!","#bfe9ff",true);v.mult=mult}
  if(v.slam){v.sa+=dt;if(v.sa>.6)vortex=null}}
 
 /* ---------- visual ---------- */
@@ -1327,21 +1327,22 @@ function drawFx(c){
   const side=h.faceRight?-9:9,bob=Math.sin(g.time*2.4)*1.2;
   if(!(vortex&&vortex.h===h&&vortex.t<CFG.special.charge+CFG.special.sweeps*CFG.special.sweepT+.2))D.drawMini(c,R(h.x+side),R(h.y-10+bob),Math.floor(g.time*3),1,.35*(h.faceRight?-1:1))}
  for(const e of marked){if(e.remove||!(e.hp>0)||!e.__rup||g.time>e.__rup.exp){marked.delete(e);continue}
-  const n=e.__rup.n;for(let i=0;i<n;i++){c.fillStyle=i>=CFG.passive.need-1?"#fff0a0":"#b894ff";c.fillRect(R(e.x)-n*2+i*4,R(e.y-e.r-12),3,3)}}
+  const n=e.__rup.n;for(let i=0;i<n;i++){c.fillStyle=i>=CFG.passive.need-1?"#bfe9ff":"#b894ff";c.fillRect(R(e.x)-n*2+i*4,R(e.y-e.r-12),3,3)}}
  for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.t+=1/60;const u=f.t/f.life;if(u>=1){fx.splice(i,1);continue}
   if(f.k==="fissure")D.impact(c,f.x,f.y,u,g.time);else{D.glowAt(c,f.x,f.y,10,"184,148,255",.6*(1-u));D.cracks(c,f.x,f.y,6+u*8,5,"#e8d0ff",1-u,4)}}
  const v=vortex;
  if(v&&alive(v.h)){const h=v.h,S_=CFG.special,x=h.x,y=h.y,spinEnd=S_.charge+S_.sweeps*S_.sweepT;
   if(v.t<S_.charge){const u=v.t/S_.charge;
+   window.__gilFx&&(window.__gilFx.circle(c,x,y,34,u),window.__gilFx.pillar(c,x,y,70*u,5,u));
    D.glowAt(c,x,y-14,28*u,"150,70,255",.5*u);D.ringE(c,x,y,40*(1-u)+10,"#b894ff",.8,1.5,.6);
    D.blitEa(c,x,y-34-8*u,0,.7,g.time*.8,u);D.ruptureCore(c,x,y-34-8*u-28*.7,g.time,1.2,u)}
   else if(v.t<spinEnd+.02){const k=(v.t-S_.charge)/S_.sweepT,ang=v.a0+k*TAU;
-   D.ringE(c,x,y,S_.R,"#b894ff",.35,1,.8);
+   window.__gilFx&&window.__gilFx.vortex(c,x,y,S_.R,.85);D.ringE(c,x,y,S_.R,"#b894ff",.35,1,.8);
    for(let j=3;j>=0;j--){const a=ang-j*.45;D.crescent(c,x+Math.cos(a)*S_.R,y+Math.sin(a)*S_.R*.8,a+Math.PI/2,13-j*2,g.time+j,.9-j*.2)}
    D.blitEa(c,x,y-34,Math.sin(g.time*6)*.3,.7,g.time*2,.9);D.ruptureCore(c,x,y-34-20,g.time,1,1)}
   else if(!v.slam){const u=Math.min(1,(v.t-spinEnd)/S_.slam.delay);
    D.blitEa(c,x,y-60+60*u,Math.PI,.9,g.time,1);D.glowAt(c,x,y,S_.slam.R*.6*u,"200,150,255",.5*u)}
-  else{const u=v.sa/.6;D.impact(c,v.cx,v.cy,u*.95,g.time);D.ringE(c,v.cx,v.cy,S_.slam.R*(.3+.7*Math.min(1,u*2)),"#fff0a0",1-u,2,.65)}}
+  else{const u=v.sa/.6;window.__gilFx&&(window.__gilFx.boom(c,v.cx,v.cy,S_.slam.R*.7,u,5),window.__gilFx.circle(c,v.cx,v.cy,S_.slam.R,1-u));D.impact(c,v.cx,v.cy,u*.95,g.time);D.ringE(c,v.cx,v.cy,S_.slam.R*(.3+.7*Math.min(1,u*2)),"#bfe9ff",1-u,2,.65)}}
  c.restore()}
 
 /* ---------- sinkron dengan Weapon Collection (kepemilikan + equip; hanya Gilgamesh) ---------- */
@@ -1354,7 +1355,7 @@ function attach(g){
  if(!g||g.__eaMech)return;g.__eaMech=1;G=g;od=g.damageEnemy.bind(g);
  g.damageEnemy=function(t,e,s,...r){
   if(!inBurst&&t&&isEq(e)&&typeof s==="number"){
-   if(Math.random()<CFG.stats.crit){s*=1+CFG.stats.critDmg;g.fx.damageNumber(t.x,t.y-18,"CRIT","#fff0a0")}}
+   if(Math.random()<CFG.stats.crit){s*=1+CFG.stats.critDmg;g.fx.damageNumber(t.x,t.y-18,"CRIT","#bfe9ff")}}
   const res=od(t,e,s,...r);try{afterHit(g,t,e)}catch(x){console.error("[Ea]",x)}return res};
  const fd=g.fx.draw.bind(g.fx);g.fx.draw=function(c){fd(c);try{drawFx(c)}catch(x){console.warn("[Ea] draw",x)}};
  g.events.on("state",s=>{if(s==="title"||s==="victory"||s==="defeat"){vortex=null;fx.length=0;marked.clear();st.cd=0;st.bossUses=0}});

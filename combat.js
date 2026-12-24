@@ -25,6 +25,7 @@ TT.onSwitch=(g,h,prev,silent)=>{
   if(h.id==="assassin"){ /* Shadow Step: menerjang menembus musuh */
     const t=nearest(g,h.x,h.y,95),a=t?ang(h.x,h.y,t.x,t.y):h.aim;
     h.aim=a;if(Math.cos(a)!==0)h.faceRight=Math.cos(a)>0;
+    window.__sinFx&&window.__sinFx.cast(g.fx,h.x,h.y-4,20);window.__sinFx&&window.__sinFx.dash(g.fx,h.x,h.y-6,a,58);
     h.dashKind="entry";h.dashDir=a;h.dashV=300;h.dashT=.15;h.atkState=null;
     for(const e of live(g)){
       const dx=e.x-h.x,dy=e.y-h.y,al=dx*Math.cos(a)+dy*Math.sin(a),pp=Math.abs(-dx*Math.sin(a)+dy*Math.cos(a));
@@ -37,7 +38,7 @@ TT.onSwitch=(g,h,prev,silent)=>{
     for(const e of live(g))if(dist(h.x,h.y,e.x,e.y)<34+e.r)g.damageEnemy(e,h,1.4,170,ang(h.x,h.y,e.x,e.y));
     g.fx.damageNumber(h.x,h.y-26,"NOVA!","#ff9a3c",true);
   }else{ /* Healer: Holy Pulse, memulihkan karakter yang keluar */
-    g.fx.ring(h.x,h.y,"#fff2a8",30,.4);g.fx.ring(h.x,h.y,"#7dffa8",18,.3);g.fx.burst(h.x,h.y-8,"#fff2a8",10);
+    g.fx.ring(h.x,h.y,"#fff2a8",30,.4);g.fx.ring(h.x,h.y,"#7dffa8",18,.3);g.fx.burst(h.x,h.y-8,"#fff2a8",10);window.__healFx&&window.__healFx.pulse(g.fx,h.x,h.y,30);
     for(const e of live(g))if(dist(h.x,h.y,e.x,e.y)<30+e.r)g.damageEnemy(e,h,.9,120,ang(h.x,h.y,e.x,e.y));
     if(prev&&!prev.dead)prev.receiveHeal(Math.max(1,Math.round(prev.maxHp*.12)),{silentChain:true});
     g.fx.damageNumber(h.x,h.y-26,"HOLY PULSE!","#7dffa8",true);
@@ -87,19 +88,19 @@ function chainStrike(g,h,prev){
     for(const e of ens.slice(0,5)){
       const a=ang(h.x,h.y,e.x,e.y);
       g.fx.slash(e.x,e.y-6,a,22,2.8,"#ffd27a",4);g.fx.slash(e.x,e.y-6,a+1.1,18,2.4,"#ff6b5e",3);g.fx.ring(e.x,e.y,"#ff6b5e",18,.3);
-      g.damageEnemy(e,h,3,160,a,true);
+      window.__sinFx&&window.__sinFx.impact(g.fx,e.x,e.y-6,a,22);g.damageEnemy(e,h,3,160,a,true);
     }
     g.fx.damageNumber(h.x,h.y-30,"SHADOW CHAIN!","#ff6b5e",true);
   }else if(h.id==="mage"){ /* Meteor Chain: pada kerumunan terpadat */
     let c=null,best=-1;
     for(const e of ens){const n=ens.filter(o=>dist(o.x,o.y,e.x,e.y)<46).length;if(n>best){best=n;c=e}}
     if(c){
-      g.fx.ring(c.x,c.y,"#ff9a3c",46,.6);g.fx.ring(c.x,c.y,"#ffe08a",28,.4);g.fx.burst(c.x,c.y-6,"#ff9a3c",16);
+      g.fx.ring(c.x,c.y,"#ff9a3c",46,.6);g.fx.ring(c.x,c.y,"#ffe08a",28,.4);g.fx.burst(c.x,c.y-6,"#ff9a3c",16);window.__mageFx&&window.__mageFx.meteorBoom(g.fx,c.x,c.y,46);
       for(const e of ens)g.damageEnemy(e,h,dist(c.x,c.y,e.x,e.y)<=46+e.r?3.4:1.4,150,ang(c.x,c.y,e.x,e.y),true);
     }
     g.fx.damageNumber(h.x,h.y-30,"METEOR CHAIN!","#ff9a3c",true);
   }else if(h.id==="gilgamesh"&&window.__gilMech&&window.__gilMech.chain){window.__gilMech.chain(g,h,ens)}else{ /* Holy Chain: ledakan cahaya + pulihkan + buff tim */
-    g.fx.ring(h.x,h.y,"#fff2a8",56,.55);g.fx.ring(h.x,h.y,"#7dffa8",34,.4);
+    g.fx.ring(h.x,h.y,"#fff2a8",56,.55);g.fx.ring(h.x,h.y,"#7dffa8",34,.4);window.__healFx&&window.__healFx.chain(g.fx,h.x,h.y,56);
     for(const e of ens)if(dist(h.x,h.y,e.x,e.y)<56+e.r)g.damageEnemy(e,h,2.2,150,ang(h.x,h.y,e.x,e.y),true);
     for(const a of g.heroes)if(!a.dead){a.receiveHeal(Math.round(a.maxHp*.25),{silentChain:true});buff(a,6);g.fx.ring(a.x,a.y,"#fff2a8",16,.4)}
     g.fx.damageNumber(h.x,h.y-30,"HOLY CHAIN!","#7dffa8",true);
@@ -117,38 +118,39 @@ TT.ultimate=(g,h)=>{
   g.fx.ring(h.x,h.y,h.data.color,30,.6);g.fx.burst(h.x,h.y-8,h.data.color,16);
   if(h.id==="assassin"){ /* Shadow Execution */
     const t=live(g).sort((a,b)=>dist(h.x,h.y,a.x,a.y)-dist(h.x,h.y,b.x,b.y)).slice(0,6);
-    g.fx.damageNumber(h.x,h.y-30,"SHADOW EXECUTION!","#ff6b5e",true);
+    g.fx.damageNumber(h.x,h.y-30,"SHADOW EXECUTION!","#ff6b5e",true);window.__sinFx&&window.__sinFx.cast(g.fx,h.x,h.y-4,44);
     t.forEach((e,i)=>later(i*.13,()=>{
       if(!e.targetable)return;const a=ang(h.x,h.y,e.x,e.y);
       h.x=e.x-Math.cos(a)*8;h.y=e.y-Math.sin(a)*8;h.faceRight=Math.cos(a)>=0;h.flash=.7;
       g.fx.slash(e.x,e.y-6,a,24,2.8,"#ffffff",4);g.fx.slash(e.x,e.y-6,a+1.2,22,2.6,"#ff6b5e",3);g.fx.ring(e.x,e.y,"#ff6b5e",20,.3);
-      g.damageEnemy(e,h,2.6,120,a,true);g.camera.shake(2,.1);
+      window.__sinFx&&window.__sinFx.dash(g.fx,e.x-Math.cos(a)*34,e.y-6-Math.sin(a)*34,a,68);window.__sinFx&&window.__sinFx.impact(g.fx,e.x,e.y-6,a,26);g.damageEnemy(e,h,2.6,120,a,true);g.camera.shake(2,.1);
     }));
     later(t.length*.13+.12,()=>{
-      g.fx.ring(h.x,h.y,"#ff6b5e",46,.5);g.fx.burst(h.x,h.y-6,"#ffd27a",16);g.camera.shake(4,.3);
+      window.__sinFx&&window.__sinFx.finale(g.fx,h.x,h.y-6,64);for(const e of t)if(e.targetable)window.__sinFx&&window.__sinFx.impact(g.fx,e.x,e.y-6,0,24);g.fx.ring(h.x,h.y,"#ff6b5e",46,.5);g.fx.burst(h.x,h.y-6,"#ffd27a",16);g.camera.shake(4,.3);
       for(const e of t)if(e.targetable)g.damageEnemy(e,h,3.5,200,ang(h.x,h.y,e.x,e.y),true);
     });
   }else if(h.id==="mage"){ /* Meteor Storm */
-    g.fx.damageNumber(h.x,h.y-30,"METEOR STORM!","#ff9a3c",true);
+    g.fx.damageNumber(h.x,h.y-30,"METEOR STORM!","#ff9a3c",true);window.__mageFx&&window.__mageFx.ultCast(g.fx,h.x,h.y-2);
     for(let i=0;i<6;i++)later(i*.22,()=>{
       const c=live(g),e=c.length?c[Math.floor(Math.random()*c.length)]:null;
       const x=e?e.x:h.x+(Math.random()-.5)*80,y=e?e.y:h.y+(Math.random()-.5)*60;
-      g.fx.ring(x,y,"#ff9a3c",28,.38);
+      g.fx.ring(x,y,"#ff9a3c",28,.38);window.__mageFx&&window.__mageFx.meteor(g.fx,x,y,.38);
       later(.38,()=>{
-        g.fx.ring(x,y,"#ffe08a",30,.3);g.fx.burst(x,y-6,"#ff9a3c",14);g.camera.shake(2,.12);g.hitStop=Math.max(g.hitStop,.03);
+        g.fx.ring(x,y,"#ffe08a",30,.3);window.__mageFx&&window.__mageFx.meteorBoom(g.fx,x,y,30);g.fx.burst(x,y-6,"#ff9a3c",14);g.camera.shake(2,.12);g.hitStop=Math.max(g.hitStop,.03);
         for(const o of live(g))if(dist(x,y,o.x,o.y)<30+o.r)g.damageEnemy(o,h,2.8,150,ang(x,y,o.x,o.y),true);
       });
     });
+    later(6*.22+.55,()=>{window.__mageFx&&window.__mageFx.ultEnd(g.fx,h.x,h.y-2)});
   }else{ /* Divine Sanctuary */
-    g.fx.damageNumber(h.x,h.y-30,"DIVINE SANCTUARY!","#7dffa8",true);
+    g.fx.damageNumber(h.x,h.y-30,"DIVINE SANCTUARY!","#7dffa8",true);window.__healFx&&window.__healFx.ult(g.fx,h.x,h.y,84);
     for(const a of g.heroes)if(!a.dead){
       a.receiveHeal(Math.round(a.maxHp*.5),{silentChain:true});a.invuln=Math.max(a.invuln,2.5);buff(a,10);
-      g.fx.ring(a.x,a.y,"#fff2a8",20,.6);g.fx.burst(a.x,a.y-8,"#fff2a8",8);
+      g.fx.ring(a.x,a.y,"#fff2a8",20,.6);g.fx.burst(a.x,a.y-8,"#fff2a8",8);window.__healFx&&window.__healFx.bless(g.fx,a.x,a.y,10);
     }
     g.fx.ring(h.x,h.y,"#fff2a8",64,.6);
     for(const e of live(g))if(dist(h.x,h.y,e.x,e.y)<64+e.r)g.damageEnemy(e,h,2,180,ang(h.x,h.y,e.x,e.y),true);
     later(.45,()=>{
-      g.fx.ring(h.x,h.y,"#7dffa8",84,.6);
+      g.fx.ring(h.x,h.y,"#7dffa8",84,.6);window.__healFx&&window.__healFx.wave(g.fx,h.x,h.y,84);
       for(const e of live(g))if(dist(h.x,h.y,e.x,e.y)<84+e.r)g.damageEnemy(e,h,1.4,160,ang(h.x,h.y,e.x,e.y),true);
     });
   }
@@ -975,7 +977,7 @@ function start(){const e=ENV(),S=e.ST,at=C.st.base.at,asp=C.st.aspd,a=aim(S,at);
   const L=c.lunge*.09,nx=S.x+Math.cos(a)*L,ny=S.y+Math.sin(a)*L;if(e.freeAt(nx,S.y))S.x=nx;if(e.freeAt(S.x,ny))S.y=ny}
  else{C.cmb=0;C.pend={t:0,w:(WINDUP[C.hero]||.12)/asp,dir:a,c:at};C.atkT=at.cd/asp}}
 function perform(p){const S=ENV().ST,a=p.dir,c=p.c;
- if(p.melee){C.fx.push({k:"slash",x:S.x+Math.cos(a)*5,y:S.y-5+Math.sin(a)*5,a,r:c.range*.85,arc:c.arc,t:0,d:.18,col:C.cmb===2?"#ffd27a":"#fff",w:C.cmb===2?4:3});
+ if(p.melee){if(C.hero==="assassin")(window.__sinFx&&window.__sinFx.slash(C,S.x+Math.cos(a)*5,S.y-5+Math.sin(a)*5,a,c.range*.9,c.arc,C.cmb===2));C.fx.push({k:"slash",x:S.x+Math.cos(a)*5,y:S.y-5+Math.sin(a)*5,a,r:c.range*.85,arc:c.arc,t:0,d:C.hero==="assassin"?.4:.18,col:C.cmb===2?"#ffd27a":"#fff",w:C.cmb===2?4:3});
   for(const u of alive()){const d=hyp(u.x-S.x,u.y-S.y);if(d>c.range+u.r)continue;let da=Math.atan2(u.y-S.y,u.x-S.x)-a;while(da>Math.PI)da-=TAU;while(da<-Math.PI)da+=TAU;if(Math.abs(da)<=c.arc/2||d<10)hit(u,c.m,{kb:c.kb})}}
  else C.projs.push({x:S.x+Math.cos(a)*6,y:S.y-4+Math.sin(a)*6,a,sp:c.speed,range:c.range,hitR:c.hitR||3,m:c.m,kb:c.kb||40,splash:c.splash,col:c.color||"#fff",d:0})}
 function tick(dt){const e=ENV(),S=e.ST;C.t+=dt;
@@ -1001,6 +1003,7 @@ function drawT(c,u,ox,oy){c.save();c.translate(-ox,-oy);const a=u.dead?Math.max(
  c.fillStyle="#5a3a22";c.fillRect(R(u.x)-1,R(u.y)-14,2,14);c.fillStyle=u.flash>0?"#fff":"#c9a56a";c.fillRect(R(u.x)-5,R(u.y)-16,10,10);c.fillStyle="#d4453b";c.fillRect(R(u.x)-3,R(u.y)-14,6,6);c.fillStyle="#fff";c.fillRect(R(u.x)-1,R(u.y)-12,2,2);
  if(!u.dead&&u.hp<u.maxHp){c.fillStyle="#000";c.fillRect(R(u.x)-8,R(u.y)-21,16,3);c.fillStyle="#d4453b";c.fillRect(R(u.x)-7,R(u.y)-20,14*u.hp/u.maxHp,1)}c.restore()}
 function drawFx(c,ox,oy){c.save();c.translate(-ox,-oy);
+ window.__sinFx&&window.__sinFx.draw(c,C);
  for(const f of C.fx){const k=f.t/f.d;c.globalAlpha=1-k;if(f.k==="slash"){c.strokeStyle=f.col;c.lineWidth=f.w;c.beginPath();c.arc(f.x,f.y,f.r*(.6+.4*k),f.a-f.arc/2,f.a+f.arc/2);c.stroke()}else{c.fillStyle=f.col;c.beginPath();c.arc(f.x,f.y,2+k*6,0,TAU);c.fill()}}
  c.globalAlpha=1;for(const q of C.projs){c.fillStyle=q.col;c.beginPath();c.arc(q.x,q.y,2.2,0,TAU);c.fill();c.fillStyle="rgba(255,255,255,.7)";c.fillRect(q.x-1,q.y-1,2,2)}
  c.font="bold 7px monospace";c.textAlign="center";for(const n of C.nums){c.globalAlpha=Math.max(0,1-n.a/.8);c.fillStyle="#000";c.fillText(n.t,n.x+.5,n.y+.5);c.fillStyle=n.c;c.fillText(n.t,n.x,n.y)}if(C.hooks.draw)try{C.hooks.draw(c,ox,oy)}catch(er){console.error("[TownSkill]",er)}c.restore()}
@@ -1176,7 +1179,7 @@ function doSkill(A,S,e,kd){const ok=A.castSkill(kd);
  return false}
 function doUlt(A){const ok=TAG.ultimate(DG,A);if(A.id==="gilgamesh")useG();if(ok)S0.casts.ult++;else S0.fails++;return ok}
 /* ---------- gambar (dipanggil Phase 1 di lapisan FX dunia, koordinat dunia Town) ---------- */
-function active(){if(!DG)return false;const f=DG.fx,A=cur();return !!(f.numbers.length||f.slashes.length||f.rings.length||f.sparks.length||BF.length||gilFx()||(A&&(A.trail.length||A.castT>0||E(A,"atk")))||DG.chain.fl>0)}
+function active(){if(!DG)return false;const f=DG.fx,A=cur();return !!(window.__sinFx&&window.__sinFx.busy(f)||f.numbers.length||f.slashes.length||f.rings.length||f.sparks.length||BF.length||gilFx()||(A&&(A.trail.length||A.castT>0||E(A,"atk")))||DG.chain.fl>0)}
 function draw(c,ox,oy){if(!DG)return;c.globalAlpha=1;const A=cur();
  if(A){A.drawTrail(c);A.drawCastFx(c)}
  drawBoost(c);DG.fx.draw(c);if(drawGil&&gilFx()){try{drawGil(c)}catch(er){console.error("[TownSkill] gil fx",er)}}

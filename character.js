@@ -474,8 +474,8 @@ const R=Math.round,TAU=Math.PI*2;
 const SPEC={
  id:"gilgamesh",name:"Gilgamesh",title:"King of Heroes",role:"Mage",roleLabel:"Arsenal Caster (Ranged DPS)",
  color:"#f2c14e",glow:"255,208,90",                       /* warna HUD / border kartu hero */
- concept:"Raja Uruk berarmor emas: rambut pirang runcing, mata merah, jubah merah pendek. Bertarung dengan senjata yang keluar dari portal emas (Gate of Babylon) di sekelilingnya.",
- silhouette:"Rambut runcing 3 puncak + pauldron emas lebar + jubah merah di belakang; paling lebar di bahu (beda dari Mage bertopi lebar & Assassin berkerudung).",
+ concept:"Raja Uruk gaya kasual: rambut biru runcing, mata biru, kemeja putih berkerah dengan kancing, celana gelap. Bertarung dengan senjata yang keluar dari portal (Gate of Babylon) di sekelilingnya.",
+ silhouette:"Rambut biru runcing + kemeja putih berkerah (beda dari Mage bertopi lebar & Assassin berkerudung).",
  size:{frame:[16,16],hitbox:4,heightPx:15,hudPortrait:[32,32]},
  anim:{idle:{frames:2,fps:2},walk:{frames:2,fps:6},cast:{dur:.3},skill:{dur:.5},hurt:{dur:.2},death:{dur:.7}},
  sheetColumn:"kolom baru setelah kolom hero lama (diputuskan di Phase 4)",
@@ -483,47 +483,67 @@ const SPEC={
 };
 const PAL={
  o:"#25131a",                       /* outline (sama dengan hero lama) */
- G:"#f2c14e",g:"#c78a12",L:"#fff0a0",   /* emas: dasar / bayangan / sorot */
+ G:"#f2c14e",g:"#c78a12",L:"#fff0a0",   /* emas: portal Gate of Babylon & gesper */
  s:"#e1a171",h:"#c48c64",               /* kulit: dasar / bayangan */
- e:"#ff3b3b",                           /* mata merah */
- r:"#d4453b",R:"#8a1a2a",               /* jubah merah / bayangan */
- k:"#373737",d:"#606060",               /* pakaian dalam gelap */
- b:"#4aa8ff",w:"#ffffff",p:"#6a2bd1"    /* permata biru, putih, ungu portal */
+ e:"#35c8ff",E:"#1457c8",               /* mata biru: atas / bawah */
+ H:"#2f6bff",J:"#1d3f9e",I:"#7ab8ff",   /* rambut biru: dasar / bayangan / sorot */
+ W:"#f4f7ff",S:"#b4c0dd",b:"#2b3a67",   /* kemeja: dasar / bayangan / kancing */
+ k:"#2d3045",d:"#4a4f6e",n:"#6b4330",   /* sabuk & celana, sepatu */
+ w:"#ffffff",p:"#6a2bd1"                /* putih, ungu portal */
 };
 /* ---------- PETA PIKSEL 16x16 ('.'=outline, ' '=kosong) ---------- */
 const BASE=[
-"     .  .  .    ",
-"    .G..G..G.   ",
-"   .GLG.GG.GLG. ",
-"  .GGGGGGGGGGg. ",
-"  .GGsssssssGg. ",
-"  .gGsessesGg.  ",
-"   .GhssssshG.  ",
-"   ..ohsssho..  ",
-"  .GGg.oso.gGG. ",
-" .rGLGGGbGGGLGr.",
-" .rRGggGGgGgGRr.",
-" .rR.GkGGkG.Rr. ",
-"  .r.kkkkkk.r.  ",
-"   ...kk.kk...  ",
-"    .gGk.kGg.   ",
-"    ..o. .o..   "];
-const A_LEGS=["   ...kk.kk...  ","    .gGk.kGg.   ","    ..o. .o..   "];
-const B_LEGS=["   ...kk.kk...  ","    .kGg.gGk.   ","     .o. .o.    "];
+"    .  ..  .    ",
+"   .H..HH..H.   ",
+"  .HIHHIIHHHH.  ",
+"  .HIIHHHHHHH.  ",
+"  .HHHHsHHsHH.  ",
+"  .JHsessesHJ.  ",
+"  .JHsEssEsHJ.  ",
+"   .JhsssshJ.   ",
+"    .SWhhWS.    ",
+"  ..WWWssWWW..  ",
+" .WWS.WWbW.SWW. ",
+" .WWS.WWSW.SWW. ",
+" .ss..WWbW..ss. ",
+"    .kkGGkk.    ",
+"    .dk..kd.    ",
+"    .nn..nn.    "];
+const A_LEGS=["    .kkGGkk.    ",
+"   .dk.  .kd.   ",
+"   .nn.  .nn.   "];
+const B_LEGS=["    .kkGGkk.    ",
+"     .dkkd.     ",
+"     .nnnn.     "];
 const rowsOf=(a,legs)=>a.slice(0,13).concat(legs);
 const POSES={
- idle:[BASE,rowsOf(BASE,B_LEGS).map((r,i)=>i===1?"    .G..G.G.G.  ":r)],       /* frame B: poni sedikit bergoyang */
+ idle:[BASE,BASE.map((r,i)=>i===1?"   .H.HH..H.    ":r)],       /* frame B: poni sedikit bergoyang */
 };
 POSES.walk=[rowsOf(BASE,A_LEGS),rowsOf(BASE,B_LEGS)];
-/* cast: tangan kiri terangkat memanggil portal (tangan emas di x13..15, y5..8) */
+/* cast: tangan kanan terangkat memanggil portal; lengan bawah kanan dihapus */
 const castRows=BASE.map(r=>r.split(""));
 const put=(g,x,y,c)=>{if(g[y]&&x>=0&&x<16)g[y][x]=c};
-[[13,6,"."],[14,6,"."],[13,7,"G"],[14,7,"G"],[15,7,"."],[13,8,"G"],[14,8,"L"],[15,8,"."],[13,9,"."],[14,9,"."]].forEach(a=>put(castRows,...a));
+for(let y=10;y<=12;y++)for(let x=11;x<16;x++)put(castRows,x,y," ");
+[[13,5,"."],[14,5,"."],[12,6,"."],[13,6,"s"],[14,6,"s"],[15,6,"."],[12,7,"."],[13,7,"W"],[14,7,"S"],[15,7,"."],[12,8,"W"],[13,8,"W"],[14,8,"."],[11,9,"W"],[12,9,"S"],[13,9,"."]].forEach(a=>put(castRows,...a));
 POSES.cast=[castRows.map(r=>r.join("")),castRows.map(r=>r.join(""))];
 /* hurt: sama dengan idle (flash putih diberikan saat gambar); dead: berbaring */
 const DEAD=[
-"                ","                ","                ","                ","                ","                ","                ","                ",
-"                ","                ","  ...    ..     ","  .Gg.........  "," .GLGsssGgGGg.. "," .GggRrrGGgGGGg."," ..oo..kk.kk..o.","   ....o..o.... "];
+"                ",
+"                ",
+"                ",
+"                ",
+"                ",
+"                ",
+"                ",
+"                ",
+"                ",
+"                ",
+"                ",
+"  ...           ",
+"  .HH........   ",
+" .HIHsssWWSWkk. ",
+" .HHJhssWWWWkkn.",
+"  ............  "];
 POSES.dead=[DEAD,DEAD];
 POSES.hurt=POSES.idle;
 
@@ -537,7 +557,7 @@ function draw(c,x,y,pose,t,o){
  c.restore()}
 /* Gate of Babylon: portal emas berputar + ujung senjata; k = 0..1 (buka) */
 function gate(c,x,y,t,k,o){
- o=o||{};k=k==null?1:k;const r=(o.r||6)*k+.01;if(r<.5)return;
+ o=o||{};k=k==null?1:k;if(window.__gilFx)return window.__gilFx.gate(c,x,y,o.r||6,k,o.weapon!==false);const r=(o.r||6)*k+.01;if(r<.5)return;
  c.save();c.translate(R(x),R(y));
  const gr=c.createRadialGradient(0,0,0,0,0,r+3);gr.addColorStop(0,"rgba(255,208,90,.55)");gr.addColorStop(1,"rgba(255,208,90,0)");
  c.globalCompositeOperation="lighter";c.fillStyle=gr;c.fillRect(-r-3,-r-3,(r+3)*2,(r+3)*2);c.globalCompositeOperation="source-over";
@@ -571,7 +591,7 @@ function sheet(cv){
  for(let i=0;i<4;i++){gate(c,400+i*50,290,.4*i,.35+i*.22,{r:14});}
  c.fillStyle="#ecd9ae";c.fillText("Gate of Babylon (buka 35%→100%)",390,330);
  c.fillStyle=PAL.G;c.fillText("Palet:",24,356);
- Object.entries({o:"outline",G:"emas",g:"emas gelap",L:"sorot",s:"kulit",h:"kulit gelap",e:"mata",r:"jubah",R:"jubah gelap",k:"dalam",b:"permata",p:"portal"}).forEach(([k,n],i)=>{
+ Object.entries({o:"outline",G:"emas",g:"emas gelap",L:"sorot",s:"kulit",h:"kulit gelap",e:"mata",H:"rambut",J:"rambut gelap",W:"kemeja",S:"kemeja gelap",k:"celana",b:"kancing",p:"portal"}).forEach(([k,n],i)=>{
   const x=24+(i%6)*136,y=366+Math.floor(i/6)*30;c.fillStyle=PAL[k];c.fillRect(x,y,22,18);c.strokeStyle="#000";c.strokeRect(x+.5,y+.5,22,18);c.fillStyle="#ecd9ae";c.fillText(PAL[k].slice(1)+" "+n,x+26,y+13)});
  c.fillStyle="#ecd9ae";c.fillText(SPEC.silhouette.slice(0,92),24,440);c.fillText(SPEC.silhouette.slice(92),24,454)}
 window.__gilDesign={SPEC,PAL,POSES,frame,draw,gate,portrait,sheet};
@@ -606,10 +626,10 @@ HC.add(34,"gilgamesh-mechanic",function(){
 "use strict";
 const R=Math.round,TAU=Math.PI*2,rnd=Math.random;
 const MM=h=>window.__eaMech?window.__eaMech.mm(h):1;   /* Magic Damage Ea (=1 bila Ea tidak dipakai) */
-const DATA={gilgamesh:{name:"Gilgamesh",role:"Arsenal Caster",color:"#f2c14e",hp:80,atk:20,def:2,speed:64,r:4,
- attack:{type:"projectile",mult:.85,dur:.3,cd:.7,windup:.12,moveSlow:.55,speed:190,range:140,hitR:3,kb:40,color:"#fff0a0",glow:"#f2c14e",assist:{range:140,cone:Math.PI}},
+const DATA={gilgamesh:{name:"Gilgamesh",role:"Arsenal Caster",color:"#8a6cff",hp:80,atk:20,def:2,speed:64,r:4,
+ attack:{type:"projectile",mult:.85,dur:.3,cd:.7,windup:.12,moveSlow:.55,speed:190,range:140,hitR:3,kb:40,color:"#bfe9ff",glow:"#8a6cff",assist:{range:140,cone:Math.PI}},
  ai:{style:"ranged",engage:150,leash:160,keepMin:55,keepMax:100,attackRange:120,retreatHp:.3,slotTol:14}}};
-const SKILL={name:"Gate of Babylon",short:"Gate",cost:35,cd:10,color:"#f2c14e"};
+const SKILL={name:"Gate of Babylon",short:"Gate",cost:35,cd:10,color:"#8a6cff"};
 const CFG={
  triple:{every:3,mult:.7,spread:.28},
  ult:{range:150,fallback:60,R:72,gates:8,gateEvery:.1,start:.9,count:20,every:.12,fall:.3,hitR:17,mult:.7,kb:110,
@@ -635,7 +655,7 @@ function onShoot(ev){
   for(const d of[-CFG.triple.spread,CFG.triple.spread])
    g.projectiles.spawn({x:sx,y:sy,angle:ang+d,speed:a.speed,range:a.range,owner:h,mult:CFG.triple.mult,kb:a.kb,color:a.color,glow:a.glow,hitR:a.hitR});
   flashes.push({x:h.x-side,y:h.y-16,t:0,life:.28,k:1.2});
-  g.fx.ring(sx,sy-6,"#f2c14e",12,.25)}}
+  g.fx.ring(sx,sy-6,"#8a6cff",12,.25)}}
 function canCast(h){return alive(h)&&!(h.dashT>0)&&!(G&&G.chain.run>0)&&!(h.skCd>0)&&h.energy>=SKILL.cost}
 function cast(g,h,input){
  G=g;if(!canCast(h))return false;
@@ -646,7 +666,7 @@ function cast(g,h,input){
  const a=h.aimFor?h.aimFor(input||{},c.range,1.6):h.aim;
  const cx=best?best.x:h.x+Math.cos(a)*c.fallback,cy=best?best.y:h.y+Math.sin(a)*c.fallback;
  h.aim=Math.atan2(cy-h.y,cx-h.x);h.faceRight=cx>=h.x;
- g.fx.ring(cx,cy,"#f2c14e",c.R,.5);g.fx.burst(h.x,h.y-8,"#f2c14e",8);g.camera.shake(1.5,.15);
+ g.fx.ring(cx,cy,"#8a6cff",c.R,.5);g.fx.burst(h.x,h.y-8,"#8a6cff",8);g.camera.shake(1.5,.15);
  rains.push({h,cx,cy,t:0,next:0,shots:[],stop:false});
  return true}
 function canUlt(g,h){return alive(h)&&g.state==="playing"&&!(g.chain.run>0)&&h.ult>=100&&tgts(g).length>0}
@@ -656,8 +676,8 @@ function ultimate(g,h){
  const E=tgts(g);if(!E.length){g.notify("Tidak ada musuh");return false}
  const c=CFG.ult;h.ult=0;h.atkState=null;h.castT=c.castT;h.flash=1;h.invuln=Math.max(h.invuln,c.invuln);
  g.events.emit("skill",{hero:h,id:"gilgamesh"});g.chain.fl=.14;g.camera.shake(4,.4);g.hitStop=Math.max(g.hitStop,.1);
- g.fx.ring(h.x,h.y,"#f2c14e",30,.6);g.fx.burst(h.x,h.y-8,"#f2c14e",16);
- g.fx.damageNumber(h.x,h.y-30,"TREASURY OF THE KING!","#f2c14e",true);
+ g.fx.ring(h.x,h.y,"#8a6cff",30,.6);g.fx.burst(h.x,h.y-8,"#8a6cff",16);
+ g.fx.damageNumber(h.x,h.y-30,"TREASURY OF THE KING!","#8a6cff",true);
  /* pusat = musuh dengan tetangga terbanyak dalam radius 60 (kerumunan terpadat) */
  let best=null,bs=-1;
  for(const e of E){if(Math.hypot(e.x-h.x,e.y-h.y)>c.range)continue;let n=0;for(const o of E)if(Math.hypot(o.x-e.x,o.y-e.y)<=60)n++;if(n>bs){bs=n;best=e}}
@@ -665,7 +685,7 @@ function ultimate(g,h){
  h.aim=Math.atan2(cy-h.y,cx-h.x);h.faceRight=cx>=h.x;
  const gates=[];for(let i=0;i<c.gates;i++){const u=(i/(c.gates-1)-.5)*2;gates.push({x:cx+u*c.R*1.05,y:cy-c.gateY-(1-u*u)*c.arch,at:i*c.gateEvery})}
  const order=gates.map((_,i)=>i);for(let i=order.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
- g.fx.ring(cx,cy,"#f2c14e",c.R,.7);
+ g.fx.ring(cx,cy,"#8a6cff",c.R,.7);
  ults.push({h,cx,cy,t:0,gates,order,next:0,shots:[],fin:null,stop:false,end:0});
  return true}
 function tickUlt(g,dt){
@@ -680,45 +700,42 @@ function tickUlt(g,dt){
   for(const s of u.shots){
    if(!s.done){s.t+=dt;if(s.t>=c.fall){s.done=true;
     let hit=0;for(const e of tgts(g))if(Math.hypot(e.x-s.x,e.y-s.y)<=c.hitR+e.r){g.damageEnemy(e,u.h,c.mult*MM(u.h),c.kb,Math.atan2(e.y-s.y,e.x-s.x));hit++}
-    g.fx.ring(s.x,s.y,"#f2c14e",c.hitR+4,.3);g.fx.burst(s.x,s.y-4,"#fff0a0",hit?7:4);if(hit)g.camera.shake(.8,.08)}}
+    g.fx.ring(s.x,s.y,"#8a6cff",c.hitR+4,.3);g.fx.burst(s.x,s.y-4,"#bfe9ff",hit?7:4);if(hit)g.camera.shake(.8,.08)}}
    else s.age+=dt}
   const f=c.fin;
   if(!u.fin&&u.t>=f.at&&!u.stop)u.fin={t:0,done:false,age:0};
   if(u.fin){const F=u.fin;
    if(!F.done){F.t+=dt;if(F.t>=f.open+f.fall){F.done=true;
-    g.fx.ring(u.cx,u.cy,"#fff0a0",f.R+10,.5);g.fx.ring(u.cx,u.cy,"#f2c14e",f.R,.35);g.fx.burst(u.cx,u.cy-6,"#fff0a0",20);g.camera.shake(4,.3);g.hitStop=Math.max(g.hitStop,.1);
+    g.fx.ring(u.cx,u.cy,"#bfe9ff",f.R+10,.5);g.fx.ring(u.cx,u.cy,"#8a6cff",f.R,.35);g.fx.burst(u.cx,u.cy-6,"#bfe9ff",20);g.camera.shake(4,.3);g.hitStop=Math.max(g.hitStop,.1);
     for(const e of tgts(g))if(Math.hypot(e.x-u.cx,e.y-u.cy)<=f.R+e.r)g.damageEnemy(e,u.h,f.mult*MM(u.h),f.kb,Math.atan2(e.y-u.cy,e.x-u.cx),true)}}
    else F.age+=dt}
-  if((u.stop||u.fin&&u.fin.done&&u.fin.age>.6)&&u.shots.every(s=>s.done&&s.age>.3))ults.splice(i,1)
-  else if(u.stop&&!u.fin&&u.shots.every(s=>s.done&&s.age>.3))ults.splice(i,1)}}
-function drawUlt(c,g,P,D){
- const k=CFG.ult;
+  if((u.stop||u.fin&&u.fin.done&&u.fin.age>.6)&&u.shots.every(s=>s.done&&s.age>.45))ults.splice(i,1)
+  else if(u.stop&&!u.fin&&u.shots.every(s=>s.done&&s.age>.45))ults.splice(i,1)}}
+function drawUlt(c,g){
+ const k=CFG.ult,F=window.__gilFx;
  for(const u of ults){
   const closing=u.fin&&u.fin.done?Math.max(0,1-u.fin.age/.6):1,vis=Math.min(1,u.t/.3)*closing;
-  c.globalAlpha=.4*vis;c.strokeStyle=P.G;c.lineWidth=1;c.beginPath();c.ellipse(R(u.cx),R(u.cy),k.R,k.R*.55,0,0,TAU);c.stroke();c.globalAlpha=1;
-  for(const gt of u.gates){const o=Math.min(1,Math.max(0,(u.t-gt.at)/.3))*closing;if(o>0&&D)D.gate(c,gt.x,gt.y,g.time*2.5,o,{r:14,weapon:false})}
+  F.circle(c,u.cx,u.cy,k.R,vis,.55);F.vortex(c,u.cx,u.cy,k.R*.8,vis*.7);
+  for(const gt of u.gates){const o=Math.min(1,Math.max(0,(u.t-gt.at)/.3))*closing;if(o>0)F.gate(c,gt.x,gt.y,12,o)}
   for(const s of u.shots){
-   if(!s.done&&s.t>0){const p=s.t/k.fall,x=s.gx+(s.x-s.gx)*p,y=s.gy+(s.y-s.gy)*p,a=Math.atan2(s.y-s.gy,s.x-s.gx),ca=Math.cos(a),sa=Math.sin(a);
-    c.globalAlpha=.2+.5*p;c.strokeStyle=P.G;c.lineWidth=1;c.beginPath();c.ellipse(R(s.x),R(s.y),k.hitR*(.4+.6*p),k.hitR*(.4+.6*p)*.55,0,0,TAU);c.stroke();c.globalAlpha=1;
-    c.strokeStyle=P.G;c.lineWidth=2;c.beginPath();c.moveTo(R(x-ca*9),R(y-sa*9));c.lineTo(R(x),R(y));c.stroke();
-    c.strokeStyle=P.L;c.lineWidth=1;c.beginPath();c.moveTo(R(x-ca*7),R(y-sa*7));c.lineTo(R(x+ca),R(y+sa));c.stroke()}
-   else if(s.done&&s.age<.3){c.globalAlpha=1-s.age/.3;c.fillStyle=P.L;c.fillRect(R(s.x)-1,R(s.y)-5,2,6);c.globalAlpha=1}}
-  if(u.fin){const F=u.fin,f=k.fin;
-   if(!F.done){const o=Math.min(1,F.t/f.open),fp=Math.max(0,(F.t-f.open)/f.fall),gy=u.cy-130;
-    if(D)D.gate(c,u.cx,gy,g.time*2,o,{r:28,weapon:false});
-    c.globalAlpha=.3+.6*fp;c.strokeStyle=P.G;c.lineWidth=1;c.beginPath();c.ellipse(R(u.cx),R(u.cy),f.R*(.4+.6*fp),f.R*(.4+.6*fp)*.55,0,0,TAU);c.stroke();c.globalAlpha=1;
-    if(fp>0){const y=gy+(u.cy-gy)*fp;c.strokeStyle=P.G;c.lineWidth=5;c.beginPath();c.moveTo(R(u.cx),R(y-26));c.lineTo(R(u.cx),R(y));c.stroke();
-     c.strokeStyle=P.L;c.lineWidth=2;c.beginPath();c.moveTo(R(u.cx),R(y-24));c.lineTo(R(u.cx),R(y+2));c.stroke();c.fillStyle=P.L;c.fillRect(R(u.cx)-3,R(y)+1,7,3)}}
-   else if(F.age<.6){c.globalAlpha=1-F.age/.6;c.fillStyle=P.L;c.fillRect(R(u.cx)-2,R(u.cy)-14,4,16);c.globalAlpha=1}}}}
+   if(!s.done&&s.t>0){const p=s.t/k.fall,x=s.gx+(s.x-s.gx)*p,y=s.gy+(s.y-s.gy)*p,a=Math.atan2(s.y-s.gy,s.x-s.gx);
+    F.circle(c,s.x,s.y,k.hitR*(.5+.5*p),.3+.6*p);F.trail(c,x,y,a,34,.9);F.blade(c,x,y,a,16,2.5,1)}
+   else if(s.done)F.boom(c,s.x,s.y,k.hitR+7,s.age/.45,s.x+s.y)}
+  if(u.fin){const N=u.fin,f=k.fin;
+   if(!N.done){const o=Math.min(1,N.t/f.open),fp=Math.max(0,(N.t-f.open)/f.fall),gy=u.cy-130;
+    F.gate(c,u.cx,gy,28,o);F.circle(c,u.cx,u.cy,f.R*(.4+.6*fp),.4+.6*fp,.55);
+    for(let i=0;i<3;i++)F.bolt(c,u.cx+(i-1)*24,gy,u.cx+(i-1)*14,u.cy,i+5,fp);
+    if(fp>0){const y=gy+(u.cy-gy)*fp;F.pillar(c,u.cx,y,y-gy+10,7,.8);F.blade(c,u.cx,y+4,Math.PI/2,46,7,1)}}
+   else{F.boom(c,u.cx,u.cy,f.R,N.age/.6,7);F.pillar(c,u.cx,u.cy,150,10,1-N.age/.6)}}}}
 /* GATE CHAIN (Chain Attack): setara Meteor Chain Mage (3.4x di inti r46, 1.4x musuh lain), tanpa heal */
 function chain(g,h,ens){
  G=g;let c=null,best=-1;
  for(const e of ens){const n=ens.filter(o=>Math.hypot(o.x-e.x,o.y-e.y)<46).length;if(n>best){best=n;c=e}}
  if(c){
-  g.fx.ring(c.x,c.y,"#f2c14e",46,.6);g.fx.ring(c.x,c.y,"#fff0a0",28,.4);g.fx.burst(c.x,c.y-6,"#f2c14e",16);
+  g.fx.ring(c.x,c.y,"#8a6cff",46,.6);g.fx.ring(c.x,c.y,"#bfe9ff",28,.4);g.fx.burst(c.x,c.y-6,"#8a6cff",16);
   chainFx.push({x:c.x,y:c.y,t:0});
   for(const e of ens)g.damageEnemy(e,h,(Math.hypot(c.x-e.x,c.y-e.y)<=46+e.r?3.4:1.4)*MM(h),150,Math.atan2(e.y-c.y,e.x-c.x),true)}
- g.fx.damageNumber(h.x,h.y-30,"GATE CHAIN!","#f2c14e",true)}
+ g.fx.damageNumber(h.x,h.y-30,"GATE CHAIN!","#8a6cff",true)}
 function tick(dt){
  const g=G;if(!g||g.state!=="playing")return;
  for(let i=chainFx.length-1;i>=0;i--){chainFx[i].t+=dt;if(chainFx[i].t>=.9)chainFx.splice(i,1)}
@@ -734,38 +751,31 @@ function tick(dt){
   for(const s of r.shots){if(s.done)continue;s.t+=dt;
    if(s.t>=c.fall){s.done=true;s.t=c.fall;s.age=0;
     let hit=0;for(const e of tgts(g))if(Math.hypot(e.x-s.x,e.y-s.y)<=c.hitR+e.r){g.damageEnemy(e,r.h,c.mult*MM(r.h),c.kb,Math.atan2(e.y-s.y,e.x-s.x));hit++}
-    g.fx.ring(s.x,s.y,"#f2c14e",c.hitR+4,.3);g.fx.burst(s.x,s.y-4,"#fff0a0",hit?7:4);if(hit)g.camera.shake(.8,.08)}
+    g.fx.ring(s.x,s.y,"#8a6cff",c.hitR+4,.3);g.fx.burst(s.x,s.y-4,"#bfe9ff",hit?7:4);if(hit)g.camera.shake(.8,.08)}
    else if(s.age!=null)s.age+=dt}
   for(const s of r.shots)if(s.done)s.age=(s.age||0)+dt;
-  if((r.stop||r.next>=c.count)&&r.shots.every(s=>s.done&&s.age>.3))rains.splice(i,1)}}
+  if((r.stop||r.next>=c.count)&&r.shots.every(s=>s.done&&s.age>.7))rains.splice(i,1)}}
 function drawFx(c){
- const D=window.__gilDesign,P=D?D.PAL:{G:"#f2c14e",L:"#fff0a0"},g=G;if(!g)return;
+ const F=window.__gilFx,g=G;if(!g||!F)return;
  c.save();
  for(const f of flashes){const k=Math.min(1,f.t/.08)*(1-Math.max(0,(f.t-.14)/(f.life-.14)));
-  if(D)D.gate(c,f.x,f.y,g.time*3,k,{r:4*f.k,weapon:false});else{c.fillStyle=P.G;c.fillRect(R(f.x)-2,R(f.y)-2,4,4)}}
- /* pedang pada peluru Arsenal Volley */
+  F.gate(c,f.x,f.y,4.5*f.k,k)}
  for(const p of g.projectiles.list){if(!p.owner||p.owner.id!=="gilgamesh")continue;
-  const a=Math.cos(p.angle),b=Math.sin(p.angle),x=p.x,y=p.y-6;
-  c.strokeStyle=P.G;c.lineWidth=2;c.beginPath();c.moveTo(R(x-a*8),R(y-b*8));c.lineTo(R(x),R(y));c.stroke();
-  c.strokeStyle=P.L;c.lineWidth=1;c.beginPath();c.moveTo(R(x-a*6),R(y-b*6));c.lineTo(R(x+a*2),R(y+b*2));c.stroke()}
- drawUlt(c,g,P,D);
+  F.trail(c,p.x,p.y-6,p.angle,24,.9);F.blade(c,p.x+Math.cos(p.angle)*3,p.y-6+Math.sin(p.angle)*3,p.angle,13,2,1)}
+ drawUlt(c,g);
  for(const f of chainFx){const o=Math.min(1,f.t/.2)*(f.t>.7?Math.max(0,1-(f.t-.7)/.2):1);
-  if(D)D.gate(c,f.x,f.y-80,g.time*2.5,o,{r:20,weapon:false});
-  for(let i=0;i<5;i++){const st=.12+i*.07,p=Math.min(1,Math.max(0,(f.t-st)/.25));if(p<=0||f.t>.75)continue;
-   const x=f.x+(i-2)*9,y=f.y-80+(f.y-(f.y-80))*p-(i%2)*4;
-   c.strokeStyle=P.G;c.lineWidth=2;c.beginPath();c.moveTo(R(x),R(y-9));c.lineTo(R(x),R(y));c.stroke();
-   c.strokeStyle=P.L;c.lineWidth=1;c.beginPath();c.moveTo(R(x),R(y-7));c.lineTo(R(x),R(y+1));c.stroke()}}
+  F.circle(c,f.x,f.y,46,o,.45);F.gate(c,f.x,f.y-80,20,o);
+  for(let i=0;i<5;i++){const st=.12+i*.07,p=Math.min(1,Math.max(0,(f.t-st)/.25));if(p<=0)continue;
+   const x=f.x+(i-2)*14,y=f.y-80+80*p;
+   if(p<1){F.bolt(c,f.x,f.y-80,x,y,i,1);F.blade(c,x,y,Math.PI/2,18,3,1)}else F.boom(c,x,f.y,16,(f.t-st-.25)/.4,i+3)}}
  const cf=CFG.rain;
  for(const r of rains){
   const open=Math.min(1,r.t/cf.open),close=r.next>=cf.count?Math.max(0,1-(r.t-(cf.open+cf.count*cf.every+cf.fall))/.35):1,k=open*Math.min(1,close);
-  c.globalAlpha=.35*k;c.strokeStyle=P.G;c.lineWidth=1;c.beginPath();c.ellipse(R(r.cx),R(r.cy),cf.R,cf.R*.55,0,0,TAU);c.stroke();c.globalAlpha=1;
-  if(D)D.gate(c,r.cx,r.cy-cf.rise*.7,g.time*2,k,{r:18,weapon:false});
+  F.circle(c,r.cx,r.cy,cf.R,k,.55);F.gate(c,r.cx,r.cy-cf.rise*.7,18,k);
   for(const s of r.shots){
    if(!s.done){const u=s.t/cf.fall,y=s.y-(1-u)*cf.rise;
-    c.globalAlpha=.25+.5*u;c.strokeStyle=P.G;c.beginPath();c.ellipse(R(s.x),R(s.y),cf.hitR*(.4+.6*u),cf.hitR*(.4+.6*u)*.55,0,0,TAU);c.stroke();c.globalAlpha=1;
-    c.strokeStyle=P.G;c.lineWidth=2;c.beginPath();c.moveTo(R(s.x),R(y-9));c.lineTo(R(s.x),R(y));c.stroke();
-    c.strokeStyle=P.L;c.lineWidth=1;c.beginPath();c.moveTo(R(s.x),R(y-7));c.lineTo(R(s.x),R(y+1));c.stroke();c.fillStyle=P.L;c.fillRect(R(s.x)-1,R(y)+1,3,2)}
-   else if(s.age<.3){c.globalAlpha=1-s.age/.3;c.fillStyle=P.L;c.fillRect(R(s.x)-1,R(s.y)-5,2,6);c.globalAlpha=1}}}
+    F.circle(c,s.x,s.y,cf.hitR*(.5+.5*u),.3+.6*u);F.trail(c,s.x,y,Math.PI/2,36,.9);F.blade(c,s.x,y+3,Math.PI/2,18,3,1)}
+   else F.boom(c,s.x,s.y,cf.hitR+8,s.age/.7,s.x+s.y)}}
  c.restore()}
 function attach(g){
  if(!g||g.__gilMech)return;g.__gilMech=1;G=g;
