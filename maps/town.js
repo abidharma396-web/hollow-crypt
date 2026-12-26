@@ -2046,7 +2046,7 @@ function drawPlayerBase(c,t,ox,oy){
  const im=heroImg(),fr=F(t*(ST.moving?9:3))%2;
  c.save();if(ST.face<0){c.translate(x,0);c.scale(-1,1);c.translate(-x,0)}
  const gs=ST.hero==="gilgamesh"&&window.__hcGame&&window.__hcGame.assets.get("gil_sprite");
- if(gs)c.drawImage(gs,fr?16:0,ST.moving?16:0,16,16,x-8,y-15,16,16);else if(im)c.drawImage(im,HERO_COL[ST.hero]*16,fr?32:0,16,16,x-8,y-15,16,16);
+ if(gs){const nf=ST.moving?6:8,fi=F(t*(ST.moving?13:6))%nf;c.drawImage(gs,fi*16,ST.moving?16:0,16,16,x-8,y-15,16,16)}else if(im)c.drawImage(im,HERO_COL[ST.hero]*16,fr?32:0,16,16,x-8,y-15,16,16);
  else{const g=A.get("npc_guard_"+(ST.moving?"walk":"idle"),t);if(g)c.drawImage(g,x-8,y-15)}
  c.restore()}
 function drawObj(c,o,t,ox,oy){

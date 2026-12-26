@@ -477,7 +477,7 @@ const SPEC={
  concept:"Raja Uruk gaya kasual: rambut biru runcing, mata biru, kemeja putih berkerah dengan kancing, celana gelap. Bertarung dengan senjata yang keluar dari portal (Gate of Babylon) di sekelilingnya.",
  silhouette:"Rambut biru runcing + kemeja putih berkerah (beda dari Mage bertopi lebar & Assassin berkerudung).",
  size:{frame:[16,16],hitbox:4,heightPx:15,hudPortrait:[32,32]},
- anim:{idle:{frames:2,fps:2},walk:{frames:2,fps:6},cast:{dur:.3},skill:{dur:.5},hurt:{dur:.2},death:{dur:.7}},
+ anim:{idle:{frames:8,fps:6},walk:{frames:6,fps:13},attack:{frames:5,dur:.3},skill:{frames:6,dur:.5},ult:{frames:6,dur:.6},hold:{frames:4,fps:6},cast:{dur:.3},hurt:{dur:.2},death:{dur:.7}},
  sheetColumn:"kolom baru setelah kolom hero lama (diputuskan di Phase 4)",
  notes:["Basic attack (Phase 2): senjata melesat dari portal emas kecil di samping bahu.","Skill (Phase 2): portal besar di atas kepala, hujan senjata.","Efek aditif: emas hangat (255,208,90); portal: emas + inti ungu gelap."]
 };
@@ -545,10 +545,48 @@ const DEAD=[
 " .HHJhssWWWWkkn.",
 "  ............  "];
 POSES.dead=[DEAD,DEAD];
+/* ---------- ANIMASI v2 (lebih hidup): idle napas+kedip+rambut, jalan 6 frame, serangan dasar, skill, ultimate ----------
+   Semua frame diturunkan dari BASE (identitas desain tetap). Lembar sprite "gil_sprite": baris 0 idle(8) · 1 walk(6) · 2 attack(5) · 3 skill(6) · 4 ult(6) · 5 hold(4) · 6 cast(2, kompatibilitas) */
+POSES.idle=[["    .  ..  .    ", "   .H..HH..H.   ", "  .HIHHIIHHHH.  ", "  .HIIHHHHHHH.  ", "  .HHHHsHHsHH.  ", "  .JHsessesHJ.  ", "  .JHsEssEsHJ.  ", "   .JhsssshJ.   ", "    .SWhhWS.    ", "  ..WWWssWWW..  ", " .WWS.WWbW.SWW. ", " .WWS.WWSW.SWW. ", " .ss..WWbW..ss. ", "    .kkGGkk.    ", "    .dk..kd.    ", "    .nn..nn.    "],
+["    .  ..   .   ", "   .H..HH..H.   ", "  .HIHHIIHHHH.  ", "  .HIIHHHHHHH.  ", "  .HHHHsHHsHH.  ", "  .JHsessesHJ.  ", "  .JHsEssEsHJ.  ", "   .JhsssshJ.   ", "    .SWhhWS.    ", "  ..WWWssWWW..  ", " .WWS.WWbW.SWW. ", " .WWS.WWSW.SWW. ", " .ss..WWbW..ss. ", "    .kkGGkk.    ", "    .dk..kd.    ", "    .nn..nn.    "],
+["                ", "   .   ..  .    ", "   .H.HH...H.   ", "  .HIHHIIHHHH.  ", "  .HIIHHHHHHH.  ", "  .HHHHsHHsHH.  ", "  .JHsessesHJ.  ", "  .JHsEssEsHJ.  ", "   .JhsssshJ.   ", "    .SWhhWS.    ", "  ..WWWssWWW..  ", " .WWS.WWbW.SWW. ", " .ss..WWbW..ss. ", "    .kkGGkk.    ", "    .dk..kd.    ", "    .nn..nn.    "],
+["                ", "   .   ..  .    ", "   .H.HH...H.   ", "  .HIHHIIHHHH.  ", "  .HIIHHHHHHH.  ", "  .HHHHsHHsHH.  ", "  .JHsessesHJ.  ", "  .JHsEssEsHJ.  ", "   .JhsssshJ.   ", "    .SWhhWS.    ", "  ..WWWssWWW..  ", " .WWS.WWbW.SWW. ", " .ss..WWbW..ss. ", "    .kkGGkk.    ", "    .dk..kd.    ", "    .nn..nn.    "],
+["                ", "    .  ..  . .  ", "   .H..HH..H.H. ", "  .HIHHIIHHHH.  ", "  .HIIHHHHHHH.  ", "  .HHHHsHHsHH.  ", "  .JHsessesHJ.  ", "  .JHsEssEsHJ.  ", "   .JhsssshJ.   ", "    .SWhhWS.    ", "  ..WWWssWWW..  ", " .WWS.WWbW.SWW. ", " .ss..WWbW..ss. ", "    .kkGGkk.    ", "    .dk..kd.    ", "    .nn..nn.    "],
+["    .  ..  . .  ", "   .H..HH..H.H. ", "  .HIHHIIHHHH.  ", "  .HIIHHHHHHH.  ", "  .HHHHsHHsHH.  ", "  .JHsessesHJ.  ", "  .JHsEssEsHJ.  ", "   .JhsssshJ.   ", "    .SWhhWS.    ", "  ..WWWssWWW..  ", " .WWS.WWbW.SWW. ", " .WWS.WWSW.SWW. ", " .ss..WWbW..ss. ", "    .kkGGkk.    ", "    .dk..kd.    ", "    .nn..nn.    "],
+["    .  ..   .   ", "   .H..HH..H.   ", "  .HIHHIIHHHH.  ", "  .HIIHHHHHHH.  ", "  .HHHHsHHsHH.  ", "  .JHssssssHJ.  ", "  .JHEssssEHJ.  ", "   .JhsssshJ.   ", "    .SWhhWS.    ", "  ..WWWssWWW..  ", " .WWS.WWbW.SWW. ", " .WWS.WWSW.SWW. ", " .ss..WWbW..ss. ", "    .kkGGkk.    ", "    .dk..kd.    ", "    .nn..nn.    "],
+["  .   ..   .    ", "  .H..HH...H.   ", "  .HIHHIIHHHH.  ", "  .HIIHHHHHHH.  ", "  .HHHHsHHsHH.  ", "  .JHsessesHJ.  ", "  .JHsEssEsHJ.  ", "   .JhsssshJ.   ", "    .SWhhWS.    ", "  ..WWWssWWW..  ", " .WWS.WWbW.SWW. ", " .WWS.WWSW.SWW. ", " .ss..WWbW..ss. ", "    .kkGGkk.    ", "    .dk..kd.    ", "    .nn..nn.    "]];
+POSES.walk=[["    .  ..   .   ", "   .H..HH..H.   ", "  .HIHHIIHHHH.  ", "  .HIIHHHHHHH.  ", "  .HHHHsHHsHH.  ", "  .JHsessesHJ.  ", "  .JHsEssEsHJ.  ", "   .JhsssshJ.   ", "    .SWhhWS.    ", "  ..WWWssWWW..  ", " .WWS.WWbW.SWW. ", " .ss..WWSW..ss. ", "     .WWbW.     ", "    .kkGGkk.    ", "   .dk.  .kd.   ", "   .nn.  .nn.   "],
+["    .  ..  .    ", "   .H..HH..H.   ", "  .HIHHIIHHHH.  ", "  .HIIHHHHHHH.  ", "  .HHHHsHHsHH.  ", "  .JHsessesHJ.  ", "  .JHsEssEsHJ.  ", "   .JhsssshJ.   ", "    .SWhhWS.    ", "  ..WWWssWWW..  ", " .WWS.WWbW.SWW. ", " .WWS.WWSW.SWW. ", " .ss..WWbW..ss. ", "    .kkGGkk.    ", "    .dk..kd.    ", "    .nn. .nn.   "],
+["   .   ..  .    ", "   .H.HH...H.   ", "  .HIHHIIHHHH.  ", "  .HIIHHHHHHH.  ", "  .HHHHsHHsHH.  ", "  .JHsessesHJ.  ", "  .JHsEssEsHJ.  ", "   .JhsssshJ.   ", "    .SWhhWS.    ", "  ..WWWssWWW..  ", " .WWS.WWbW.SWW. ", " .WWS.WWSW.SWW. ", " .WWS.WWbW.SWW. ", " .ss.kkGGkk.ss. ", "     .dkkd.     ", "     .nnnn.     "],
+["    .  ..  . .  ", "   .H..HH..H.H. ", "  .HIHHIIHHHH.  ", "  .HIIHHHHHHH.  ", "  .HHHHsHHsHH.  ", "  .JHsessesHJ.  ", "  .JHsEssEsHJ.  ", "   .JhsssshJ.   ", "    .SWhhWS.    ", "  ..WWWssWWW..  ", " .WWS.WWbW.SWW. ", " .ss..WWSW.SWW. ", " .ss..WWbW..ss. ", "    .kkGGkk.    ", "   .dk.  .kd.   ", "   .nn.  .nn.   "],
+["    .  ..  .    ", "   .H..HH..H.   ", "  .HIHHIIHHHH.  ", "  .HIIHHHHHHH.  ", "  .HHHHsHHsHH.  ", "  .JHsessesHJ.  ", "  .JHsEssEsHJ.  ", "   .JhsssshJ.   ", "    .SWhhWS.    ", "  ..WWWssWWW..  ", " .WWS.WWbW.SWW. ", " .WWS.WWSW.SWW. ", " .ss..WWbW..ss. ", "    .kkGGkk.    ", "    .dk..kd.    ", "   .nn. .nn.    "],
+["  .   ..   .    ", "  .H..HH...H.   ", "  .HIHHIIHHHH.  ", "  .HIIHHHHHHH.  ", "  .HHHHsHHsHH.  ", "  .JHsessesHJ.  ", "  .JHsEssEsHJ.  ", "   .JhsssshJ.   ", "    .SWhhWS.    ", "  ..WWWssWWW..  ", " .WWS.WWbW.SWW. ", " .WWS.WWSW.SWW. ", " .WWS.WWbW.SWW. ", " .ss.kkGGkk.ss. ", "     .dkkd.     ", "     .nnnn.     "]];
+POSES.attack=[["                ", "   .   ..  .    ", "   .H.HH...H.   ", "  .HIHHIIHHHH.  ", "  .HIIHHHHHHH.  ", "  .HHHHsHHsHH.  ", "  .JHsessesHJ.  ", "  .JHsEssEsHJ.  ", "   .JhsssshJ.   ", "    .SWhhWS.    ", "  ..WWWssWW..   ", " .WWS.WWbW.SW.  ", " .ss..WWbW..s.  ", "    .kkGGkk     ", "    .dk..kd.    ", "    .nn..nn.    "],
+["                ", "   .   ..  .    ", "   .H.HH...H.   ", "  .HIHHIIHHHH.  ", "  .HIIHHHHHHH.  ", "  .HHHHsHHsHH.  ", "  .JHsessesHJ.  ", "  .JHsEssEsHJ.  ", "   .Jhssssh  .. ", "    .SWhhWS .ss.", "  ..WWWssWW .WS.", " .WWS.WWbW. WW. ", " .ss..WWbW.     ", "    .kkGGkk     ", "    .dk..kd.    ", "    .nn..nn.    "],
+["    .  ..  . .  ", "   .H..HH..H.H. ", "  .HIHHIIHHHH.  ", "  .HIIHHHHHHH.  ", "  .HHHHsHHsHH.  ", "  .JHsessesHJ.  ", "  .JHsEssEsHJ.  ", "   .JhsssshJ.   ", "    .SWhhWS     ", "  ..WWWssWW.....", " .WWS.WWbW.SWWss", " .WWS.WWSW.SSWss", " .ss..WWbW......", "    .kkGGkk     ", "    .dk..kd.    ", "    .nn..nn.    "],
+["    .  ..   .   ", "   .H..HH..H.   ", "  .HIHHIIHHHH.  ", "  .HIIHHHHHHH.  ", "  .HHHHsHHsHH.  ", "  .JHsessesHJ.  ", "  .JHsEssEsHJ.  ", "   .JhsssshJ.   ", "    .SWhhWS     ", "  ..WWWssWW.....", " .WWS.WWbW.SWWss", " .WWS.WWSW.SSWss", " .ss..WWbW......", "    .kkGGkk     ", "    .dk..kd.    ", "    .nn..nn.    "],
+["    .  ..  .    ", "   .H..HH..H.   ", "  .HIHHIIHHHH.  ", "  .HIIHHHHHHH.  ", "  .HHHHsHHsHH.  ", "  .JHsessesHJ.  ", "  .JHsEssEsHJ.  ", "   .Jhssssh  .. ", "    .SWhhWS .ss.", "  ..WWWssWW .WS.", " .WWS.WWbW. WW. ", " .WWS.WWSW.WS.  ", " .ss..WWbW.     ", "    .kkGGkk     ", "    .dk..kd.    ", "    .nn..nn.    "]];
+POSES.skill=[["                ", "   .   ..  .    ", "   .H.HH...H.   ", "  .HIHHIIHHHH.  ", "  .HIIHHHHHHH.  ", "  .HHHHsHHsHH.  ", "  .JHsessesHJ.  ", "  .JHsEssEsHJ.  ", "   .Jhssssh  .. ", "    .SWhhWS .ss.", "  ..WWWssWW .WS.", " .WWS.WWbW. WW. ", " .ss..WWbW.     ", "    .kkGGkk     ", "    .dk..kd.    ", "    .nn..nn.    "],
+["    .  ..   .   ", "   .H..HH..H.   ", "  .HIHHIIHHHH.  ", "  .HIIHHHHHHH.  ", "  .HHHHsHHsHH.  ", "  .JHsessesHJ.  ", "  .JHsEssEsHJ.  ", "   .Jhssssh  .. ", "    .SWhhWS .ss.", "  ..WWWssWW .WS.", " .WWS.WWbW. WW. ", " .WWS.WWSW.WS.  ", " .ss..WWbW.     ", "    .kkGGkk     ", "    .dk..kd.    ", "    .nn..nn.    "],
+["    .  ..  . .  ", "   .H..HH..H.H. ", "  .HIHHIIHHHH.  ", "  .HIIHHHHHHH.  ", "  .HHHHsHHsHH.  ", "  .JHsesses  .. ", "  .JHsEssEs .ss.", "   .Jhssssh .WS.", "    .SWhhWS WW. ", "  ..WWWssWWWS.  ", " .WWS.WWbW.     ", " .WWS.WWSW.     ", " .ss..WWbW.     ", "    .kkGGkk     ", "     .dkkd.     ", "     .nnnn.     "],
+["  .   ..   .    ", "  .H..HH...H.   ", "  .HIHHIIHHHH.  ", "  .HIIHHHHHHH.w ", "  .HHHHsHHsHHp p", "  .JHsesses  .. ", "  .JHsEssEs .ss.", "   .Jhssssh .WS.", "    .SWhhWS WW. ", "  ..WWWssWWWS.  ", " .WWS.WWbW.     ", " .WWS.WWSW.     ", " .ss..WWbW.     ", "    .kkGGkk     ", "    .dk..kd.    ", "     .n..n.     "],
+["    .  ..  . .  ", "   .H..HH..H.H. ", "  .HIHHIIHHHH.w ", "  .HIIHHHHHHp. p", "  .HHHHsHHsHH.w ", "  .JHsesses  .. ", "  .JHsEssEs .ss.", "   .Jhssssh .WS.", "    .SWhhWS WW. ", "  ..WWWssWWWS.  ", " .WWS.WWbW.     ", " .WWS.WWSW.     ", " .ss..WWbW.     ", "    .kkGGkk     ", "    .dk..kd.    ", "     .n..n.     "],
+["    .  ..   .   ", "   .H..HH..H.   ", "  .HIHHIIHHHH.  ", "  .HIIHHHHHHH.  ", "  .HHHHsHHsHH.  ", "  .JHsessesHJ.  ", "  .JHsEssEsHJ.  ", "   .JhsssshJ.   ", "    .SWhhWS     ", "  ..WWWssWW.....", " .WWS.WWbW.SWWss", " .WWS.WWSW.SSWss", " .ss..WWbW......", "    .kkGGkk     ", "    .dk..kd.    ", "    .nn..nn.    "]];
+POSES.ult=[["                ", "   .   ..  .    ", "   .H.HH...H.   ", "  .HIHHIIHHHH.  ", "  .HIIHHHHHHH.  ", "  .HHHHsHHsHH.  ", "  .JHsessesHJ.  ", "  .JHsEssEsHJ.  ", "   .JhsssshJ.   ", "    .SWhhWS.    ", "  ..WWWssWW..   ", " .WWS.WWbW.SW.  ", " .WWS.WWbW..s.  ", " .ss.kkGGkk     ", "    .dk..kd.    ", "    .nn..nn.    "],
+["                ", "   .   ..  .    ", "   .H.HH...H.   ", "  .HIHHIIHHHH.  ", "  .HIIHHHHHHH.  ", "  .HHHHsHHsHH.  ", "  .JHsessesHJ.  ", "  .JHsEssEsHJ.  ", "   .JhsssshJ.   ", "    .SWhhWS.    ", "  ..WWWssWWW..  ", " .WWS.WWbW.SWW. ", " .ss..WWbW..ss. ", "    .kkGGkk.    ", "    .dk..kd.    ", "    .nn..nn.    "],
+["    .  ..  . .  ", "   .H..HH..H.H. ", "  .HIHHIIHHHH.  ", "  .HIIHHHHHHH.  ", "  .HHHHsHHsHH.  ", "  .JHsessesHJ.  ", "  .JHsEssEsHJ.  ", " ..  hssssh  .. ", ".ss. SWhhWS .ss.", ".WW. WWssWW .WS.", " .WW .WWbW. WW. ", "  .WW.WWSW.WS.  ", "     .WWbW.     ", "     kkGGkk     ", "     .dkkd.     ", "     .nnnn.     "],
+["    .  ..  . .  ", "   .H..HH..H.H. ", "  .HIHHIIHHHH.  ", " w.HIIHHHHHHH.w ", "  .HHHHsHHsHH.  ", " ..  sesses  .. ", ".ss. sEssEs .ss.", ".WW. hssssh .WS.", " .WW SWhhWS WW. ", "  .WWWWssWWWS.  ", "     .WWbW.     ", "     .WWSW.     ", "     .WWbW.     ", "     kkGGkk     ", "     .dkkd.     ", "     .nnnn.     "],
+["  .   ..   .    ", "  .H..HH...H.   ", " w.HIHHIIHHHH.w ", "  .pIIHHHHHHp.  ", " p.HHHHsHHsHH.p ", " ..  sesses  .. ", ".ss. sEssEs .ss.", ".WW. hssssh .WS.", " .WW SWhhWS WW. ", "  .WWWWssWWWS.  ", "     .WWbW.     ", "     .WWSW.     ", "     .WWbW.     ", "     kkGGkk     ", "    .dk..kd.    ", "     .n..n.     "],
+["    .  ..  . .  ", " w .H..HH..H.Hw ", "  pHIHHIIHHHHp  ", "p .HIIHHHHHHH. p", "  .HHHHsHHsHH.  ", " ..  sesses  .. ", ".ss. sEssEs .ss.", ".WW. hssssh .WS.", " .WW SWhhWS WW. ", "  .WWWWssWWWS.  ", "     .WWbW.     ", "     .WWSW.     ", "     .WWbW.     ", "     kkGGkk     ", "    .dk..kd.    ", "     .n..n.     "]];
+POSES.hold=[["    .  ..  . .  ", "   .H..HH..H.H. ", " w.HIHHIIHHHH.w ", "  .pIIHHHHHHp.  ", "  .HHHHsHHsHH.  ", " ..  sesses  .. ", ".ss. sEssEs .ss.", ".WW. hssssh .WS.", " .WW SWhhWS WW. ", "  .WWWWssWWWS.  ", "     .WWbW.     ", "     .WWSW.     ", "     .WWbW.     ", "     kkGGkk     ", "    .dk..kd.    ", "     .n..n.     "],
+["  .   ..   .    ", " w.H..HH...H. w ", "  .HIHHIIHHHHp  ", "p .HIIHHHHHHH. p", "  .HHHHsHHsHH.  ", " ..  sesses  .. ", ".ss. sEssEs .ss.", ".WW. hssssh .WS.", " .WW SWhhWS WW. ", "  .WWWWssWWWS.  ", "     .WWbW.     ", "     .WWSW.     ", "     .WWbW.     ", "     kkGGkk     ", "    .dk..kd.    ", "     .n..n.     "],
+["    .  ..   .   ", "   wH..HH..Hw   ", " p.HIHHIIHHHH.p ", "  .HIIHHHHHHH.  ", "  .HHHHsHHsHH.  ", " ..  sesses  .. ", ".ss. sEssEs .ss.", ".WW. hssssh .WS.", " .WW SWhhWS WW. ", "  .WWWWssWWWS.  ", "     .WWbW.     ", "     .WWSW.     ", "     .WWbW.     ", "     kkGGkk     ", "    .dk..kd.    ", "     .n..n.     "],
+["   .   ..  .    ", "  p.H.HH...H.   ", "p .HIHHIIHHHH. p", " w.HIIHHHHHHH.w ", "  .HHHHsHHsHH.  ", " ..  sesses  .. ", ".ss. sEssEs .ss.", ".WW. hssssh .WS.", " .WW SWhhWS WW. ", "  .WWWWssWWWS.  ", "     .WWbW.     ", "     .WWSW.     ", "     .WWbW.     ", "     kkGGkk     ", "    .dk..kd.    ", "     .n..n.     "]];
+POSES.cast=[POSES.skill[2],POSES.skill[3]];
 POSES.hurt=POSES.idle;
 
 /* ---------- gambar ---------- */
-function frame(pose,t){const p=POSES[pose]||POSES.idle,fps=(SPEC.anim[pose]&&SPEC.anim[pose].fps)||2;return p[Math.floor((t||0)*fps)%p.length]}
+function frame(pose,t){const p=POSES[pose]||POSES.idle,fps=(SPEC.anim[pose]&&(SPEC.anim[pose].fps||(SPEC.anim[pose].dur&&SPEC.anim[pose].frames/SPEC.anim[pose].dur)))||2;return p[Math.floor((t||0)*fps)%p.length]}
 function draw(c,x,y,pose,t,o){
  o=o||{};const m=frame(pose,t),sc=o.scale||1,bob=pose==="idle"?R(Math.sin((t||0)*2.2)*.6):0;
  c.save();c.translate(R(x),R(y));if(o.flip)c.scale(-1,1);
@@ -815,19 +853,27 @@ const ro=window.__roster={ALL,DEF,INFO,KEY,
    g.party.reset=function(...x){const o=r(...x);for(const h of g.party.heroes)if(h.id==="gilgamesh")castAnim(h);return o}}
   paint()},
  /* set animasi Gilgamesh: idle/walk/cast dari sheet "gil_sprite" (sel 16x16: baris 0 idle, 1 walk, 2 cast; kolom = frame A/B) */
- gilSet(){const f=(r,fps)=>({image:"gil_sprite",fw:16,fh:16,frames:[[0,r*16],[16,r*16]],fps,loop:true,scale:1,anchor:{x:8,y:15}});
-  return{placeholderColor:"#f2c14e",tint:null,idle:f(0,2),walk:f(1,6),cast:f(2,4)}},
+ gilSet(){const f=(r,n,fps,loop)=>({image:"gil_sprite",fw:16,fh:16,frames:Array.from({length:n},(_,i)=>[i*16,r*16]),fps,loop:loop!==false,scale:1,anchor:{x:8,y:15}});
+  return{placeholderColor:"#f2c14e",tint:null,idle:f(0,8,6),walk:f(1,6,13),attack:f(2,5,16,false),skill:f(3,6,12,false),ult:f(4,6,10,false),hold:f(5,4,6),cast:f(6,2,4)}},
  card(qt,e,h){e.hid=h.id;const d=h.data,a=e.el.querySelector(".pname");if(a)a.textContent=d.name;e.el.style.setProperty("--c",d.color);e.el.setAttribute("aria-label","Pilih "+d.name);
   const cv=e.el.querySelector("canvas");if(cv){const c=cv.getContext("2d");c.clearRect(0,0,16,16);qt.drawFace(cv,h.id,d.color)}},
  skillStub(h){return window.__gilMech?window.__gilMech.cast(h.game,h,{}):false}};
 function sprite(g){
  const a=g&&g.assets,D=window.__gilDesign;if(!a||!a.images||!D||a.images.has("gil_sprite"))return;
- const cv=document.createElement("canvas");cv.width=32;cv.height=48;const c=cv.getContext("2d");
+ const cv=document.createElement("canvas");cv.width=128;cv.height=112;const c=cv.getContext("2d");
  const put=(m,ox,oy)=>{for(let j=0;j<16;j++)for(let i=0;i<16;i++){const ch=m[j][i];if(ch===" ")continue;c.fillStyle=ch==="."?D.PAL.o:(D.PAL[ch]||D.PAL.o);c.fillRect(ox+i,oy+j,1,1)}};
- put(D.POSES.idle[0],0,0);put(D.POSES.idle[1],16,0);put(D.POSES.walk[0],0,16);put(D.POSES.walk[1],16,16);put(D.POSES.cast[0],0,32);put(D.POSES.cast[1],16,32);
+ ["idle","walk","attack","skill","ult","hold","cast"].forEach((n,r)=>D.POSES[n].forEach((m,i)=>put(m,i*16,r*16)));
  a.images.set("gil_sprite",cv)}
-/* pose cast dipakai saat castT > 0 (skill/ultimate/chain) */
-function castAnim(h){const an=h.anim,pl=an.play.bind(an);an.play=function(n,o){return pl(h.castT>0&&(n==="idle"||n==="walk")?"cast":n,o)}}
+/* pemilih animasi Gilgamesh (engine hanya memanggil play("idle"/"walk")): prioritas cast(ult/skill) > serangan dasar > ult-hold (diam) > jalan/idle.
+   Animasi bertempo (attack/skill/ult) disinkronkan langsung ke timer game (atkState.t, castT), jadi pose pelepasan tepat saat senjata keluar. */
+function castAnim(h){const an=h.anim;if(an.__gil)return;an.__gil=1;const pl=an.play.bind(an);
+ an.play=function(n,o){let name=n,p=null;const M=window.__gilMech;
+  if(!h.dead){const ult=M&&M.ults&&M.ults.find(u=>u.h===h);
+   if(h.castT>0){if(ult&&ult.t<1){name="ult";p=1-h.castT/.6}else{name="skill";p=1-h.castT/.5}}
+   else if(h.atkState){name="attack";p=h.atkState.t/((h.atkState.c&&h.atkState.c.dur)||.3)}
+   else if(ult&&n==="idle")name="hold"}
+  pl(name,o);
+  if(p!=null&&an.anim){an.fpsOverride=0;an.t=Math.min(.999,Math.max(0,p))*an.anim.frames.length/an.anim.fps;an.finished=false}}}
 /* ultimate Gilgamesh (Treasury of the King) */
 if(window.__tag&&window.__tag.ultimate&&!window.__tag.__rosterW){const u=window.__tag.ultimate;window.__tag.__rosterW=1;
  window.__tag.ultimate=function(g,h){if(h&&h.id==="gilgamesh")return window.__gilMech?window.__gilMech.ultimate(g,h):false;return u.apply(this,arguments)}}
