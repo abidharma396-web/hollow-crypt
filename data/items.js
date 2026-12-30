@@ -19,17 +19,20 @@ const CFG={
  holy:{cd:30,dur:8,R:90,heal:.05,def:.15},
  res:{chan:2,hp:.6,inv:3},
  vd:{cd:40,vanish:2,R:80,c:8,e:4.5,elite:1.25,boss:.7,max:16,range:160,hit2:.15,inv:.5,perBoss:2},
+ rend:{max:5,dur:4,tick:.5,bleed:.08,burst:3,boss:.7},
+ fang:{cd:30,range:90,R:46,hits:8,every:.14,mult:.45,final:4},
+ dawn:{cd:30,dur:8,atk:1.25,heal:.1},
  we:{cd:50,R:120,grow:.8,total:6,swallowT:1,max:8,root:6,devour:14,eliteHold:3,heal:.25,healEach:.03,healMax:.24,perBoss:2},
  ia:{cd:60,charge:1.5,R:110,c:8,e:4,boss:.8,burn:.35,burnBoss:.2,burnT:20,zoneT:5,dur:20,perBoss:2}};
 const WEAPONS=[
 {id:"shadow_splitter",cls:"assassin",name:"Shadow Splitter",short:"Split",color:"#d4453b",cd:CFG.split.cd,
  desc:"Memanggil 2 bayangan yang menyerang musuh terdekat.",
  stats:["Damage 0.55×ATK per hit, tiap bayangan, tiap 0.7 dtk","Durasi 8 dtk · Cooldown 22 dtk · Jangkauan 40 px","Batas: 1 set aktif; damage ke boss ×0.8"],
- svg:'<polygon points="15,3 18,6 8,18 5,15" fill="#d4453b"/><polygon points="19,5 21,7 12,17 10,15" fill="#ff8a7a" opacity=".5"/><polygon points="11,5 13,7 4,17 2,15" fill="#ff8a7a" opacity=".5"/>'},
+ svg:'<image href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACCElEQVR4nM2XvWoCQRSFj9H0kYjNtrJFSBAsLLVLk1JYUuQBEhB9ATHoGxgEfYBUQkqbdAppUtgYUiy2NmLUtBHZFPEusz+zc2cxIafS3dn5zpx7nR2B/yQjYzq/Pb+fkRJvprMFAHAAYL60E4eGTw0Lpe0MABya/8g/8H32hqlhHTQNgidHTYyPc9EDV/mG87n5clb5hhMWmS7YyJjO+dm1Z05xTMr/UGk7w8v+874kgBCZDpyej1q1pwTzpZ1YLybYldueuNLZglZJ/PDkqIlduY2L+SDQW4EeAH5SiGtCBt83X0ChBmQmdKWChxqgMpAJUaoUouq+XkxCf9rSBEjcUuhGH2nAn4LKhAgHgtHLVi81EGaCK270SgN+yVKIGz1JubnIGisMQPc50ZOUCXBLoRs924DfhApe2s7YcLYBI2M693evLiAKriulARFeq/SlILpGY7hixSSaID083QZWL8JbvSKrDOxXLG08ohEyEReuZUA0UrdMnJw+eozUKn20ekUAesc59kYkwgFg83HjXic43dMR24AIB+BJQITXLVPr8KKVAKkzsF0w1Zuu6Zpg7wO0ws7AxnxpJwhM9fab4CrSAL1swmob1miiCUpBlUTgVCzCc+NnAMAQwFW36q4+akLSsNpFrrr/UrqUnqrZPcCF65YiVhMeUpErEusX549J3Gf/VN8UDXw1KSs2DgAAAABJRU5ErkJggg==" x="0" y="0" width="24" height="24" style="image-rendering:pixelated"/>'},
 {id:"death_domain",cls:"assassin",name:"Death Domain",short:"Domain",color:"#d4453b",cd:CFG.domain.cd,
  desc:"Membuka arena duel 1 vs 1 dengan satu target.",
  stats:["Damage 0.6×ATK/dtk ke target; ATK caster +25% (boss +15%)","Durasi 10 dtk (boss 6) · CD 45 dtk · Radius 56 px","Batas: 2×/wave, 1×/boss; non-boss <20% HP langsung tewas"],
- svg:'<circle cx="12" cy="12" r="9" fill="none" stroke="#d4453b" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="#ff8a7a" stroke-width="1.5"/><polygon points="12,8 15,12 12,16 9,12" fill="#d4453b"/>'},
+ svg:'<image href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAB1UlEQVR4nM2Xr1MCQRTHv6cYCAbxxnKF4NAsBoIB/gdUolmLYzR5A8nomEz+AY76P2AkUGgMwXKFQQgGAt6cQXfdW/btj+NuxpcWeLzP9/v23e6chwwR+LWE+i2ajjyXWqUs0E65TuaFPniejRhjAgProKSYRd8oRNuBwK8lKjArrAqW36pUgdlvvo+EEkEqk+EidBi0dbrRWI75+uqzxP+vErFRJBwA7ra/APx0RjW8K4pEuAtYhO8+3/LvPk6uAdCdSM0Atec6+Gbv5u/D0ZlRZKdcT80EOYThom8FjptdI5TVU5kjBajgolsV+G1rH43lmLedxXwyIIXxvZD3XhSgcnsQPaUKhRd93L+crwDmkwHfc5kRTUeesgMyXAUWi+7sHZJuTaeh9iAS4TJYjMvjh5R7l/uAFCDDVUVV7l0vo5WDqFWpWsFZyO5dg3cgmo680Edy2ntE3OxqWw64u1cNICB0IPBryTBoI2528Tp718JZrOs+JYAFg+tiHfdyeHIiW5sKis+9zfBRtVNPgc0EZ518Kkd5HZsij73PJCCP534tAUC+7p0EFOHeSQCQv3trAUW5txYAFOPeSkCR7q0EAMW5BwyvZkW7NwpgItg6b/i/iG9LZDy0d9bARAAAAABJRU5ErkJggg==" x="0" y="0" width="24" height="24" style="image-rendering:pixelated"/>'},
 {id:"cataclysm_staff",cls:"mage",name:"Cataclysm Staff",short:"Cata",color:"#ff9a3c",cd:CFG.cata.cd,
  desc:"Ledakan sihir besar setelah charge 1.2 dtk.",
  stats:["Damage 6×ATK pusat → 3×ATK tepi; bakar 0.3×ATK/dtk 3 dtk","Cooldown 28 dtk · Radius 64 px","Batas: 3× per pertarungan boss"],
@@ -41,20 +44,20 @@ const WEAPONS=[
 {id:"holy_sanctuary",cls:"healer",name:"Holy Sanctuary",short:"Holy",color:"#7dffa8",cd:CFG.holy.cd,
  desc:"Area suci yang menyembuhkan sekutu di dalamnya.",
  stats:["Heal 5% max HP/dtk (total 40%); DEF +15% di dalam area","Durasi 8 dtk · Cooldown 30 dtk · Radius 90 px","Batas: 1 area aktif"],
- svg:'<circle cx="12" cy="12" r="10.4" fill="#0b3d17"/><circle cx="12" cy="12" r="9.6" fill="none" stroke="#7dffa8" stroke-width="1.4"/><circle cx="12" cy="12" r="7.2" fill="none" stroke="#b6f27a" stroke-width=".8" stroke-dasharray="1.6 1.2"/><g fill="#fff2a8"><rect x="11.6" y="1.4" width=".8" height="2"/><rect x="11.6" y="20.6" width=".8" height="2"/><rect x="1.4" y="11.6" width="2" height=".8"/><rect x="20.6" y="11.6" width="2" height=".8"/></g><polygon points="12,4.8 13.3,10.7 19.2,12 13.3,13.3 12,19.2 10.7,13.3 4.8,12 10.7,10.7" fill="#14652a" opacity=".9"/><rect x="10.6" y="5.6" width="2.8" height="12.8" fill="#6b430b"/><rect x="5.6" y="10.6" width="12.8" height="2.8" fill="#6b430b"/><rect x="11" y="6" width="2" height="12" fill="#ffcf55"/><rect x="6" y="11" width="12" height="2" fill="#ffcf55"/><rect x="11.5" y="6.4" width="1" height="11" fill="#fff3a8"/><rect x="6.4" y="11.5" width="11" height="1" fill="#fff3a8"/><circle cx="12" cy="12" r="1.2" fill="#fff"/>'},
+ svg:'<image href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAB+klEQVR4nO2WPWsCQRCG54KVXWAhxbXHFWKRoKSxsw7YCOkEIWhpeuvUJqVBEGyTH5AmdrGQyKUQC7G1E3I2FjabItljbm9nd+8M2PhWx+7OzDMz+3EOpJDLfG6zbr1ZOrY+jQtx0I/XOyunlfrAGkY76TKf2wbVweggyAlVcJyZTio7CkI5iIOnKSe2l2EoiDMbhzaBsipG5DKfC0qbFpS7U/h8uE44pVqA/ScAXObzxWoOBa8IOgihTtCKvp+unskMcXDZPwBATjb4W8QBfnteqQ/IYzhq5gEAoDFsxSDkSongRrnM59twz73bN74N91zusct87jKf13ohr/VCvg330beYwzYmfwDEJpz1q1Bqj2Gxmic2Wrk7jWUvj+P2LVZzKLXHMOtXyaRjAOvN0il4RSOEUGO4S0CIKsjB5d4rAeRAMgSVvQxBZa5KJIcndRtFzDWGu0TmQjowYV/wirGjGFUAlx9LVMEUBI9TfVe1QbkHZBAZQidVcOHT6ipeb5aOqhoYQnX76YILnyqbVG8B3pRYo2beeNwoka+hbkN+fz0mxs4v78n1VPlJAAFBzaneB92/gu4ZT7wFJiMdWJp/wYMk7vhgEvBgEijveFsd9EPyHzoBnADIY2iS7dtg0tErcHSAzC146VxE3zfv2QEyX5349jvkCv4B/8hR90IFOC0AAAAASUVORK5CYII=" x="0" y="0" width="24" height="24" style="image-rendering:pixelated"/>'},
 {id:"resurrection_staff",cls:"healer",name:"Resurrection Staff",short:"Maho",color:"#7dffa8",cd:45,
  desc:"Pasif: menghidupkan kembali hero yang tewas. Aktif: memanggil Mahoraga, bawahan Healer yang ikut menebas musuh dan boss.",
  stats:["Pasif Resurrection: otomatis, sigil 2 dtk, bangkit 60% HP, kebal 3 dtk · 1× per run (reset tiap run)","Aktif Mahoraga: 15 dtk · cooldown 45 dtk · tebasan busur hingga 3 musuh (×0,7 ke boss)","Mahoraga HP 240 (naik tiap level), hilang bila HP habis atau Healer tewas"],
- svg:'<line x1="4" y1="21.5" x2="14.2" y2="8.6" stroke="#2a170a" stroke-width="3.4" stroke-linecap="round"/><line x1="4" y1="21.5" x2="14.2" y2="8.6" stroke="#7d5429" stroke-width="2.2" stroke-linecap="round"/><line x1="4.6" y1="20.7" x2="13.4" y2="9.6" stroke="#c99a5a" stroke-width=".7"/><circle cx="16" cy="8" r="6.4" fill="#6b430b"/><circle cx="16" cy="8" r="5.7" fill="none" stroke="#ffcf55" stroke-width="1.2"/><circle cx="16" cy="8" r="4.4" fill="#0b3d17"/><g stroke="#ffd86b" stroke-width=".9"><line x1="16" y1="3.6" x2="16" y2="12.4"/><line x1="11.6" y1="8" x2="20.4" y2="8"/><line x1="12.9" y1="4.9" x2="19.1" y2="11.1"/><line x1="19.1" y1="4.9" x2="12.9" y2="11.1"/></g><circle cx="16" cy="8" r="2.1" fill="#3fbf7a"/><circle cx="15.4" cy="7.4" r=".9" fill="#c8ffe0"/><g fill="#fff2a8"><rect x="20.6" y="2.2" width="1.4" height="1.4"/><rect x="9.4" y="3.2" width="1" height="1"/><rect x="21" y="13" width="1" height="1"/></g>'}
+ svg:'<image href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACDUlEQVR4nO1XMU/CQBR+NTg4mpSphgk7EAYnFwZM/Aem8QcAszI4mcDASBzQzQSYieEvmMDA4sRgGCoDITK1CTqZuJxL3/la79q7QsLilzTXu/Lufffe914LgCYs02afH9/8skyb6e5BkYlzhPcr3zV0SaraCglYps1m81c+L+SLTJWEru2eyqYUK981CvkirKcdKOSL3KnuPghpCkRAR5NhDegIAFByuqlISENDTzUZ1qDkdEMO41Byuvw+KXXKeY2clpOiJOlzVc0kakDkfOW7Bo0IzikZVV1oiRCdWqbNKl4LeuUcVLwWJ0lJpIJl2gwvnC9GbbYYtUNrDTbgjajBBqzBBok2dF+KDHUerV8RwYrXEpKveC3oZ5tCm7i+YMh+uJ52hI565ZxwHQCgOl4K1w9P6pRASKDSPoD5RKHhXBaBOJvZvC4z+SUQdLhQD4/mbOW7Rj/bFKahn21KbaL7StmIEBUVjig+FCB9TgWYBK0yxFILIgHV8ZKfXKdTKhGQlY2oyYiaFa4nERDmQ1A63HkSSk4XorZxeVd+GwZhDr0No47TQOt1jCo/rb8DAMBL5wjwfh/ElZOKgErpvI3ughHg+OxGy3ZjbPPDVPuTbNvQ0gDF4+3FVgjsPAL/BLRLxDJtdnD+8Gf96/kqVcntPAI7J5CqS1mmza4vbT6/f3JTd7zUbXKTf88UP0tUdT9XXFIAAAAAAElFTkSuQmCC" x="0" y="0" width="24" height="24" style="image-rendering:pixelated"/>'}
 ,
 {id:"void_executioner",cls:"assassin",name:"Void Executioner",short:"Void",color:"#d4453b",cd:CFG.vd.cd,price:6000,
  desc:"Menghilang dalam bayangan, lalu muncul dan menebas area dengan damage besar.",
  stats:["Damage 8×ATK pusat → 4.5×ATK tepi (2 tebasan) · maks 16 target · elite +25%, boss ×0.7","Menghilang 2 dtk: tidak dapat ditargetkan dan kebal · Radius 80 px · Cooldown 40 dtk","Batas: 2× per pertarungan boss; butuh musuh dalam 160 px"],
- svg:'<polygon points="14,2 21,5 18,13 10,19 8,17 12,9" fill="#1a0a2e" stroke="#b57cff" stroke-width="1.2"/><line x1="14" y1="2" x2="8.5" y2="17.5" stroke="#d9b8ff" stroke-width="1"/><line x1="4" y1="21" x2="9" y2="16" stroke="#6b4a2a" stroke-width="2.4"/><circle cx="8" cy="17" r="1.6" fill="#d4453b"/>'},
+ svg:'<image href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAB1klEQVR4nMWXPUvDUBiFT4rdFYNLJqFkK4hDBwsd/AEuQidxctBFEVxFOjo46FIRJ3Ex6F9wKNTBQYSKQwg4ZZGInVw6XJfemI/73Wt7pjQ37XPynve9SYEZyHN9MgsuPNcnnuuTq+MhoSacaYEB4D16AwDcnf0AADrdxv8a4IEpPE5CZ24a4ObaNvY3L9P1i4fd9NiqARYYQA5+eOpjubaefrYWgef6ZGFpFf2nmxQsg39/vqBiEw5ACGfJOILsLFN4VipwAGYV8FyfDLw2Bl6bua4KNzaQFevuefBi/sZjGCehU0dAZKWXwYEJItDJnQc3MmATrmyAdrxtuJIB2vG8R6gqnCfhTkjhVK1RZASnv1GPA/UIinAA6FVrWnAVaVWA6n7jSAlOc6fxsXpA+jASmZDBeVAtAyITrVGEj+iRCRflnpXyPnDdfC2d61Vr3DtXlVIEB+2/Uu/0V0rX0OnIzrood2UDRbjIhKzUPAnHkAU/D0LU46B0XrRZaRsQweMkdOIkdGyZSEuW/aIIXjTKmg6dONKGOdl7zi0Mv7aEcJ4J3V6osOAAML94K4UD45eTcRwmjSh8I5LBcyYQEKtToCsTOABU4iR0Ot1GaYH+d5vYmUS/KA86NxMF9NAAAAAASUVORK5CYII=" x="0" y="0" width="24" height="24" style="image-rendering:pixelated"/>'},
 {id:"world_eater",cls:"healer",name:"World Eater",short:"Eater",color:"#7dffa8",cd:CFG.we.cd,price:6000,
  desc:"Pohon raksasa menangkap dan menelan musuh, lalu memulihkan seluruh tim.",
  stats:["Akar 6×ATK + tertelan 14×ATK · maks 8 musuh · radius 120 px","Elite hanya dijerat 3 dtk · boss: akar ×0.5 + slow 40% (tidak ditelan)","Heal tim 25% HP maks +3% per musuh tertelan (maks +24%) · Durasi 6 dtk · Cooldown 50 dtk · Batas 2× per boss"],
- svg:'<ellipse cx="12" cy="21.4" rx="8" ry="1.6" fill="#04200c" opacity=".6"/><path d="M8.8 21 L9.8 13 L14.2 13 L15.2 21 Z" fill="#5b3a1c"/><path d="M9.6 21 L10.2 13 L11.6 13 L11.4 21 Z" fill="#a2733b"/><path d="M13.4 21 L13.8 13 L14.2 13 L15.2 21 Z" fill="#2a170a"/><path d="M6.6 21.6 L9.2 18.2 L9.2 21.6 Z M17.4 21.6 L14.8 18.2 L14.8 21.6 Z" fill="#3f2511"/><circle cx="12" cy="6.6" r="5.4" fill="#04200c"/><circle cx="7.4" cy="9" r="3.8" fill="#14652a"/><circle cx="16.6" cy="9" r="3.8" fill="#14652a"/><circle cx="12" cy="6.4" r="4.9" fill="#23913b"/><circle cx="7.4" cy="8.6" r="3.2" fill="#3fb94d"/><circle cx="16.6" cy="8.6" r="3.2" fill="#3fb94d"/><circle cx="11" cy="5.4" r="3.2" fill="#7bdc5e"/><circle cx="9.8" cy="4.6" r="1.6" fill="#b6f27a"/><circle cx="14.2" cy="5.4" r="1.4" fill="#b6f27a"/><rect x="11.1" y="3.4" width=".8" height="5.4" fill="#ffcf55"/><rect x="9.4" y="5.2" width="4.2" height=".8" fill="#ffcf55"/><rect x="9.6" y="14.6" width="1.6" height="1.2" fill="#d8ff7a"/><rect x="12.8" y="14.6" width="1.6" height="1.2" fill="#d8ff7a"/><path d="M9.8 18 Q12 20.6 14.2 18 Q12 17 9.8 18 Z" fill="#3a0a1a"/><polygon points="10.2,18 10.7,19 11.2,18 11.8,19.2 12.4,18 13,19 13.6,18 14,18" fill="#fff"/>'},
+ svg:'<image href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACL0lEQVR4nL1Wq47bQBQ9rkoKKlVqjMJN+wf5gpUWRDIKCijYBfmAlQwihSwLCFlgtMhSQX8hf1BqbhRXWilgoQuS472+uTMex1GPFDn23Me5r5kBejCdJM3zw10znSRNn+w1OlGfoVWatO/bokRVlxHXtHxVl5Glw7VgAjQuDWmD33/+uFj7+/LH1NHkvQR0BNqI5TiUiJWNDgGXc1fU95s58jjD8rDG76dfQSRojyQ+90VDYVnz+838Qo7fJBESdxEBgE+WQwA47hYd54xeOs/jrPOU65Sv6jKiTSugNgPTSdIsD+uT8/O3VZpgWyB4/CxYZaWvPM6alkBVl1EeZy2Jr4+vY/yaOO4WWO663zolOJPoCPjqFwKpL23ncYaqLqOLHiAJWTfg1NVAt8mYLT7lOuUJ1l4HaE6B7npGwaLQiWxIPYauzLHUHMNBWzEAvH774lMBACze3jvvrl0wiAD/n7v2IxsGETrW5WNGLRLOjUiOpQUZJR1uhUMZgBw7TcJJQI+lbh5LfkgAxMUUGCTad9c5YaVW63LsBhGQhrilpumsT8VJwoK3CSXkRKTpDEWxB+DvcKnrkunNAKEPFWKVJubtSOu61oIJSBTFflApfBhEYEgWQi+xV2UAsLMwnSQNf8vDOohE741I45QFmFe3kLnXuDoDEtZJ55r70QR8t+aQuR9NgJB7gUUiJPpRBHwIdX4TAiE74c0I+Or/XwhIWPW/BoNTpzeXMekHgH/WqnmEbi/83AAAAABJRU5ErkJggg==" x="0" y="0" width="24" height="24" style="image-rendering:pixelated"/>'},
 {id:"infernal_apocalypse",cls:"mage",name:"Infernal Apocalypse",short:"Apoc",color:"#ff9a3c",cd:CFG.ia.cd,price:6000,
  desc:"Ledakan api raksasa yang membakar seluruh area selama 20 detik.",
  stats:["Damage 8×ATK pusat → 4×ATK tepi · radius 110 px · charge 1.5 dtk","Burn 20 dtk: 0.35×ATK/dtk (boss 0.2×) · zona api 20 dtk membakar musuh yang masuk","Cooldown 60 dtk · 1 zona aktif · Batas 2× per pertarungan boss"],
@@ -64,13 +67,22 @@ const WEAPONS=[
  desc:"Pedang legendaris Gilgamesh yang membelah ruang. Pasif Retakan Dimensi + serangan spesial Rupture Vortex.",
  stats:["Bonus: Attack +12% · Magic Damage +20% (skill Gilgamesh & Ea) · Crit Rate +12% (crit ×1.5)","Pasif Retakan Dimensi: tiap hit +1 stack; 6 stack = ruang retak 1.0×ATK + 0.6×ATK ke 5 musuh sekitar","Aktif Rupture Vortex: 3 putaran energi ruang 1.2×ATK (tarik musuh) + Slam 4.0×ATK (+4%/musuh, maks +40%) · radius 72 px","Cooldown 28 dtk · Batas 3× per pertarungan boss · Boss ×0.85 · Hanya untuk Gilgamesh"],
  svg:'<polygon points="12,1 14,4 13.4,15 10.6,15 10,4" fill="#d4453b" stroke="#25131a" stroke-width=".6"/><path d="M10.6 5 Q12 7 13.4 9 M10.6 9 Q12 11 13.4 13" stroke="#f2c14e" stroke-width="1" fill="none"/><path d="M5 16 Q9 13 12 15 Q15 13 19 16 Q15 15.5 12 17.5 Q9 15.5 5 16Z" fill="#f2c14e" stroke="#c78a12" stroke-width=".5"/><rect x="11" y="17" width="2" height="5" fill="#1a0f14"/><circle cx="12" cy="22.4" r="1.3" fill="#4aa8ff"/><circle cx="12" cy="1.4" r="2.2" fill="#b894ff" opacity=".85"/><circle cx="12" cy="1.4" r=".9" fill="#ffffff"/>'}
+,
+{id:"taring_kelam",cls:"seele",name:"Taring Kelam",short:"Cabik",color:"#ff3b5c",cd:CFG.fang.cd,price:6000,
+ desc:"Cakar kembar bergerigi. Setiap hit mengoyak musuh; aktifkan untuk mencabik-cabik satu area.",
+ stats:["Pasif Robek: tiap hit +1 stack (maks 5), pendarahan 0.08×ATK per stack tiap 0.5 dtk, 4 dtk","5 stack = TERCABIK: ledakan 3×ATK (boss ×0.7), stack kembali 0","Aktif: 8 cabikan 0.45×ATK + penutup 4×ATK · radius 46 px · jarak 90 px · CD 30 dtk"],
+ svg:'<g stroke="#17080f" stroke-width=".8"><path d="M3 21 L7 16 Q10 8 21 3 Q15 9 15 12 L13 12 L13 15 L11 15 L10 18 L6 22 Z" fill="#c9cfdd"/><path d="M10 22 L13 19 Q18 16 22 10 Q21 17 18 19 L17 18 L16 21 L14 20 L12 23 Z" fill="#ff3b5c"/></g>'},
+{id:"panji_fajar",cls:"bronya",name:"Panji Fajar",short:"Fajar",color:"#f2c14e",cd:CFG.dawn.cd,price:6000,
+ desc:"Panji komando yang membakar semangat seluruh tim.",
+ stats:["Damage seluruh tim +25% selama 8 dtk","Memulihkan 10% max HP tiap hero saat diaktifkan","Cooldown 30 dtk · 1 efek aktif"],
+ svg:'<line x1="6" y1="2" x2="6" y2="23" stroke="#b9854f" stroke-width="2"/><path d="M7 4 L21 4 L17 9 L21 14 L7 14 Z" fill="#f2c14e" stroke="#3a2208" stroke-width=".8"/><circle cx="12" cy="9" r="2.5" fill="#fff6d0"/>'}
 ];
-const CLS=["assassin","mage","healer","gilgamesh"],CLN={assassin:"ASSASSIN",mage:"MAGE",healer:"HEALER",gilgamesh:"GILGAMESH"};
+const CLS=["assassin","mage","healer","gilgamesh","seele","bronya"],CLN={assassin:"ASSASSIN",mage:"MAGE",healer:"HEALER",gilgamesh:"GILGAMESH",seele:"SEELE",bronya:"BRONYA"};
 const W=id=>WEAPONS.find(w=>w.id===id);
 /* ---------- save ---------- */
 let S=null;try{S=JSON.parse(localStorage.getItem(LS)||"null")}catch{}
 S=S&&typeof S==="object"?S:{};
-S={v:1,owned:S.owned&&typeof S.owned==="object"?S.owned:{},equipped:{assassin:null,mage:null,healer:null,gilgamesh:null,...(S.equipped||{})},pity:+S.pity||0};
+S={v:1,owned:S.owned&&typeof S.owned==="object"?S.owned:{},equipped:{assassin:null,mage:null,healer:null,gilgamesh:null,seele:null,bronya:null,...(S.equipped||{})},pity:+S.pity||0};
 const TEST=false;
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch{}};
 const owns=id=>!!W(id)&&(TEST||!!S.owned[id]);
@@ -97,7 +109,7 @@ Object.assign(window.__weapons,{list:WEAPONS,classes:CLS,classNames:CLN,
  equip(cls,id){if(id===null){S.equipped[cls]=null;save();return true}const w=W(id);if(!w||w.cls!==cls||!owns(id))return false;S.equipped[cls]=id;save();return true}});
 /* ---------- runtime ---------- */
 let G=null,T=0;
-const R={cd:{},wave:{},boss:{},resUsed:false,clones:null,dom:null,cata:[],holy:null,res:null,defMod:new Map(),vd:null,vs:[],vk:[],tree:null,inf:null,dk:0,dkp:null};
+const R={fang:null,dawn:null,tears:[],cd:{},wave:{},boss:{},resUsed:false,clones:null,dom:null,cata:[],holy:null,res:null,defMod:new Map(),vd:null,vs:[],vk:[],tree:null,inf:null,dk:0,dkp:null};
 const D=(a,b,c,d)=>Math.hypot(a-c,b-d),A=(x1,y1,x2,y2)=>Math.atan2(y2-y1,x2-x1);
 const live=()=>G.enemies.filter(e=>e.targetable&&!e.remove);
 const bossAlive=()=>G.enemies.some(e=>e.isBoss&&e.targetable);
@@ -105,14 +117,25 @@ const dead=e=>!e||e.state==="dying"||e.remove||e.hp<=0;
 function nearest(x,y,r,skip){let b=null,d=r;for(const e of live()){if(e===skip)continue;const k=D(x,y,e.x,e.y);if(k<d){d=k;b=e}}return b}
 function clearFx(){
  if(!G)return;
- for(const e of G.enemies){if(e.__fz){e.speed=e.__fz.sp0;e.__fz=null}if(e.__sl){e.speed=e.__sl.sp0;e.__sl=null}e.__burn=null}
+ for(const e of G.enemies){if(e.__fz){e.speed=e.__fz.sp0;e.__fz=null}if(e.__sl){if(e.__sl.sp0!=null)e.speed=e.__sl.sp0;else if(e.baseSpeed!=null)e.speed=e.baseSpeed;e.__sl=null}e.__burn=null}
  for(const[a,d]of R.defMod)a.def=Math.max(0,a.def-d);R.defMod.clear();
- R.clones=null;R.dom=null;R.cata=[];R.holy=null;R.res=null;clearNew()}
+ for(const e of G.enemies)e.__rend=null;
+ R.clones=null;R.dom=null;R.cata=[];R.holy=null;R.res=null;R.fang=null;R.dawn=null;R.tears=[];clearNew()}
 function resetRun(){R.cd={};R.wave={};R.boss={};R.resUsed=false;clearFx();if(window.__mahoraga)window.__mahoraga.reset()}
 const say=(h,t,c)=>G.fx.damageNumber(h.x,h.y-30,t,c||h.data.color,true);
 const note=t=>G.notify(t);
 /* ---------- cast tiap senjata ---------- */
 const CAST={
+ taring_kelam(g,h,w){
+  const C=CFG.fang;if(R.fang){note("Cabikan masih aktif");return false}
+  const t=nearest(h.x,h.y,C.range);if(!t){note("Tidak ada target");return false}
+  hookRend(g);R.fang={h,t,x:t.x,y:t.y,n:0,cd:0};h.invuln=Math.max(h.invuln,C.hits*C.every+.2);
+  say(h,"CABIK!",w.color);R.cd[w.id]=C.cd;return true},
+ panji_fajar(g,h,w){
+  const C=CFG.dawn;if(R.dawn){note("Panji masih berkibar");return false}
+  hookRend(g);R.dawn={t:C.dur,age:0,x:h.x,y:h.y};
+  for(const a of g.heroes){if(a.dead)continue;a.receiveHeal(Math.max(1,Math.round(a.maxHp*C.heal)),{silentChain:true});g.fx.ring(a.x,a.y,w.color,22,.5);g.fx.burst(a.x,a.y-10,"#fff6d0",6)}
+  say(h,"PANJI FAJAR!",w.color);R.cd[w.id]=C.cd;return true},
  ea(g,h,w){const E=window.__eaMech;if(!E)return false;E.equip(g,h);const ok=E.special(g,h,{ownCd:false});if(ok)R.cd[w.id]=CFG.ea.cd;return ok},
  shadow_splitter(g,h,w){
   if(R.clones){note("Bayangan masih aktif");return false}
@@ -194,6 +217,74 @@ function cast(){
  const w=eqFor(h.id);if(!w)return false;
  if((R.cd[w.id]||0)>0){note(`${w.name} ${Math.ceil(R.cd[w.id])}s`);return false}
  return CAST[w.id](g,h,w)}
+/* ---------- TARING KELAM (robek / cabik) + PANJI FAJAR ---------- */
+let tearing=false;
+/* bungkus damageEnemy milik game yang sedang aktif (Dungeon maupun adapter Town), sekali saja */
+function hookRend(g){
+ if(!g||g.__rendHook)return;g.__rendHook=true;const od=g.damageEnemy;
+ g.damageEnemy=function(t,h,s,...r){
+  if(R.dawn&&h&&g.heroes.includes(h))s*=CFG.dawn.atk;
+  const before=t&&t.hp,out=od.call(this,t,h,s,...r);
+  if(!tearing&&t&&h&&h.id==="seele"&&t.hp<before&&!dead(t)){const w=eqFor("seele");if(w&&w.id==="taring_kelam")addRend(g,t,h)}
+  return out}}
+function hurt(g,e,h,m,kb,a){const was=tearing;tearing=true;try{g.damageEnemy(e,h,m,kb,a,true)}finally{tearing=was}}
+function claw(x,y,a,len,w,life){R.tears.push({k:"claw",x,y,a,len,w,t:0,l:life||.28})}
+function shreds(x,y,n,sp){for(let i=0;i<n&&R.tears.length<260;i++){const a=rnd(0,TAU),v=rnd(.35,1)*sp;
+ R.tears.push({k:"bit",x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-30,s:Math.random()<.3?3:2,c:["#ff3b5c","#a3122f","#5e0a1c","#ffd0d8"][i%4],t:0,l:rnd(.3,.65)})}}
+function addRend(g,e,h){
+ const C=CFG.rend,m=e.__rend||(e.__rend={n:0,t:0,tk:C.tick,h});m.n++;m.t=C.dur;m.h=h;
+ claw(e.x,e.y-8,rnd(.5,1.1)*(Math.random()<.5?1:-1),18,1.6);shreds(e.x,e.y-8,4,60);
+ if(m.n<C.max)return;
+ e.__rend=null;claw(e.x,e.y-8,.78,38,3.5,.42);claw(e.x,e.y-8,-.78,38,3.5,.42);shreds(e.x,e.y-8,24,120);
+ g.fx.damageNumber(e.x,e.y-26,"TERCABIK!","#ff3b5c",true);g.camera.shake(3,.2);g.hitStop=Math.max(g.hitStop||0,.06);
+ hurt(g,e,h,C.burst*(e.isBoss?C.boss:1),120,A(h.x,h.y,e.x,e.y))}
+function tickRend(g,dt){
+ hookRend(g);
+ if(R.dawn){R.dawn.t-=dt;R.dawn.age+=dt;if(R.dawn.t<=0)R.dawn=null;
+  else for(const a of g.heroes)if(!a.dead&&Math.random()<dt*5)g.fx.burst(a.x,a.y-10,"#f2c14e",1)}
+ for(const e of g.enemies){const m=e.__rend;if(!m)continue;m.t-=dt;m.tk-=dt;
+  if(dead(e)||m.t<=0){e.__rend=null;continue}
+  if(m.tk<=0){m.tk+=CFG.rend.tick;shreds(e.x,e.y-8,m.n,35);hurt(g,e,m.h,CFG.rend.bleed*m.n*(e.isBoss?CFG.rend.boss:1),0,0)}}
+ const F=R.fang;
+ if(F){const C=CFG.fang;F.cd-=dt;
+  if(F.h.dead)R.fang=null;
+  else if(F.cd<=0){F.cd+=C.every;
+   if(!dead(F.t)){F.x=F.t.x;F.y=F.t.y}
+   const last=F.n>=C.hits;
+   for(const e of live()){if(D(F.x,F.y,e.x,e.y)>C.R+e.r)continue;
+    claw(e.x+rnd(-4,4),e.y-8+rnd(-4,4),rnd(0,Math.PI),last?44:24,last?3.5:2,last?.45:.25);shreds(e.x,e.y-8,last?18:5,last?130:80);
+    hurt(g,e,F.h,(last?C.final:C.mult)*(e.isBoss?CFG.rend.boss:1),last?200:10,A(F.h.x,F.h.y,e.x,e.y));
+    if(!last&&!dead(e))addRend(g,e,F.h)}
+   g.camera.shake(last?5:1.5,last?.3:.1);
+   if(last){g.fx.ring(F.x,F.y,"#ff3b5c",C.R,.4);g.hitStop=Math.max(g.hitStop||0,.1);R.fang=null}
+   F.n++}}
+ for(let i=R.tears.length-1;i>=0;i--){const p=R.tears[i];p.t+=dt;
+  if(p.t>=p.l){R.tears.splice(i,1);continue}
+  if(p.k==="bit"){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=220*dt}}}
+function sliver(c,x,y,a,len,w,col){const cs=Math.cos(a),sn=Math.sin(a),h=len/2;c.fillStyle=col;c.beginPath();
+ c.moveTo(x-cs*h,y-sn*h);c.lineTo(x-sn*w,y+cs*w);c.lineTo(x+cs*h,y+sn*h);c.lineTo(x+sn*w,y-cs*w);c.closePath();c.fill()}
+/* Fajar: matahari terbit di titik aktivasi, lalu piringan cahaya di bawah tiap hero selama buff */
+function drawDawn(c){
+ const d=R.dawn;if(!d)return;
+ c.save();c.globalCompositeOperation="lighter";
+ if(d.age<1.2){const u=d.age/1.2,rise=1-(1-u)**3,y=d.y-4-30*rise;c.globalAlpha=1-u*u;
+  c.fillStyle="rgba(255,190,70,.55)";for(let i=0;i<12;i++){const a=i*TAU/12+d.age*.8,r=18+70*rise;c.beginPath();c.moveTo(d.x,y);c.lineTo(d.x+Math.cos(a-.09)*r,y+Math.sin(a-.09)*r);c.lineTo(d.x+Math.cos(a+.09)*r,y+Math.sin(a+.09)*r);c.fill()}
+  c.fillStyle="#ffd86a";c.beginPath();c.arc(d.x,y,11*rise+2,0,TAU);c.fill();c.fillStyle="#fff6d0";c.beginPath();c.arc(d.x,y,6*rise+1,0,TAU);c.fill()}
+ const k=Math.min(1,d.age*3,d.t);
+ for(const h of G.heroes){if(h.dead)continue;
+  c.globalAlpha=.3*k;c.fillStyle="#ffb83c";c.beginPath();c.ellipse(h.x,h.y+1,13,5,0,0,TAU);c.fill();
+  c.fillStyle="#fff0b0";for(let i=0;i<6;i++){const u=(d.age*.9+i/6)%1;c.globalAlpha=(1-u)*k;c.fillRect(Math.round(h.x+((i*11)%19)-9),Math.round(h.y-u*24),1,u<.5?4:2)}}
+ c.restore()}
+function drawRend(c){
+ c.save();
+ for(const e of G.enemies){const m=e.__rend;if(!m||dead(e))continue;
+  for(let i=0;i<m.n;i++){const x=e.x+((i*7)%9)-4,y=e.y-13+i*3,a=i%2?-.6:.6;sliver(c,x,y,a,11,1.6,"#2a0610");sliver(c,x,y,a,9,.8,"#ff3b5c")}}
+ for(const p of R.tears){const u=p.t/p.l;
+  if(p.k==="bit"){c.globalAlpha=1-u*u;c.fillStyle=p.c;c.fillRect(Math.round(p.x),Math.round(p.y),p.s,p.s);continue}
+  const len=p.len*Math.min(1,u*3.5),w=p.w*(1-u*.6),nx=-Math.sin(p.a),ny=Math.cos(p.a);c.globalAlpha=u<.6?1:(1-u)/.4;
+  for(let i=-1;i<=1;i++){const x=p.x+nx*i*p.len*.17,y=p.y+ny*i*p.len*.17,l=i?len*.75:len;
+   sliver(c,x,y,p.a,l+4,w+1.4,"#2a0610");sliver(c,x,y,p.a,l,w,"#ff3b5c");sliver(c,x,y,p.a,l*.7,w*.35,"#fff")}}
+ c.restore()}
 /* ---------- WEAPON EVOLUTION: Void Executioner · World Eater · Infernal Apocalypse ---------- */
 const TAU=6.2832,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a);
 function hide(o,on){
@@ -402,13 +493,13 @@ function tick(dt){
   for(const e of live()){const k=D(c.x,c.y,e.x,e.y);if(k>C.R+e.r)continue;
    const f=Math.min(1,k/(C.R+e.r));g.damageEnemy(e,c.h,C.c+(C.e-C.c)*f,200,A(c.x,c.y,e.x,e.y),true);
    if(!dead(e)&&!(e.__burn&&e.__burn.t>C.burnT))e.__burn={t:C.burnT,tk:1,h:c.h}}}
- tickNew(dt);
+ tickNew(dt);tickRend(g,dt);
  for(const e of g.enemies){
   if(e.__burn){const b=e.__burn;b.t-=dt;b.tk-=dt;if(dead(e)||b.t<=0)e.__burn=null;else if(b.tk<=0){b.tk+=1;g.damageEnemy(e,b.h,b.m||CFG.cata.burn,0,0);g.fx.burst(e.x,e.y-8,b.big?"#ff5a1a":"#ff9a3c",b.big?3:2)}}
   if(e.__fz){const f=e.__fz;f.t-=dt;
    if(dead(e)||f.t<=0){e.speed=f.sp0;e.__fz=null;if(!dead(e)){g.fx.burst(e.x,e.y-8,"#ffc84a",6);g.fx.ring(e.x,e.y,"#ffc84a",12,.2)}}
    else{e.speed=0;e.x=f.x;e.y=f.y;e.attackCd=Math.max(e.attackCd||0,.25);if(e.skCd!=null)e.skCd=Math.max(e.skCd,.25)}}
-  if(e.__sl){const s=e.__sl;s.t-=dt;if(dead(e)||s.t<=0){e.speed=e.baseSpeed||s.sp0;e.__sl=null;e.__slc=null}else e.speed=s.sp0*CFG.frost.slow}}
+  if(e.__sl){const s=e.__sl;s.t-=dt;if(dead(e)||s.t<=0){const b=e.baseSpeed||s.sp0;if(b!=null&&isFinite(b))e.speed=b;e.__sl=null;e.__slc=null}else{const b=s.sp0!=null?s.sp0:e.baseSpeed;if(b!=null&&isFinite(b))e.speed=b*CFG.frost.slow}}}
  /* Holy Sanctuary */
  const H=R.holy;
  if(H){H.T-=dt;H.pt-=dt;const C=CFG.holy;
@@ -459,7 +550,7 @@ function draw(c){
   try{K.owner.anim.draw(c,0,4,{flip:!s.face,flash:.6,alpha:.55})}catch(e){c.fillStyle="#3a3a55";c.fillRect(-4,-12,8,14)}
   c.globalAlpha=.3;c.fillStyle="#7a4bd0";c.beginPath();c.ellipse(0,2,7,3,0,0,6.2832);c.fill();c.restore()}
  if(window.__mahoraga)window.__mahoraga.draw(c);
- drawNew(c,t)
+ drawNew(c,t);drawRend(c);drawDawn(c)
 }
 /* ---------- UI: tombol HUD ---------- */
 function initHud(){
@@ -479,7 +570,7 @@ function updateBtn(){
  let off=cd>0;
  if(w.id==="resurrection_staff")off=window.__mahoraga?window.__mahoraga.busy(g):true;
  if(w.id==="holy_sanctuary"&&R.holy)off=true;if(w.id==="shadow_splitter"&&R.clones)off=true;
- if(w.id==="void_executioner"&&(R.vd||R.vs.length))off=true;if(w.id==="world_eater"&&R.tree)off=true;if(w.id==="infernal_apocalypse"&&R.inf)off=true;if(w.id==="ea"&&window.__eaMech&&window.__eaMech.vortex)off=true;
+ if(w.id==="void_executioner"&&(R.vd||R.vs.length))off=true;if(w.id==="taring_kelam"&&R.fang)off=true;if(w.id==="panji_fajar"&&R.dawn)off=true;if(w.id==="world_eater"&&R.tree)off=true;if(w.id==="infernal_apocalypse"&&R.inf)off=true;if(w.id==="ea"&&window.__eaMech&&window.__eaMech.vortex)off=true;
  btn.classList.toggle("off",off);
  if(lastLbl!==w.short){lastLbl=w.short;btn.querySelector(".al").textContent=w.short}}
 /* ---------- UI: Weapon Collection ---------- */
@@ -522,7 +613,7 @@ function init(g){
  const st=document.createElement("style");st.id="weapons-css";st.textContent=
  "#a-weapon{--c:#ffc83d}#actions.t #a-weapon{width:54px;height:54px;right:calc(max(18px,env(safe-area-inset-right)) + 12px);bottom:calc(max(26px,env(safe-area-inset-bottom)) + 250px)}"+
  ".wk-ic{width:96px;height:96px;background:radial-gradient(circle at 50% 70%,var(--plum-hi),var(--void));box-shadow:0 0 0 2px var(--void)}"+
- ".wk-tabs{display:flex;gap:8px;margin-bottom:6px}.wk-tabs .btn{margin-top:6px;padding:10px 4px;font-size:12px}.wk-tabs .btn.on{background:var(--gold);color:var(--void)}"+
+ ".wk-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}.wk-tabs .btn{flex:1 1 28%;margin-top:6px;padding:10px 4px;font-size:12px}.wk-tabs .btn.on{background:var(--gold);color:var(--void)}"+
  ".wk-st{font-size:11px;line-height:1.5;opacity:.9;margin:3px 0}.wk-test{margin-top:12px;font-size:11px;opacity:.8;display:flex;gap:8px;align-items:center;text-align:left;cursor:pointer}.wk-test input{width:20px;height:20px;accent-color:var(--gold);flex:none}";
  document.head.appendChild(st);
  btn=initHud();
@@ -546,7 +637,7 @@ function init(g){
 const oi=window.__initTag;
 window.__initTag=function(g){if(oi)oi(g);try{init(g)}catch(e){console.error("[Weapons] init gagal",e)}};
 /* Town Hub Phase 3: handle runtime (hanya ekspor; logika tidak diubah) */
-window.__weaponsRt={bind(g){G=g},cast,tick,draw,reset:resetRun,R,active(){return!!(R.clones||R.dom||R.cata.length||R.holy||R.res||R.vd||R.vs.length||R.vk.length||R.tree||R.inf)}};
+window.__weaponsRt={bind(g){G=g},cast,tick,draw,reset:resetRun,R,active(){return!!(R.clones||R.dom||R.cata.length||R.holy||R.res||R.vd||R.vs.length||R.vk.length||R.tree||R.inf||R.fang||R.dawn||R.tears.length||(G&&G.enemies.some(e=>e.__rend)))}};
 })();
 });
 

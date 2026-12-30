@@ -22,7 +22,7 @@ TT.onSwitch=(g,h,prev,silent)=>{
   if(silent||g.state!=="playing"||(h.swCd||0)>0)return;
   h.swCd=SW_CD;h.flash=.9;h.castT=.3;h.invuln=Math.max(h.invuln,.35);
   g.camera.shake(1.5,.12);g.hitStop=Math.max(g.hitStop,.03);
-  if(h.id==="assassin"){ /* Shadow Step: menerjang menembus musuh */
+  if((h.id==="assassin"||h.id==="seele")){ /* Shadow Step: menerjang menembus musuh */
     const t=nearest(g,h.x,h.y,95),a=t?ang(h.x,h.y,t.x,t.y):h.aim;
     h.aim=a;if(Math.cos(a)!==0)h.faceRight=Math.cos(a)>0;
     window.__sinFx&&window.__sinFx.cast(g.fx,h.x,h.y-4,20);window.__sinFx&&window.__sinFx.dash(g.fx,h.x,h.y-6,a,58);
@@ -83,7 +83,7 @@ function chainStrike(g,h,prev){
   g.chain.fl=.14;g.camera.shake(3,.25);g.hitStop=Math.max(g.hitStop,.08);
   
   const ens=live(g);
-  if(h.id==="assassin"){ /* Shadow Chain: tebasan beruntun ke 5 musuh terdekat */
+  if(h.id==="bronya"&&window.__bronyaKit){window.__bronyaKit.chain(g,h)}else if(h.id==="seele"&&window.__seeleKit){window.__seeleKit.chain(g,h)}else if((h.id==="assassin"||h.id==="seele")){ /* Shadow Chain: tebasan beruntun ke 5 musuh terdekat */
     ens.sort((a,b)=>dist(h.x,h.y,a.x,a.y)-dist(h.x,h.y,b.x,b.y));
     for(const e of ens.slice(0,5)){
       const a=ang(h.x,h.y,e.x,e.y);
@@ -116,7 +116,7 @@ TT.ultimate=(g,h)=>{
   g.events.emit("skill",{hero:h,id:h.id});
   g.chain.fl=.14;g.camera.shake(4,.4);g.hitStop=Math.max(g.hitStop,.1);
   if(h.id==="gilgamesh"){g.fx.ring(h.x,h.y,h.data.color,30,.6);g.fx.burst(h.x,h.y-8,h.data.color,16);}
-  if(h.id==="assassin"){ /* Shadow Execution */
+  if(h.id==="seele"&&window.__seeleKit){window.__seeleKit.ult(g,h)}else if(h.id==="bronya"&&window.__bronyaKit){window.__bronyaKit.ult(g,h)}else if(h.id==="bronya"){g.fx.damageNumber(h.x,h.y-30,"THE BELOBOG MARCH!","#4fe8c4",true);h.skillCommand();for(const a of g.heroes)if(!a.dead)a.receiveHeal(Math.round(a.maxHp*.3))}else if((h.id==="assassin"||h.id==="seele")){ /* Shadow Execution */
     const t=live(g).sort((a,b)=>dist(h.x,h.y,a.x,a.y)-dist(h.x,h.y,b.x,b.y)).slice(0,6);
     g.fx.damageNumber(h.x,h.y-30,"SHADOW EXECUTION!","#ff6b5e",true);window.__sinFx&&window.__sinFx.cast(g.fx,h.x,h.y-4,44);
     t.forEach((e,i)=>later(i*.13,()=>{
@@ -848,8 +848,9 @@ function snapshot(h){const s=resolve(h||(window.__townEnv&&window.__townEnv.ST.h
 function validate(){const issues=[],info={};for(const h of Object.keys(HERO)){try{const s=resolve(h);if(!(s.hp>0&&s.atk>0&&Number.isFinite(s.def)&&s.aspd>0))issues.push("stat tidak valid "+h);info[h]={hp:s.hp,atk:R(s.atk),def:s.def}}catch(e){issues.push("resolve "+h+": "+e.message)}}
  info.deps={cards:!!window.__cards,pets:!!window.__pets,weapons:!!(window.__weapons&&window.__weapons.equipped),egypt:!!(window.__egypt&&window.__egypt.totals),dessert:!!window.__dessert};return{ok:!issues.length,issues,info}}
 /* ---------- PHASE 17: SINKRON MEKANIK DUNGEON — party tag team · chain (F) · ultimate (L) · ganti hero (Q/E/Tab/1-3) ---------- */
+HERO.seele={...HERO.assassin,name:"Seele"};HERO.bronya={...HERO.mage,name:"Bronya"};
 const DEFPARTY=["assassin","healer","mage"],SW_CD=2.5,CHAIN_SEL=3,CHAIN_CD=10,partyList=()=>{let l=[];try{l=window.__roster.party().filter(i=>HERO[i])}catch(e){}return(l.length?l:DEFPARTY).slice(0,4)};
-const PNAME={assassin:"Assassin",healer:"Healer",mage:"Mage",gilgamesh:"Gilgamesh"},PCOL={assassin:"#d4453b",healer:"#7dffa8",mage:"#ff9a3c",gilgamesh:"#f2c14e"},MSLOW={assassin:.4,mage:.55,healer:.6,gilgamesh:.55};
+const PNAME={seele:"Seele",bronya:"Bronya",assassin:"Assassin",healer:"Healer",mage:"Mage",gilgamesh:"Gilgamesh"},PCOL={seele:"#7a5cff",bronya:"#4fe8c4",assassin:"#d4453b",healer:"#7dffa8",mage:"#ff9a3c",gilgamesh:"#f2c14e"},MSLOW={seele:.4,bronya:.6,assassin:.4,mage:.55,healer:.6,gilgamesh:.55};
 const P={on:false,mem:{},ids:DEFPARTY.slice(),chain:{g:0,cd:0,sel:0},allDown:false,noGain:false};
 const partyBuff=sec=>{for(const k of P.ids){const o=P.mem[k];if(o&&!o.dead)o.buff=Math.max(o.buff||0,sec)}};
 P.gain=v=>{if(P.on&&!P.noGain&&v>0)P.chain.g=Math.min(100,P.chain.g+v)};
@@ -869,7 +870,7 @@ function swapHero(S,id,o){o=o||{};const pt=S&&S.pt,e=o.e||penv();if(!P.on||!pt||
  if(!o.silent&&(m.swCd||0)<=0)switchAttack(S,id,prev,e);
  return true}
 function switchAttack(S,id,prev,e){const pt=S.pt,m=P.mem[id],ST=e.ST;m.swCd=SW_CD;pt.invuln=Math.max(pt.invuln,.35);
- if(id==="assassin"){const t=nearest(S,pt.x,pt.y,95),a=t?Math.atan2(t.y-pt.y,t.x-pt.x):(ST.face>0?0:Math.PI);
+ if((id==="assassin"||id==="seele")){const t=nearest(S,pt.x,pt.y,95),a=t?Math.atan2(t.y-pt.y,t.x-pt.x):(ST.face>0?0:Math.PI);
   for(const u of alive(S)){const dx=u.x-pt.x,dy=u.y-pt.y,al=dx*Math.cos(a)+dy*Math.sin(a),pp=Math.abs(-dx*Math.sin(a)+dy*Math.cos(a));if(al>-4&&al<58&&pp<u.r+9)hit(S,u,1.7,{kb:130})}
   const nx=ST.x+Math.cos(a)*30,ny=ST.y+Math.sin(a)*30;if(e.freeAt(nx,ny)){ST.x=nx;ST.y=ny;pt.x=nx;pt.y=ny}
   ring(S,pt.x,pt.y,30,"#ff6b5e",.3);fxT(S,pt.x,pt.y-30,"SHADOW STEP!","#ff6b5e")}
@@ -894,7 +895,7 @@ function chainPick(S,e,idx){const id=P.ids[idx],ch=P.chain,pt=S.pt,m=P.mem[id];
  if(id===X.st.heroId){fxT(S,pt.x,pt.y-30,"Pilih karakter lain","#9ab");return false}
  ch.sel=0;ch.g=0;ch.cd=CHAIN_CD;swapHero(S,id,{silent:true,e});pt.invuln=Math.max(pt.invuln,.8);chainStrike(S,id);return true}
 function chainStrike(S,id){const pt=S.pt,L=alive(S);S.flash=.2;ring(S,pt.x,pt.y,28,PCOL[id]||"#fff",.5);
- if(id==="assassin"){L.sort((a,b)=>hyp(a.x-pt.x,a.y-pt.y)-hyp(b.x-pt.x,b.y-pt.y));for(const u of L.slice(0,5)){ring(S,u.x,u.y,18,"#ff6b5e",.3);hit(S,u,3,{kb:160,chain:1})}fxT(S,pt.x,pt.y-34,"SHADOW CHAIN!","#ff6b5e")}
+ if((id==="assassin"||id==="seele")){L.sort((a,b)=>hyp(a.x-pt.x,a.y-pt.y)-hyp(b.x-pt.x,b.y-pt.y));for(const u of L.slice(0,5)){ring(S,u.x,u.y,18,id==="seele"?"#8b4dff":"#ff6b5e",.3);hit(S,u,3,{kb:160,chain:1})}fxT(S,pt.x,pt.y-34,"SHADOW CHAIN!",id==="seele"?"#8b4dff":"#ff6b5e")}
  else if(id==="mage"||id==="gilgamesh"){const gl=id==="gilgamesh",c1=gl?"#f2c14e":"#ff9a3c",c2=gl?"#fff0a0":"#ffe08a";let c=null,b=-1;for(const u of L){const n=L.filter(o=>hyp(o.x-u.x,o.y-u.y)<46).length;if(n>b){b=n;c=u}}
   if(c){ring(S,c.x,c.y,46,c1,.6);ring(S,c.x,c.y,28,c2,.4);for(const u of L)hit(S,u,hyp(c.x-u.x,c.y-u.y)<=46+u.r?3.4:1.4,{magic:true,kb:150,chain:1})}fxT(S,pt.x,pt.y-34,gl?"GATE CHAIN!":"METEOR CHAIN!",c1)}
  else{ring(S,pt.x,pt.y,56,"#fff2a8",.55);for(const u of L)if(hyp(u.x-pt.x,u.y-pt.y)<56+u.r)hit(S,u,2.2,{magic:true,kb:150,chain:1});
@@ -940,7 +941,7 @@ HC.add(55,"town-combat",function(){
 const TN=window.__town,NP=window.__townNpc,NV=window.__townNav,RB=window.__raidBuild;
 if(!TN||!NP||!NV||!RB||window.__townCombat){console.warn("[TownCombat] prasyarat tidak lengkap");return}
 const ENV=()=>window.__townEnv,hyp=Math.hypot,R=Math.round,TAU=Math.PI*2;
-const WINDUP={assassin:.06,mage:.12,healer:.15,gilgamesh:.12},MSLOW={assassin:.4,mage:.55,healer:.6,gilgamesh:.55};
+const WINDUP={seele:.06,bronya:.12,assassin:.06,mage:.12,healer:.15,gilgamesh:.12},MSLOW={seele:.4,bronya:.6,assassin:.4,mage:.55,healer:.6,gilgamesh:.55};
 const C={on:false,hero:null,st:null,hp:1,maxHp:1,atkT:0,cmb:0,cmbT:0,pend:null,keys:{},touch:false,targets:[],projs:[],fx:[],nums:[],t:0,rs:0,mem:{},inited:false,sum:{hits:0,dmg:0},hooks:{}};
 const DMG=(a,d,m)=>Math.max(1,R(a*m*(100/(100+d*4))*(.92+Math.random()*.16)));
 const raidOn=()=>{const s=window.__townRaid&&window.__townRaid._S;return !!(s&&s.w&&(s.mode==="active"||s.mode==="warning")&&!(window.__raidCombat&&window.__raidCombat.active()))};   /* Phase 22: raid memakai combat ini lewat adapter (__raidCombat) */
@@ -977,7 +978,7 @@ function start(){const e=ENV(),S=e.ST,at=C.st.base.at,asp=C.st.aspd,a=aim(S,at);
   const L=c.lunge*.09,nx=S.x+Math.cos(a)*L,ny=S.y+Math.sin(a)*L;if(e.freeAt(nx,S.y))S.x=nx;if(e.freeAt(S.x,ny))S.y=ny}
  else{C.cmb=0;C.pend={t:0,w:(WINDUP[C.hero]||.12)/asp,dir:a,c:at};C.atkT=at.cd/asp}}
 function perform(p){const S=ENV().ST,a=p.dir,c=p.c;
- if(p.melee){if(C.hero==="assassin")(window.__sinFx&&window.__sinFx.slash(C,S.x+Math.cos(a)*5,S.y-5+Math.sin(a)*5,a,c.range*.9,c.arc,C.cmb===2));C.fx.push({k:"slash",x:S.x+Math.cos(a)*5,y:S.y-5+Math.sin(a)*5,a,r:c.range*.85,arc:c.arc,t:0,d:C.hero==="assassin"?.4:.18,col:C.cmb===2?"#ffd27a":"#fff",w:C.cmb===2?4:3});
+ if(p.melee){if((C.hero==="assassin"||C.hero==="seele"))((C.hero==="seele"?window.__seeleFx:window.__sinFx)&&(C.hero==="seele"?window.__seeleFx:window.__sinFx).slash(C,S.x+Math.cos(a)*5,S.y-5+Math.sin(a)*5,a,c.range*.9,c.arc,C.cmb===2));C.fx.push({k:"slash",x:S.x+Math.cos(a)*5,y:S.y-5+Math.sin(a)*5,a,r:c.range*.85,arc:c.arc,t:0,d:(C.hero==="assassin"||C.hero==="seele")?.4:.18,col:C.cmb===2?"#ffd27a":"#fff",w:C.cmb===2?4:3});
   for(const u of alive()){const d=hyp(u.x-S.x,u.y-S.y);if(d>c.range+u.r)continue;let da=Math.atan2(u.y-S.y,u.x-S.x)-a;while(da>Math.PI)da-=TAU;while(da<-Math.PI)da+=TAU;if(Math.abs(da)<=c.arc/2||d<10)hit(u,c.m,{kb:c.kb})}}
  else C.projs.push({x:S.x+Math.cos(a)*6,y:S.y-4+Math.sin(a)*6,a,sp:c.speed,range:c.range,hitR:c.hitR||3,m:c.m,kb:c.kb||40,splash:c.splash,col:c.color||"#fff",d:0})}
 function tick(dt){const e=ENV(),S=e.ST;C.t+=dt;
@@ -1003,7 +1004,7 @@ function drawT(c,u,ox,oy){c.save();c.translate(-ox,-oy);const a=u.dead?Math.max(
  c.fillStyle="#5a3a22";c.fillRect(R(u.x)-1,R(u.y)-14,2,14);c.fillStyle=u.flash>0?"#fff":"#c9a56a";c.fillRect(R(u.x)-5,R(u.y)-16,10,10);c.fillStyle="#d4453b";c.fillRect(R(u.x)-3,R(u.y)-14,6,6);c.fillStyle="#fff";c.fillRect(R(u.x)-1,R(u.y)-12,2,2);
  if(!u.dead&&u.hp<u.maxHp){c.fillStyle="#000";c.fillRect(R(u.x)-8,R(u.y)-21,16,3);c.fillStyle="#d4453b";c.fillRect(R(u.x)-7,R(u.y)-20,14*u.hp/u.maxHp,1)}c.restore()}
 function drawFx(c,ox,oy){c.save();c.translate(-ox,-oy);
- window.__sinFx&&window.__sinFx.draw(c,C);
+ window.__sinFx&&window.__sinFx.draw(c,C);window.__seeleFx&&window.__seeleFx.draw(c,C);
  for(const f of C.fx){const k=f.t/f.d;c.globalAlpha=1-k;if(f.k==="slash"){c.strokeStyle=f.col;c.lineWidth=f.w;c.beginPath();c.arc(f.x,f.y,f.r*(.6+.4*k),f.a-f.arc/2,f.a+f.arc/2);c.stroke()}else{c.fillStyle=f.col;c.beginPath();c.arc(f.x,f.y,2+k*6,0,TAU);c.fill()}}
  c.globalAlpha=1;for(const q of C.projs){c.fillStyle=q.col;c.beginPath();c.arc(q.x,q.y,2.2,0,TAU);c.fill();c.fillStyle="rgba(255,255,255,.7)";c.fillRect(q.x-1,q.y-1,2,2)}
  c.font="bold 7px monospace";c.textAlign="center";for(const n of C.nums){c.globalAlpha=Math.max(0,1-n.a/.8);c.fillStyle="#000";c.fillText(n.t,n.x+.5,n.y+.5);c.fillStyle=n.c;c.fillText(n.t,n.x,n.y)}if(C.hooks.draw)try{C.hooks.draw(c,ox,oy)}catch(er){console.error("[TownSkill]",er)}c.restore()}
@@ -1049,11 +1050,11 @@ if(!TC||!RB||!TAG||!TC.hooks||window.__townSkill){console.warn("[TownSkill] pras
 const C=TC.state,hyp=Math.hypot,R=Math.round,TAU=Math.PI*2;
 const E=(h,k)=>!!(h&&h.st&&(h.st[k]||0)>0);                       /* status (sama dengan E() Dungeon) */
 const ATKM=1.3,MARKM=1.3;                                           /* Oe & He Dungeon */
-const COST={assassin:25,mage:30,healer:20,gilgamesh:35,support:25}; /* hanya untuk tampilan HUD; biaya sebenarnya diputuskan Hero.castSkill */
+const COST={seele:25,bronya:25,assassin:25,mage:30,healer:20,gilgamesh:35,support:25}; /* hanya untuk tampilan HUD; biaya sebenarnya diputuskan Hero.castSkill */
 const SKN={assassin:"Blade Rush",mage:"Arcane Burst",healer:"Healing Light",gilgamesh:"Gate of Babylon",support:"Battle Command"};
-const ULN={assassin:"Shadow Execution",mage:"Meteor Storm",healer:"Divine Sanctuary",gilgamesh:"Treasury of the King",support:"-"};
-const COL={assassin:"#d4453b",mage:"#ff9a3c",healer:"#7dffa8",gilgamesh:"#f2c14e",support:"#c58cff"};
-const PARTY=["assassin","healer","mage","gilgamesh"];
+const ULN={seele:"Butterfly Flurry",bronya:"Belobog March",assassin:"Shadow Execution",mage:"Meteor Storm",healer:"Divine Sanctuary",gilgamesh:"Treasury of the King",support:"-"};
+const COL={seele:"#7a5cff",bronya:"#4fe8c4",assassin:"#d4453b",mage:"#ff9a3c",healer:"#7dffa8",gilgamesh:"#f2c14e",support:"#c58cff"};
+const PARTY=window.__roster?window.__roster.party():["assassin","healer","mage","gilgamesh"];
 const S0={want:{skill:0,ult:0},casts:{skill:0,ult:0},fails:0};
 let DG=null,Ht=null,real=null,drawGil=null,gilUsed=false;
 const HL=[],M={},SC={};

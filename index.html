@@ -53,7 +53,7 @@
 .cx-filt{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}
 .cx-f{font:700 11px var(--ui-font);padding:4px 8px;background:var(--plum-hi);color:var(--parchment);border:2px solid var(--bronze);cursor:pointer}
 .cx-f.on{background:var(--gold);color:var(--void)}
-.cx-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 #cx-drop{position:fixed;right:10px;top:122px;z-index:30;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:var(--gold);font-weight:800;text-shadow:1px 1px 0 var(--void);animation:dropin .35s both}
 #cx-drop.out{animation:dropout .3s forwards}#cx-drop .cx{width:92px}
 @keyframes dropin{from{transform:translateX(120%)}to{transform:none}}@keyframes dropout{to{opacity:0;transform:translateY(-10px)}}
@@ -228,7 +228,7 @@
   <section id="screen-title" class="screen hidden">
     <div class="card">
       <h1>Hollow Crypt</h1>
-      <p class="sub">Pimpin tiga hero, selesaikan 6 level: tiap level 4 wave dan 1 boss.</p>
+      <p class="sub">Pimpin 2-4 hero pilihanmu, selesaikan 6 level: tiap level 4 wave dan 1 boss.</p>
       <button id="btn-start" class="btn" data-sfx="ui_start">Start Game</button>
       <button id="btn-shop" class="btn ghost">Shop</button>
       <div class="cx-row"><button id="btn-gacha" class="btn ghost">Card Gacha</button><button id="btn-cards" class="btn ghost">Card Collection</button></div>
@@ -292,8 +292,8 @@
         <button id="mode-bosses-clear" class="btn ghost mb-clear" type="button">Acak semua boss</button>
       </div>
       <div class="df-wrap">
-        <div class="mr-label">Party (4 hero)</div>
-        <div id="pt-row" class="pt-row" role="group" aria-label="Party 4 hero"></div>
+        <div id="pt-label" class="mr-label">Party (2-4 hero)</div>
+        <div id="pt-row" class="pt-row" role="group" aria-label="Party 2 sampai 4 hero"></div>
         <p id="pt-hint" class="df-hint"></p>
       </div>
       <div class="df-wrap">
@@ -352,6 +352,7 @@
 <script src="assets/audio/audio-data.js"></script>
 <script src="assets/sprites/sprites-data.js"></script>
 <script src="engine.js"></script>
+<script src="nh-heroes.js"></script>
 <script src="character.js"></script>
 <script src="inventory.js"></script>
 <script src="pets.js"></script>
@@ -360,8 +361,14 @@
 <script src="healer-fx.js"></script>
 <script src="mage-fx.js"></script>
 <script src="gil-fx.js"></script>
+<script src="seele-bronya-fx.js"></script>
+<script src="seele-kit.js"></script>
+<script src="bronya-kit.js"></script>
 <script src="fx-clean.js"></script>
+<script src="hero-design.js"></script>
 <script src="hero-anim.js"></script>
+<script src="weapon-sprites.js"></script>
+<script src="stability.js"></script>
 <script src="save.js"></script>
 <script src="maps/town.js"></script>
 <script src="maps/desert.js"></script>

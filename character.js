@@ -836,27 +836,34 @@ HC.add(35,"hero-roster",function(){
    Hook kecil di game: Party.reset (daftar hero), kartu HUD (nama/warna/wajah ikut hero), _t/O/yt/Se (data Gilgamesh),
    castSkill + __tag.ultimate (skill & ultimate Gilgamesh = Phase 4, saat ini tidak aktif). Phase 4: sprite final Gilgamesh (dari __gilDesign) dibuat sebagai sheet "gil_sprite" saat bind(); skill, ultimate, dan Gate Chain aktif. */
 (()=>{
-const KEY="hc_party_v1",ALL=["assassin","healer","mage","gilgamesh"],DEF=ALL.slice();
-const INFO={assassin:{name:"Assassin",role:"Melee DPS",color:"#d4453b",col:1},healer:{name:"Healer",role:"Support Healer",color:"#7dffa8",col:2},
+const KEY="hc_party_v1",ALL=["assassin","healer","mage","gilgamesh","seele","bronya"],DEF=ALL.slice(0,4),MIN=2,MAX=4;
+const INFO={seele:{name:"Seele",role:"Melee DPS",color:"#7a5cff",col:0,isNew:true},bronya:{name:"Bronya",role:"Tactical Support",color:"#4fe8c4",col:0,isNew:true},assassin:{name:"Assassin",role:"Melee DPS",color:"#d4453b",col:1},healer:{name:"Healer",role:"Support Healer",color:"#7dffa8",col:2},
  mage:{name:"Mage",role:"Ranged DPS",color:"#ff9a3c",col:3},gilgamesh:{name:"Gilgamesh",role:"Arsenal Caster",color:"#f2c14e",col:0,isNew:true}};
 /* Party 4 hero: semua hero ikut bertarung. Save lama (3 hero) tidak dipakai lagi; kunci "hc_party_v1" tetap sama. */
-let sel=DEF.slice(),G=null;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({v:2,sel}))}catch(e){}};
+/* PARTY 2-4 HERO: pemain memilih minimal 2, maksimal 4 hero sebelum dungeon dimulai (layar "Pilih Mode"). Pilihan disimpan (v:3). Default = 4 hero. */
+const load=()=>{try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&o.v===3&&Array.isArray(o.sel)){const s=ALL.filter(i=>o.sel.includes(i));if(s.length>=MIN&&s.length<=MAX)return s}}catch(e){}return DEF.slice()};
+let sel=load(),G=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({v:3,sel}))}catch(e){}};
 const ro=window.__roster={ALL,DEF,INFO,KEY,
  get sel(){return sel.slice()},
  party(){return ALL.filter(i=>sel.includes(i))},
- set(next){if(!Array.isArray(next)||next.length!==4||new Set(next).size!==4||!next.every(i=>ALL.includes(i)))return false;sel=next.slice();save();ui();return true},
+ MIN,MAX,
+ set(next){if(!Array.isArray(next)||next.length<MIN||next.length>MAX||new Set(next).size!==next.length||!next.every(i=>ALL.includes(i)))return false;sel=ALL.filter(i=>next.includes(i));save();ui();return true},
  /* ketuk hero: yang belum dipilih menggantikan pilihan TERLAMA; yang sudah dipilih tidak bisa dilepas (selalu 3) */
- toggle(id){return false},
- bind(g){G=g;sprite(g);try{if(window.__gilMech)window.__gilMech.attach(g)}catch(e){console.error("[gilgamesh] attach",e)}
+ toggle(id){if(!ALL.includes(id))return false;
+  if(sel.includes(id)){if(sel.length<=MIN)return "min";sel=sel.filter(i=>i!==id)}else{if(sel.length>=MAX)return "max";sel=ALL.filter(i=>sel.includes(i)||i===id)}
+  save();ui();return true},
+ bind(g){G=g;sprite(g);window.__nh.register(g);try{if(window.__gilMech)window.__gilMech.attach(g)}catch(e){console.error("[gilgamesh] attach",e)}
   if(g.party&&!g.party.__gw){g.party.__gw=1;const r=g.party.reset.bind(g.party);
-   g.party.reset=function(...x){const o=r(...x);for(const h of g.party.heroes)if(h.id==="gilgamesh")castAnim(h);return o}}
-  paint()},
+   g.party.reset=function(...x){const o=r(...x);for(const h of g.party.heroes)if(h.id==="gilgamesh")castAnim(h);ro.syncCards();return o}}
+  ro.syncCards();paint()},
+ /* party 2-4 hero: kartu HUD untuk slot yang tidak terpakai disembunyikan */
+ syncCards(){try{const n=G&&G.party?G.party.heroes.length:sel.length;document.querySelectorAll("#party .pcard").forEach((el,i)=>{el.style.display=i<n?"":"none"})}catch(e){}},
  /* set animasi Gilgamesh: idle/walk/cast dari sheet "gil_sprite" (sel 16x16: baris 0 idle, 1 walk, 2 cast; kolom = frame A/B) */
  gilSet(){const f=(r,n,fps,loop)=>({image:"gil_sprite",fw:16,fh:16,frames:Array.from({length:n},(_,i)=>[i*16,r*16]),fps,loop:loop!==false,scale:1,anchor:{x:8,y:15}});
   return{placeholderColor:"#f2c14e",tint:null,idle:f(0,8,6),walk:f(1,6,13),attack:f(2,5,16,false),skill:f(3,6,12,false),ult:f(4,6,10,false),hold:f(5,4,6),cast:f(6,2,4)}},
  card(qt,e,h){e.hid=h.id;const d=h.data,a=e.el.querySelector(".pname");if(a)a.textContent=d.name;e.el.style.setProperty("--c",d.color);e.el.setAttribute("aria-label","Pilih "+d.name);
-  const cv=e.el.querySelector("canvas");if(cv){const c=cv.getContext("2d");c.clearRect(0,0,16,16);qt.drawFace(cv,h.id,d.color)}},
+  const cv=e.el.querySelector("canvas");if(cv){const c=cv.getContext("2d");c.clearRect(0,0,16,16);window.__nh.has(h.id)?c.drawImage(window.__nh.img[h.id],0,0,16,16,0,0,16,16):qt.drawFace(cv,h.id,d.color)}},
  skillStub(h){return window.__gilMech?window.__gilMech.cast(h.game,h,{}):false}};
 function sprite(g){
  const a=g&&g.assets,D=window.__gilDesign;if(!a||!a.images||!D||a.images.has("gil_sprite"))return;
@@ -883,17 +890,18 @@ const chips={};
 for(const id of ALL){const d=INFO[id],b=document.createElement("button");
  b.className="btn pt-chip";b.setAttribute("role","checkbox");b.dataset.id=id;b.dataset.sfx="ui_click";b.style.setProperty("--c",d.color);
  b.innerHTML='<span class="pn"></span>'+(d.isNew?'<span class="nw">BARU</span>':'')+'<canvas width="32" height="32"></canvas><b>'+d.name+'</b><i>'+d.role+'</i>';
- b.onclick=()=>flash("Party kini 4 hero: semuanya ikut bertarung");
+ b.onclick=()=>{const r=ro.toggle(id);if(r==="min")flash("Minimal 2 hero dalam party");else if(r==="max")flash("Maksimal 4 hero");else ui()};
  row.appendChild(b);chips[id]=b}
 let ft=0;function flash(t){hint.textContent=t;clearTimeout(ft);ft=setTimeout(ui,1800)}
 function ui(){
  for(const id of ALL){const on=sel.includes(id),b=chips[id];b.setAttribute("aria-checked",String(on));b.querySelector(".pn").textContent=on?String(ro.party().indexOf(id)+1):""}
- hint.textContent="Party: "+ro.party().map(i=>INFO[i].name).join(" → ")+" · Tombol 1-4 untuk ganti hero · Gilgamesh: Arsenal Caster (Gate of Babylon)"}
+ const n=sel.length;hint.textContent="Party "+n+" hero (pilih "+MIN+"-"+MAX+"): "+ro.party().map(i=>INFO[i].name).join(" → ")+" · Ketuk hero untuk ikut/keluar · Tombol 1-"+n+" untuk ganti hero";
+ const lb=document.getElementById("pt-label");if(lb)lb.textContent="Party ("+MIN+"-"+MAX+" hero) — terpilih: "+n;row.setAttribute("aria-label","Party "+MIN+" sampai "+MAX+" hero")}
 function paint(){
  for(const id of ALL){const cv=chips[id].querySelector("canvas"),c=cv.getContext("2d");c.imageSmoothingEnabled=false;c.clearRect(0,0,32,32);
   if(id==="gilgamesh"&&window.__gilDesign){try{window.__gilDesign.portrait(c,32);continue}catch(e){}}
   const img=G&&G.assets.get(window.__skinKey?.(id)||"characters");
-  if(img)c.drawImage(img,INFO[id].col*16,0,16,16,0,0,32,32);else{c.fillStyle=INFO[id].color;c.fillRect(8,6,16,22)}}}
+  if(window.__nh.has(id)){c.imageSmoothingEnabled=false;c.drawImage(window.__nh.img[id],0,0,16,16,0,0,32,32)}else if(img)c.drawImage(img,INFO[id].col*16,0,16,16,0,0,32,32);else{c.fillStyle=INFO[id].color;c.fillRect(8,6,16,22)}}}
 ui();setInterval(paint,800);
 /* sambungkan ke game yang sudah boot (modul ini dimuat setelah boot) */
 (function boot(){const g=window.__hcGame;if(g){if(!g.__rbound){g.__rbound=1;ro.bind(g)}return}setTimeout(boot,150)})();

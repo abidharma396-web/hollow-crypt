@@ -1975,7 +1975,7 @@ function indexObjs(Lt){
 let ov=null,cv=null,ctx=null,hud=null,raf=0,mini=null,running=false;
 const ST={x:56*TS,y:46.5*TS,vx:0,vy:0,face:1,moving:false,hero:"assassin",cx:0,cy:0,zone:-1,debug:false,mini:true,frame:0,fps:0,fpsAcc:0,fpsN:0};
 const keys={};let ptr=null,zoom=3,vw=320,vh=213,last=0,zoneT=0;
-const HERO_COL={assassin:1,healer:2,mage:3,gilgamesh:0},HEROES=["assassin","healer","mage","gilgamesh"];
+const HERO_COL={assassin:1,healer:2,mage:3,gilgamesh:0,seele:1,bronya:0},HEROES=["assassin","healer","mage","gilgamesh","seele","bronya"];
 const hb={hw:5,h:6};
 const freeAt=(x,y)=>{const a=F((x-hb.hw)/CELL),b=F((y-hb.h)/CELL),c=F((x+hb.hw-.001)/CELL),d=F((y-.001)/CELL),blk=L.blk;
  if(a<0||b<0||c>=CW||d>=CHh)return false;for(let j=b;j<=d;j++)for(let i=a;i<=c;i++)if(blk[j*CW+i])return false;return true};
@@ -2037,15 +2037,19 @@ function camUpdate(dt,snap){
  ST.cx+=(tx-ST.cx)*k;ST.cy+=(ty-ST.cy)*k;
  const B=RG.LB&&!RG.all?RG.LB:{x0:0,y0:0,x1:MW*TS,y1:MH*TS},bw=B.x1-B.x0,bh=B.y1-B.y0;   /* PHASE 60: kamera hanya di area termuat */
  ST.cx=bw<=vw?B.x0+(bw-vw)/2:Math.max(B.x0,Math.min(B.x1-vw,ST.cx));ST.cy=bh<=vh?B.y0+(bh-vh)/2:Math.max(B.y0,Math.min(B.y1-vh,ST.cy))}
+function syncLead(){const L=window.__roster&&window.__roster.party();if(L&&!L.includes(ST.hero))ST.hero=L[0]}
 function heroImg(){const g=window.__hcGame,a=g&&g.assets;if(!a)return null;return a.get(window.__skinKey&&window.__skinKey(ST.hero)||"characters")||a.get("characters")}
 function drawPlayer(c,t,ox,oy){const SIT=window.__townSit;if(SIT&&SIT.seated){SIT.pre(c,ox,oy);try{drawPlayerBase(c,t,ox,oy)}finally{c.restore()}}else drawPlayerBase(c,t,ox,oy)}   /* PHASE 33: pose duduk */
 function drawPlayerBase(c,t,ox,oy){
+ syncLead();
  if(window.__townHeroDraw&&window.__townHeroDraw(c,t,ox,oy,ST))return;   /* Phase 3: animasi hero Dungeon */
  const x=R(ST.x-ox),y=R(ST.y-oy);
  c.fillStyle="rgba(0,0,0,.28)";c.beginPath();c.ellipse(x,y-1,6,2.6,0,0,TAU);c.fill();
  const im=heroImg(),fr=F(t*(ST.moving?9:3))%2;
  c.save();if(ST.face<0){c.translate(x,0);c.scale(-1,1);c.translate(-x,0)}
- const gs=ST.hero==="gilgamesh"&&window.__hcGame&&window.__hcGame.assets.get("gil_sprite");
+ const nh=window.__nh&&window.__nh.has(ST.hero)&&window.__hcGame.assets.get("nh_"+ST.hero);
+ if(nh){c.drawImage(nh,F(t*(ST.moving?12:6))%(nh.width/16)*16,ST.moving?16:0,16,16,x-8,y-15,16,16);c.restore();return}
+ const gs=window.__nh&&window.__nh.has(ST.hero)?window.__hcGame.assets.get("nh_"+ST.hero):ST.hero==="gilgamesh"&&window.__hcGame&&window.__hcGame.assets.get("gil_sprite");
  if(gs){const nf=ST.moving?6:8,fi=F(t*(ST.moving?13:6))%nf;c.drawImage(gs,fi*16,ST.moving?16:0,16,16,x-8,y-15,16,16)}else if(im)c.drawImage(im,HERO_COL[ST.hero]*16,fr?32:0,16,16,x-8,y-15,16,16);
  else{const g=A.get("npc_guard_"+(ST.moving?"walk":"idle"),t);if(g)c.drawImage(g,x-8,y-15)}
  c.restore()}
@@ -2116,7 +2120,7 @@ const onKey=e=>{if(!running)return;const c=e.code;
   e.preventDefault();e.stopImmediatePropagation();
   if(e.type==="keydown"){
    if(c==="Escape"){if(window.__townNav&&window.__townNav.escape())return;return close()}
-   if(c==="Tab"||c==="KeyE"){if(!e.repeat)ST.hero=HEROES[(HEROES.indexOf(ST.hero)+1)%HEROES.length]}
+   if(c==="Tab"||c==="KeyE"){if(!e.repeat){const L=window.__roster.party();ST.hero=L[(L.indexOf(ST.hero)+1)%L.length]}}
    else if(c==="KeyM"){if(!e.repeat)ST.mini=!ST.mini}
    else if(c==="F3"||c==="Backquote"){if(!e.repeat){ST.debug=!ST.debug;fpsEl.style.display=ST.debug?"block":"none"}}
    else keys[c]=true}

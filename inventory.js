@@ -456,7 +456,16 @@ const DECKS={
 };
 const Z=[];let BS=null;
 function clearZ(){if(G&&Z.length)setSlow(G,()=>1);Z.length=0}
-function setSlow(g,f){for(const h of g.heroes){if(h._cb==null)h._cb=h.speed;h.speed=h._cb*f(h)}}
+/* FIX BUG GERAK HERO: slow zona boss tidak lagi menimpa h.speed (cache _cb bisa basi -> kecepatan hero salah).
+   Faktor disimpan di h.__zf; perpindahan hero per frame diperkecil di Party.update (speed asli tidak pernah diubah). */
+function setSlow(g,f){hookHero(g);for(const h of g.heroes)h.__zf=f(h)}
+function hookHero(g){const P=g.party;if(!P||P.__zfW)return;P.__zfW=1;const u=P.update.bind(P);
+ /* dibungkus di Party.update (bukan Hero.update: beberapa modul membungkus update per-hero): perpindahan jalan hero di zona diperkecil, dash tidak ikut */
+ P.update=function(dt,inp){const hs=this.heroes,pre=[];
+  for(const h of hs){const f=h.__zf;pre.push(f>0&&f<1&&!(h.dashT>0)&&isFinite(h.x)&&isFinite(h.y)?[h.x,h.y]:null)}
+  const r=u(dt,inp);
+  for(let i=0;i<hs.length;i++){const q=pre[i];if(!q)continue;const h=hs[i],f=h.__zf;if(!(f>0&&f<1)||h.dashT>0||!isFinite(h.x)||!isFinite(h.y))continue;h.x=q[0]+(h.x-q[0])*f;h.y=q[1]+(h.y-q[1])*f}
+  return r}}
 function bossDmg(b,h,mult){
  const lv=(G.waves&&G.waves.level)||1;
  const raw=b.atk*mult*(.85+.07*lv)*(100/(100+(h.def||0)*4))*(.92+Math.random()*.16);
@@ -765,11 +774,22 @@ function dirDmg(e,n,col){
  e.hp=Math.max(0,e.hp-n);e.flash=1;e.lastHitTimer=2.5;
  G.fx.damageNumber(e.x+(rnd()*6-3),e.y-22,n,col||"#ffd35a");
  if(e.hp<=0)e.die()}
+/* FIX BUG SLOW KARTU (Creme Brulee, Honey Waffle, Dune Sandals, Mummy Binding, dll):
+   Dulu memakai properti e.__sl yang SAMA dengan slow item di data/items.js (struktur beda {t,f} vs {t,sp0}) dan menulis e.speed
+   dengan kali/bagi -> speed musuh jadi NaN, posisi musuh NaN, lalu hero ikut tertarik/terlempar ke kiri-kanan map.
+   Sekarang: properti sendiri (__csl) dan slow dihitung dengan memperkecil perpindahan musuh per frame — e.speed TIDAK PERNAH ditulis. */
 function setSlow(e,f,dur){
  if(!live(e))return;if(e.isBoss)f=Math.max(f,.75);
- if(!e.__sl)e.__sl={t:0,f:1};
- if(f<e.__sl.f||e.__sl.t<=0)e.__sl.f=f;
- e.__sl.t=Math.max(e.__sl.t,dur)}
+ if(!(f>0&&f<=1)||!(dur>0))return;
+ hookEnemy();
+ if(!e.__csl)e.__csl={t:0,f:1};
+ if(f<e.__csl.f||e.__csl.t<=0)e.__csl.f=f;
+ e.__csl.t=Math.max(e.__csl.t,dur)}
+function hookEnemy(){const e0=G&&G.enemies&&G.enemies[0];if(!e0)return;const EP=Object.getPrototypeOf(e0);if(EP.__cslW)return;EP.__cslW=1;const u=EP.update;
+ EP.update=function(...a){const s=this.__csl;if(!s||!(s.t>0)||!(s.f>0&&s.f<1))return u.apply(this,a);
+  const x0=this.x,y0=this.y,r=u.apply(this,a);
+  if(isFinite(x0)&&isFinite(y0)&&isFinite(this.x)&&isFinite(this.y)){this.x=x0+(this.x-x0)*s.f;this.y=y0+(this.y-y0)*s.f}
+  return r}}
 function setStun(e,dur){
  if(!live(e)||e.isBoss||e.immune||e.state==="spawn")return;
  if(e.cfg&&e.cfg.superArmor&&(e.state==="windup"||e.state==="charge"))return;
@@ -824,10 +844,8 @@ function tick(dt){
  if(!G||G.state!=="playing")return;
  for(const e of G.enemies){
   if(e.__bn){const b=e.__bn;if(!live(e)){e.__bn=null}else{b.t-=dt;b.tk-=dt;if(b.tk<=0){b.tk+=1;dirDmg(e,b.d,"#ff8a3c")}if(b.t<=0)e.__bn=null}}
-  const s=e.__sl;
-  if(s){s.t-=dt;
-   if(s.t>0){if(e.__slOn!==s.f){if(e.__slOn)e.speed/=e.__slOn;e.__slOn=s.f;e.speed*=s.f}}
-   else{if(e.__slOn){e.speed/=e.__slOn;e.__slOn=0}e.__sl=null}}
+  const s=e.__csl;
+  if(s){s.t-=dt;if(!(s.t>0))e.__csl=null}
   if(e.__stun>0){e.__stun-=dt;if(live(e)&&e.state!=="spawn"&&!e.isBoss){e.state="hurt";e.stateT=Math.max(e.stateT,Math.min(.2,e.__stun)+.05);e.tele=null}}
   if(T&&T.curse&&!e.__curse&&e.targetable){e.__curse=1;setSlow(e,T.curse.f,4);setMark(e,T.curse.mark)}}
  if(!T)return;
@@ -858,7 +876,7 @@ function draw(c,g){
   if(!live(e))continue;const x=Math.round(e.x),y=Math.round(e.y);
   if(e.__bn){for(let i=0;i<4;i++){const fx=x+Math.sin(t*8+i*1.7)*4,fy=y-6-((t*18+i*5)%14);
     c.fillStyle=i%2?"#ffb04a":"#ff5a1f";c.fillRect(Math.round(fx),Math.round(fy),2,2)}}
-  if(e.__sl&&e.__sl.t>0){c.strokeStyle="rgba(232,196,122,.8)";c.lineWidth=1;c.beginPath();c.ellipse(x,y+1,7,3,0,0,6.283);c.stroke()}
+  if(e.__csl&&e.__csl.t>0){c.strokeStyle="rgba(232,196,122,.8)";c.lineWidth=1;c.beginPath();c.ellipse(x,y+1,7,3,0,0,6.283);c.stroke()}
   if(e.__stun>0){for(let i=0;i<3;i++){const a=t*6+i*2.094;c.fillStyle="#ffe23d";c.fillRect(Math.round(x+Math.cos(a)*6),Math.round(y-24+Math.sin(a)*2),2,2)}}
   if(e.st&&e.st.mark>0&&!e.isBoss){}}
  for(const h of g.heroes){

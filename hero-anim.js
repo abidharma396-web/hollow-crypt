@@ -16,7 +16,10 @@ const SET={idle:[8,6,true],walk:[6,13,true],attack:[5,16,false],skill:[6,12,fals
 const HERO={
  assassin:{col:1,melee:true,acc:["#ff6b5e","#ffb0a0"],eyes:[[7,4],[10,4]],wpn:{x0:12,y0:3,y1:11},armL:{x1:3},armR:null,mid:7},
  healer:{col:2,melee:false,acc:["#7dffa8","#eafff2"],eyes:[[8,4],[11,4]],wpn:null,armL:{x1:4},armR:{x0:11},mid:7},
- mage:{col:3,melee:false,acc:["#ffb04c","#fff0c8"],eyes:[[8,4],[11,4]],wpn:null,armL:{x1:4},armR:{x0:11},mid:7}
+ mage:{col:3,melee:false,acc:["#ffb04c","#fff0c8"],eyes:[[8,4],[11,4]],wpn:null,armL:{x1:4},armR:{x0:11},mid:7},
+ /* Seele: sumber = sprite desain barunya sendiri (nh-heroes.js) */
+ seele:{col:0,own:true,melee:true,acc:["#8b4dff","#8fc0ff"],eyes:[[7,5],[10,5]],wpn:null,armL:{x1:4},armR:null,mid:7},
+ bronya:{col:0,own:true,melee:false,acc:["#4dffb4","#8fe8ff"],eyes:[[8,5],[11,5]],wpn:null,armL:{x1:4},armR:null,mid:7}
 };
 const hs=n=>{const v=M.sin(n*127.1)*43758.5453;return v-M.floor(v)};
 const pack=(r,g,b)=>(255<<24)|(b<<16)|(g<<8)|r;                /* ABGR little-endian */
@@ -46,6 +49,7 @@ function line(b,x0,y0,x1,y1,col,out){
    sp: sq=hentak(baris 10 dihapus) · hdx=geser kepala tambahan · bdx=geser badan · dy=melayang · lL/lR=[dx,dy] kaki
        wp=[dx,dy] senjata · aL/aR=[dx,dy] lengan dipindah (disambung lengan baju) · blink · fx=[efek] */
 function compose(S,sp){
+ if(S.cfg.own)sp={...sp,aL:null};                             /* Seele: lengan tetap menempel, sabit diayun weapon-sprites.js */
  const H=S.cfg,b=newBuf(),oy=sp.dy||0,sq=sp.sq?1:0,bd=sp.bdx||0,hd=bd+(sp.hdx||0),ld=R(bd/2);
  const row=y=>y<10?y+sq:y;                                  /* hentak: baris 10 dihapus, kepala+bahu turun 1px */
  const P=(x,y,c)=>put(b,x+OX,y+OY+oy,c);
@@ -105,6 +109,11 @@ function poses(H){
   skill=[{sq:1,bdx:-1,aR:[-1,0]},{aR:[1,-3]},{bdx:1,aR:[3,-5],fx:[sparks(4,9,8,3,9)]},{bdx:1,aR:[4,-5],aL:[0,-1],fx:[sparks(8,10,9,6,9),flashFx(1)]},{aR:[3,-4],fx:[sparks(6,9,9,9,9)]},{aR:[1,-1]}];
   ult=[{sq:1,aL:[0,-1],aR:[0,-1]},{aL:[-1,-3],aR:[1,-3]},{dy:-1,aL:[-2,-4],aR:[2,-4],fx:[sparks(6,9,9,1)]},{dy:-2,aL:[-3,-5],aR:[3,-5],fx:[sparks(9,10,10,4),flashFx(1)]},{dy:-2,aL:[-3,-5],aR:[3,-5],fx:[sparks(10,11,11,8)]},{dy:-1,aL:[-2,-4],aR:[2,-4],fx:[sparks(6,9,9,12)]}];
   hold=[{dy:-1,aL:[-2,-4],aR:[2,-4],fx:[sparks(7,10,10,20)]},{dy:-2,aL:[-3,-5],aR:[3,-5],fx:[sparks(8,10,10,24)]},{dy:-1,aL:[-2,-4],aR:[2,-4],fx:[sparks(7,10,10,28)]},{dy:-2,aL:[-3,-5],aR:[3,-5],fx:[sparks(8,10,10,32)]}]}
+ if(H.own&&!H.melee){ /* Bronya: bidik + hentakan senapan, lompatan komando, kuda-kuda bidik */
+  attack=[{},{sq:1},{bdx:-2,hdx:-1},{bdx:-1,hdx:-1},{}];
+  skill=[{sq:1},{dy:-1},{dy:-2,fx:[sparks(5,9,9,3)]},{dy:-2,fx:[sparks(8,10,10,6),flashFx(1)]},{dy:-1,fx:[sparks(5,9,9,9)]},{sq:1}];
+  ult=[{sq:1},{sq:1,bdx:-1},{sq:1,bdx:-1,fx:[sparks(4,9,9,1)]},{sq:1,bdx:-1,hdx:1,fx:[sparks(7,10,10,4)]},{sq:1,bdx:-1,hdx:1,fx:[flashFx(1)]},{bdx:-2,hdx:-1}];
+  hold=[0,1,2,3].map(i=>({sq:1,bdx:-1,hdx:1,fx:[sparks(3,9,9,20+i*4)]}))}
  const all={idle,walk,attack,skill,ult,hold};
  for(const k in all)all[k]=all[k].map((o,i)=>Object.assign({t:i},o));
  all.cast=[all.skill[2],all.skill[3]];
@@ -138,8 +147,9 @@ function buildSheet(id,src){
 function sheet(id,key,a){a=a||(window.__hcGame&&window.__hcGame.assets);if(!a||!a.images)return null;
  key=key||window.__skinKey?.(id)||"characters";const k="ha_"+id+"_"+key;
  if(a.images.has(k))return k;
- const src=a.get(key)||a.get("characters");if(!src)return null;
- try{a.images.set(k,buildSheet(id,src));return k}catch(e){console.error("[HeroAnim] gagal membuat lembar",id,key,e);return null}}
+ window.__heroDesign?.apply(a);
+ const own=HERO[id].own,src=own?window.__nh?.img[id]:a.get(key)||a.get("characters");if(!src||(own&&!(src.complete&&src.naturalWidth)))return null;
+ try{const sh=buildSheet(id,src);if(!own&&key==="characters")window.__heroDesign?.idle(id,sh);a.images.set(k,sh);return k}catch(e){console.error("[HeroAnim] gagal membuat lembar",id,key,e);return null}}
 
 /* ---------- set animasi untuk animator hero ---------- */
 function mkSet(id,assets){
@@ -167,7 +177,9 @@ function upgrade(h,an){
    const cm=h.__cm||.3;
    if(cm>.45){name="ult";h.__ue=gt(h)+1.4}else name="skill";
    p=1-ct/cm}
-  else{h.__lc=0;
+  if(h.vortex||(h.id==="bronya"&&h.lock)){name="hold";p=null} /* Seele: pusaran sabit · Bronya: membidik */
+  else if(h.id==="seele"&&h.swing>0){name="attack";p=1-h.swing/.22} /* Seele: sergapan */
+  else if(ct<=0){h.__lc=0;
    const at=h.atkState;
    if(at){name="attack";const c=at.c||{},dur=c.dur||.3,w=(c.windup!=null?c.windup:.06),q=at.t<w?2*M.min(1,at.t/w):2+3*M.min(1,(at.t-w)/M.max(.01,dur-w));p=q/5}
    else if(n==="idle"&&h.__ue&&gt(h)<h.__ue)name="hold"}
