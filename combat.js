@@ -1051,8 +1051,8 @@ const C=TC.state,hyp=Math.hypot,R=Math.round,TAU=Math.PI*2;
 const E=(h,k)=>!!(h&&h.st&&(h.st[k]||0)>0);                       /* status (sama dengan E() Dungeon) */
 const ATKM=1.3,MARKM=1.3;                                           /* Oe & He Dungeon */
 const COST={seele:25,bronya:25,assassin:25,mage:30,healer:20,gilgamesh:35,support:25}; /* hanya untuk tampilan HUD; biaya sebenarnya diputuskan Hero.castSkill */
-const SKN={assassin:"Blade Rush",mage:"Arcane Burst",healer:"Healing Light",gilgamesh:"Gate of Babylon",support:"Battle Command"};
-const ULN={seele:"Butterfly Flurry",bronya:"Belobog March",assassin:"Shadow Execution",mage:"Meteor Storm",healer:"Divine Sanctuary",gilgamesh:"Treasury of the King",support:"-"};
+const SKN={seele:"Sergap Sabit",bronya:"Combat Redeployment",assassin:"Blade Rush",mage:"Arcane Burst",healer:"Healing Light",gilgamesh:"Gate of Babylon",support:"Battle Command"};
+const ULN={seele:"Pusaran Sabit",bronya:"Bidikan Belobog",assassin:"Shadow Execution",mage:"Meteor Storm",healer:"Divine Sanctuary",gilgamesh:"Treasury of the King",support:"-"};
 const COL={seele:"#7a5cff",bronya:"#4fe8c4",assassin:"#d4453b",mage:"#ff9a3c",healer:"#7dffa8",gilgamesh:"#f2c14e",support:"#c58cff"};
 const PARTY=window.__roster?window.__roster.party():["assassin","healer","mage","gilgamesh"];
 const S0={want:{skill:0,ult:0},casts:{skill:0,ult:0},fails:0};
@@ -1063,7 +1063,11 @@ try{const s=JSON.parse(localStorage.getItem("hollow-crypt-settings")||"null");if
 const cur=()=>M[C.hero]||null;
 function statOf(id){if(id===C.hero&&C.st)return C.st;const c=SC[id];if(!c||C.t-c.t>3)SC[id]={st:RB.resolve(id,{hpMul:1}),t:C.t};return SC[id].st}
 function prep(t){if(t.__sk)return t;Object.defineProperty(t,"targetable",{configurable:true,get(){return!this.dead&&this.hp>0}});
- if(!t.st)t.st={};if(!t.state)t.state="chase";t.__sk=1;return t}
+ if(!t.st)t.st={};if(!t.state)t.state="chase";t.__sk=1;
+ /* Ult Bronya memakai takeDamage(nilai tetap, -30% HP maks). Boneka tes (HP tak terbatas) dihitung seperti dummy 400 HP. */
+ if(!t.takeDamage)t.takeDamage=function(n){if(this.skel)n=120;this.hp=Math.max(0,this.hp-n);this.flash=1;DG.fx.damageNumber(this.x,this.y-16,n,"#4dffb4",true);
+  if(this.onHit)this.onHit(n);if(this.hp<=0&&!this.dead){this.dead=true;this.rt=3;if(this.onDie)this.onDie()}};
+ return t}
 function hero(id){let h=M[id];if(!h){h=new Ht(DG,id);M[id]=h;HL.push(h)}return h}
 /* ---------- Phase 23: PENGUAT FX (khusus tampilan Town; logika/damage Dungeon tidak berubah) ----------
    FX Dungeon digambar untuk kamera dekat (garis 1px, partikel 1-2px). Di kamera Town (480x300 dunia) hampir tak terlihat. Setiap ring/burst/slash yang dibuat
@@ -1156,6 +1160,10 @@ function tick(dt){
  TAG.chainTick(DG,DG.chain,dt);
  for(const h of HL){h.tickSystems(dt);h.invuln=Math.max(0,h.invuln-dt);h.flash=Math.max(0,h.flash-dt*6);h.healCd=Math.max(0,h.healCd-dt);h.castT=Math.max(0,h.castT-dt)}
  A.anim.update(dt);if(!(A.dashT>0))A.faceRight=S.face>0;
+ /* Seele: diam saat pusaran / menerkam, lari lebih cepat saat sergap (sama seperti Dungeon) */
+ if(A.vortex||(A.sk&&A.sk.leap>0)){S.x=lastX;S.y=lastY;A.x=S.x;A.y=S.y}
+ else if(A.sk&&window.__seeleKit){const k=window.__seeleKit.CFG.speed-1,mx=S.x-lastX,my=S.y-lastY;
+  if(hyp(mx,my)<6){if(e.freeAt(S.x+mx*k,S.y))S.x+=mx*k;if(e.freeAt(S.x,S.y+my*k))S.y+=my*k;A.x=S.x;A.y=S.y}}
  /* gerak dash (Blade Rush): kecepatan penuh searah dash, input kota diabaikan seperti di Dungeon */
  if(A.dashT>0&&A.dashKind){S.x=lastX;S.y=lastY;const d=A.dashV*dt,n=Math.max(1,Math.ceil(d/2)),cx=Math.cos(A.dashDir)*d/n,cy=Math.sin(A.dashDir)*d/n;
   for(let i=0;i<n;i++){const nx=S.x+cx,ny=S.y+cy;if(e.freeAt(nx,S.y))S.x=nx;if(e.freeAt(S.x,ny))S.y=ny;if(!e.freeAt(nx,ny)&&!e.freeAt(S.x+cx,S.y)&&!e.freeAt(S.x,S.y+cy))break}
@@ -1164,6 +1172,8 @@ function tick(dt){
  const t0=now();
  if(S0.want.skill&&t0-S0.want.skill<350){S0.want.skill=0;doSkill(A,S,e,kd)}
  if(S0.want.ult&&t0-S0.want.ult<350){S0.want.ult=0;doUlt(A)}
+ /* timer skill/ult Seele & Bronya untuk semua hero party (pemimpin & pengikut) */
+ for(const h of HL){if(h.id==="seele"&&window.__seeleKit)window.__seeleKit.step(h,dt);else if(h.id==="bronya"&&window.__bronyaKit)window.__bronyaKit.step(h,dt)}
  if(GM){if(gilFx())gilUsed=true;else if(gilUsed){gilUsed=false;restoreG()}}
  /* sinkron keluar: posisi (teleport Shadow Execution), HP (heal), HP cadangan */
  if(hyp(A.x-S.x,A.y-S.y)>.01){if(e.freeAt(A.x,A.y)){S.x=A.x;S.y=A.y}else if(e.freeAt(A.x,S.y))S.x=A.x;else if(e.freeAt(S.x,A.y))S.y=A.y}
@@ -1180,7 +1190,7 @@ function doSkill(A,S,e,kd){const ok=A.castSkill(kd);
  return false}
 function doUlt(A){const ok=TAG.ultimate(DG,A);if(A.id==="gilgamesh")useG();if(ok)S0.casts.ult++;else S0.fails++;return ok}
 /* ---------- gambar (dipanggil Phase 1 di lapisan FX dunia, koordinat dunia Town) ---------- */
-function active(){if(!DG)return false;const f=DG.fx,A=cur();return !!(window.__sinFx&&window.__sinFx.busy(f)||f.numbers.length||f.slashes.length||f.rings.length||f.sparks.length||BF.length||gilFx()||(A&&(A.trail.length||A.castT>0||E(A,"atk")))||DG.chain.fl>0)}
+function active(){if(!DG)return false;const f=DG.fx,A=cur();return !!(window.__sinFx&&window.__sinFx.busy(f)||f.numbers.length||f.slashes.length||f.rings.length||f.sparks.length||(f.__nh&&f.__nh.length)||BF.length||gilFx()||(A&&(A.trail.length||A.castT>0||E(A,"atk")))||DG.chain.fl>0)}
 function draw(c,ox,oy){if(!DG)return;c.globalAlpha=1;const A=cur();
  if(A){A.drawTrail(c);A.drawCastFx(c)}
  drawBoost(c);DG.fx.draw(c);if(drawGil&&gilFx()){try{drawGil(c)}catch(er){console.error("[TownSkill] gil fx",er)}}

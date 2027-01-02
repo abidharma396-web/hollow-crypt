@@ -955,7 +955,7 @@ function tick(dt){const e=ENV(),S=e.ST,g=DG();if(!g)return;const A=TS.hero(C.her
  /* combat Dungeon: cooldown, combo, mulai & update serangan */
  A.attackCd=Math.max(0,A.attackCd-dt);A.comboTimer=Math.max(0,A.comboTimer-dt);
  const k=e.keys||{},mx=(k.ArrowRight||k.KeyD?1:0)-(k.ArrowLeft||k.KeyA?1:0),my=(k.ArrowDown||k.KeyS?1:0)-(k.ArrowUp||k.KeyW?1:0);
- if((C.keys.KeyJ||C.touch)&&A.attackCd<=0&&!A.atkState&&!(A.dashT>0)&&!A.dead&&g.chain.run<=0){A.startAttack({moveX:mx,moveY:my});if(Math.cos(A.aim)!==0)S.face=Math.cos(A.aim)>0?1:-1}
+ if((C.keys.KeyJ||C.touch)&&A.attackCd<=0&&!A.atkState&&!(A.dashT>0)&&!A.vortex&&!A.sk&&!A.dead&&g.chain.run<=0){A.startAttack({moveX:mx,moveY:my});if(Math.cos(A.aim)!==0)S.face=Math.cos(A.aim)>0?1:-1}
  if(A.atkState)A.updateAttack(dt);
  if(A.kx||A.ky){const bx=A.x,by=A.y;A.stepKnockback(dt);const nx=S.x+(A.x-bx),ny=S.y+(A.y-by);if(e.freeAt(nx,S.y))S.x=nx;if(e.freeAt(S.x,ny))S.y=ny;A.x=S.x;A.y=S.y}   /* lunge */
  g.projectiles.update(dt);
@@ -1002,8 +1002,8 @@ const TC=window.__townCombat,TS=window.__townSkill,NP=window.__townNpc,W=window.
 if(!TC||!TS||!NP||window.__townParty)return;
 const C=TC.state,hyp=Math.hypot,R=Math.round,TAU=Math.PI*2,ENV=()=>window.__townEnv;
 const CFG={speed:76,slots:[[-20,-12],[-20,14],[-38,2]],teleport:170,engage:150,maxIds:4};
-const ALL=["assassin","healer","mage","gilgamesh"],COL={assassin:"#d4453b",healer:"#7dffa8",mage:"#ff9a3c",gilgamesh:"#f2c14e"};
-const COST={assassin:30,mage:30,healer:20,gilgamesh:35},RANGE={assassin:30,mage:95,healer:80,gilgamesh:100};
+const ALL=["assassin","healer","mage","gilgamesh","seele","bronya"],COL={seele:"#7a5cff",bronya:"#4fe8c4",assassin:"#d4453b",healer:"#7dffa8",mage:"#ff9a3c",gilgamesh:"#f2c14e"};
+const COST={seele:25,bronya:25,assassin:30,mage:30,healer:20,gilgamesh:35},RANGE={seele:30,bronya:100,assassin:30,mage:95,healer:80,gilgamesh:100};
 const F=new Map();      /* id -> {x,y,moving,walkT} */
 function ids(){let l=[];try{l=window.__roster.party().filter(i=>ALL.includes(i))}catch(e){}for(const i of ALL)if(!l.includes(i)&&l.length<CFG.maxIds)l.push(i);return l.slice(0,CFG.maxIds)}
 const folIds=()=>ids().filter(i=>i!==C.hero);
@@ -1023,15 +1023,16 @@ function tick(dt){
   const T=nearestT(S.x,S.y,CFG.engage)&&nearestT(A.x,A.y,CFG.engage),want=RANGE[id]||60;
   let mv=false;
   if(hyp(A.x-S.x,A.y-S.y)>CFG.teleport){if(e.freeAt(hx,hy)){A.x=hx;A.y=hy}else{A.x=S.x;A.y=S.y}}
-  else if(T&&!A.atkState){const d=hyp(T.x-A.x,T.y-A.y);if(d>want*.8)mv=step(A,S,e,dt,T.x,T.y,CFG.speed);else if(d<want*.35&&id!=="assassin")mv=step(A,S,e,dt,A.x-(T.x-A.x),A.y-(T.y-A.y),CFG.speed*.6)}
+  else if(A.vortex||(A.sk&&A.sk.leap>0)){}   /* Seele: posisi diatur skill/ult */
+  else if(T&&!A.atkState){const d=hyp(T.x-A.x,T.y-A.y);if(d>want*.8)mv=step(A,S,e,dt,T.x,T.y,CFG.speed);else if(d<want*.35&&id!=="assassin"&&id!=="seele")mv=step(A,S,e,dt,A.x-(T.x-A.x),A.y-(T.y-A.y),CFG.speed*.6)}
   else if(!T){const d=hyp(hx-A.x,hy-A.y);mv=step(A,S,e,dt,hx,hy,d>40?CFG.speed*1.5:CFG.speed)}
   f.moving=mv;f.walkT+=mv?dt:0;A.anim.play(mv?"walk":"idle");A.anim.update(dt);
   /* serang + skill */
   A.attackCd=Math.max(0,A.attackCd-dt);A.comboTimer=Math.max(0,A.comboTimer-dt);
   if(T){const a=Math.atan2(T.y-A.y,T.x-A.x),d=hyp(T.x-A.x,T.y-A.y);
    if(!A.atkState){A.aim=a;if(Math.abs(T.x-A.x)>2)A.faceRight=T.x>A.x}
-   if(!A.dead&&!A.atkState&&!(A.dashT>0)&&A.attackCd<=0&&d<=want+8){try{A.startAttack({moveX:0,moveY:0})}catch(er){}}
-   if(!A.atkState&&A.skillCd<=0&&A.energy>=(COST[id]||30)&&d<=want+30){try{A.castSkill({moveX:0,moveY:0})}catch(er){}}}
+   if(!A.dead&&!A.atkState&&!(A.dashT>0)&&!A.vortex&&!A.sk&&A.attackCd<=0&&d<=want+8){try{A.startAttack({moveX:0,moveY:0})}catch(er){}}
+   if(!A.atkState&&!A.vortex&&!A.sk&&A.skillCd<=0&&A.energy>=(COST[id]||30)&&d<=want+30){try{A.castSkill({moveX:0,moveY:0})}catch(er){}}}
   else if(!A.atkState&&mv&&Math.abs(hx-A.x)>1)A.faceRight=hx>A.x;
   if(A.atkState){try{A.updateAttack(dt)}catch(er){A.atkState=null}}
   if(A.kx||A.ky){try{const bx=A.x,by=A.y;A.stepKnockback(dt);if(!e.freeAt(A.x,A.y)){A.x=bx;A.y=by}}catch(er){}}
@@ -1049,6 +1050,7 @@ function drawF(c,id,ox,oy,t){const A=TS.hero(id),f=F.get(id);if(!A||!f||!A.anim)
  const x=R(A.x-ox),y=R(A.y-oy);c.fillStyle="rgba(0,0,0,.28)";c.beginPath();c.ellipse(x,y-1,6,2.6,0,0,TAU);c.fill();
  let s=0,i=f.moving?-R(Math.abs(Math.sin(f.walkT*14))*1.5):0;if(A.atkState){s=R(Math.cos(A.atkState.dir)*2);i+=R(Math.sin(A.atkState.dir)*1.5)}if(A.castT>0)i-=1;
  an.draw(c,x+s,y+i,{flip:!A.faceRight,flash:A.flash||0,alpha:1});c.globalAlpha=1;
+ if((id==="seele"||id==="bronya")&&window.__skinFx)try{window.__skinFx(c,A,x+s,y+i)}catch(er){}
  if(id==="gilgamesh"&&hasEa())held(c,x,y,t,A.faceRight?1:-1);
  tag(c,x,y,id)}
 const ovV=NP.visible;NP.visible=function(ox,oy,vw,vh){const L=ovV.apply(this,arguments);if(!L||!on()||!F.size)return L;

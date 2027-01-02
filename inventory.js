@@ -58,16 +58,20 @@ const SKINS={
 };
 const HERO_LABEL={assassin:"ASSASSIN",healer:"HEALER"};
 window.__egSkins&&window.__egSkins.merge(SKINS,RULES,HERO_LABEL);
+/* Assassin Klasik dihapus (bentrok visual dengan Seele): skin pertama yang tersisa (Shadow Ninja) jadi bawaan */
+SKINS.assassin=SKINS.assassin.filter(s=>s.id!=="default");
+const baseSkin=h=>SKINS[h][0].id;
 
 /* ---------- state (permanen di localStorage) ---------- */
 let st={owned:{assassin:["default"],healer:["default"],mage:["default"]},equipped:{assassin:"default",healer:"default",mage:"default"}};
+st.owned.assassin=[baseSkin("assassin")];st.equipped.assassin=baseSkin("assassin");
 try{
   const o=JSON.parse(localStorage.getItem(LS_SKIN)||"null");
   if(o&&typeof o==="object")for(const h in SKINS){
     const own=Array.isArray(o.owned?.[h])?o.owned[h].filter(id=>SKINS[h].some(s=>s.id===id)):[];
-    st.owned[h]=[...new Set(["default",...own])];
+    st.owned[h]=[...new Set([baseSkin(h),...own])];
     const eq=o.equipped?.[h];
-    st.equipped[h]=st.owned[h].includes(eq)?eq:"default";
+    st.equipped[h]=st.owned[h].includes(eq)?eq:baseSkin(h);
   }
 }catch{}
 const saveSt=()=>{try{localStorage.setItem(LS_SKIN,JSON.stringify(st))}catch{}};

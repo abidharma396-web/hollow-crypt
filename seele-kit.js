@@ -35,5 +35,7 @@ const iv=setInterval(()=>{const g=window.__hcGame;if(!g||!g.heroes||!g.heroes[0]
   try{return up.apply(this,arguments)}finally{this.speed=sp;this.swing=M.max(0,(this.swing||0)-dt);
    if(this.vortex)tickVortex(this,dt);else if(this.sk)tickSkill(this,dt)}};
 },200);
-window.__seeleKit={skill,chain:skill,ult,CFG};
+/* dipakai Town Hub: di sana hero.update tidak dipanggil, jadi timer skill/ult dijalankan lewat step() */
+function step(h,dt){h.swing=M.max(0,(h.swing||0)-dt);if(h.vortex)tickVortex(h,dt);else if(h.sk)tickSkill(h,dt)}
+window.__seeleKit={skill,chain:skill,ult,step,CFG};
 })();

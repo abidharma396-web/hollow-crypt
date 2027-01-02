@@ -18,5 +18,7 @@ const iv=setInterval(()=>{const g=window.__hcGame;if(!g||!g.heroes||!g.heroes[0]
  H.update=function(dt){const r=up.apply(this,arguments);
   if(this.id==="bronya"&&this.lock){if(this.dead||this.game.state==="dead")this.lock=null;
    else if(this.game.state==="playing"&&(this.lock.t-=dt)<=0)fire(this)}return r}},200);
-window.__bronyaKit={chain,ult,CFG};
+/* dipakai Town Hub (hero.update tidak dipanggil di sana) */
+function step(h,dt){if(h.lock&&(h.lock.t-=dt)<=0)fire(h)}
+window.__bronyaKit={chain,ult,step,CFG};
 })();
